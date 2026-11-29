@@ -66,7 +66,7 @@ trap 'rm -rf "$stage"' EXIT
 # Sauberer Export aus dem definierten Commit; Entwicklungsdateien bleiben außen.
 mkdir -p "$stage/$app"
 git -C "$app_root" archive --format=tar "$commit" | tar -x -C "$stage/$app"
-for forbidden in tests .github node_modules dist build .git .DS_Store .agents .vibe .codex; do
+for forbidden in tests .github node_modules dist build .git .DS_Store .agents .vibe .codex AGENTS.md ROADMAP.md; do
     rm -rf "$stage/$app/$forbidden"
 done
 find "$stage/$app" -name '*.log' -delete
@@ -84,6 +84,7 @@ check() { # check <beschreibung> <kommando...>
 }
 
 check "genau eine Archivwurzel mit appinfo/info.xml" test -f "$stage/$app/appinfo/info.xml"
+check "keine Entwicklungsdateien/Tests/Root-Steuerung im Paket" test ! -e "$stage/$app/tests" -a ! -e "$stage/$app/AGENTS.md" -a ! -e "$stage/$app/ROADMAP.md" -a ! -e "$stage/$app/.git" -a ! -e "$stage/$app/.agents"
 check "Lizenzdatei vorhanden" test -f "$stage/$app/LICENSE"
 check "Lizenz ist AGPL" grep -q "GNU AFFERO GENERAL PUBLIC LICENSE" "$stage/$app/LICENSE"
 check "l10n-Kataloge en.json/en.js vorhanden" test -f "$stage/$app/l10n/en.json" -a -f "$stage/$app/l10n/en.js"
