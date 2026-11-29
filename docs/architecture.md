@@ -298,3 +298,13 @@ Eine Installation ist erst geliefert, wenn neben Status und Migration
 mindestens ein CSS- und ein JavaScript-Asset im Static-Webserver-Kontext und
 über HTTPS mit richtigem Content-Type sowie die sichtbare Oberfläche geprüft
 wurden.
+
+Liegt ein zusätzliches Apps-Verzeichnis (zum Beispiel `custom_apps`) innerhalb
+des Nextcloud-Roots, muss sein `apps_paths`-Eintrag in `config.php` ein
+kanonischer absoluter Pfad sein: Präfix ist der realpath des Nextcloud-Roots,
+ohne `..`-Segmente und ohne per Symlink aufgelösten abweichenden Präfix.
+Andernfalls meldet der Nextcloud-Web-Updater (`updater/index.php`, Schritt
+„Check for expected files") dieses Verzeichnis als unerwartetes Element und
+blockiert das Update; `occ upgrade` ist von dieser Prüfung nicht betroffen. Auf
+Hosting-Panels wird der reale Root deshalb zuerst per realpath ermittelt und die
+konfigurierten `apps_paths` werden gegen diesen kanonischen Pfad geprüft.
