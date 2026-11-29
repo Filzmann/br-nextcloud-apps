@@ -110,7 +110,7 @@
       "kind": "navigation-infrastructure-app"
     },
     {
-      "id": "flzroom",
+      "id": "flzrooms",
       "repository": "flzroom",
       "kind": "domain-app"
     },

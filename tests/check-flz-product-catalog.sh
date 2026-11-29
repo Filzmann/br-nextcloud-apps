@@ -12,15 +12,15 @@ reader="$workspace/scripts/read-flz-product-catalog.php"
 
 php "$reader" validate >/dev/null
 mapfile -t products < <(php "$reader" products)
-expected_navigation=(flzcalendar flzplaner flzurlaub flzroom flzrecruitment flzbqplanung flz_akut)
+expected_navigation=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut)
 [[ "${products[*]}" == "${expected_navigation[*]}" ]] || { echo 'FLZ-Navigationsproduktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
 
 mapfile -t full_suite < <(php "$reader" full-suite)
-expected_full=(orgsuite flzcalendar flzplaner flzurlaub flzroom flzrecruitment flz_akut)
+expected_full=(orgsuite flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flz_akut)
 [[ "${full_suite[*]}" == "${expected_full[*]}" ]] || { echo 'Vollständige Suite enthält nicht alle katalogisierten Apps.' >&2; exit 1; }
 
 mapfile -t bundle_products < <(php "$reader" bundle-products)
-[[ "${bundle_products[*]}" == 'flzcalendar flzplaner flzurlaub flzroom flzrecruitment flz_akut' ]] || { echo 'Freigegebene und ausgeschlossene Produktbundles weichen vom Katalogvertrag ab.' >&2; exit 1; }
+[[ "${bundle_products[*]}" == 'flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flz_akut' ]] || { echo 'Freigegebene und ausgeschlossene Produktbundles weichen vom Katalogvertrag ab.' >&2; exit 1; }
 
 mapfile -t recruitment_bundle < <(php "$reader" product-bundle flzrecruitment)
 [[ "${recruitment_bundle[*]}" == 'orgsuite flzrecruitment' ]] || { echo 'Recruitment-Produktbundle ist falsch zusammengesetzt.' >&2; exit 1; }
@@ -35,7 +35,9 @@ for product in "${products[@]}"; do
     route="$(php "$reader" field "$product" route)"
     route_suffix="${route#"$product".}"
     route_name="${route_suffix/./#}"
-    if ! rg -q -- "'name'[[:space:]]*=>[[:space:]]*'$route_name'" "$workspace/$product/appinfo/routes.php"; then
+    # Rebrand 29.11.2026: App-ID flzrooms liegt im Repo-Pfad flzroom
+    repo_dir="$product"; [[ "$product" == flzrooms ]] && repo_dir=flzroom
+    if ! rg -q -- "'name'[[:space:]]*=>[[:space:]]*'$route_name'" "$workspace/$repo_dir/appinfo/routes.php"; then
         echo "Katalogroute ist in $product nicht vorhanden: $route" >&2
         exit 1
     fi

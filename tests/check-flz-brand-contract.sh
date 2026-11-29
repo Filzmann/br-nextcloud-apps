@@ -15,11 +15,13 @@ apps = {
     "flzcalendar": "FlzCalendar",
     "flzplaner": "FlzPlaner",
     "flzurlaub": "FlzUrlaub",
-    "flzroom": "FlzRoom",
+    "flzrooms": "FlzRooms",
     "flzrecruitment": "FlzRecruitment",
     "flzbqplanung": "FlzBqPlanning",
     "flz_akut": "FlzAkut",
 }
+# Rebrand 29.11.2026: App-ID flzrooms, Repo-Pfad bleibt bis zum Rename "flzroom"
+app_paths = {"flzrooms": "flzroom"}
 platform_apps = {
     "flz_data_protection": "FlzDataProtection",
     "flz_permission_matrix": "FlzPermissionMatrix",
@@ -33,12 +35,12 @@ all_apps = {**apps, **platform_apps}
 
 inventory = (workspace / "config/workspace-repositories.tsv").read_text(encoding="utf-8")
 for app_id in all_apps:
-    expected = f"{app_id}\tapp\t{app_id}\t"
+    expected = f"{app_paths.get(app_id, app_id)}\tapp\t{app_id}\t"
     if expected not in inventory:
         raise SystemExit(f"Workspace-Inventar fehlt der kanonische FLZ-Eintrag: {app_id}")
 
 for app_id, namespace in all_apps.items():
-    info_file = workspace / app_id / "appinfo/info.xml"
+    info_file = workspace / app_paths.get(app_id, app_id) / "appinfo/info.xml"
     if not info_file.is_file():
         raise SystemExit(f"App-Metadaten fehlen: {info_file}")
     root = ET.parse(info_file).getroot()
@@ -72,7 +74,7 @@ legacy_tokens = (
     "filzmann_data_protection", "filzmann_permission_matrix",
     "OCA\\FilzmannDataProtection", "OCA\\FilzmannPermissionMatrix", "fdp_",
 )
-runtime_roots = [workspace / app_id for app_id in all_apps]
+runtime_roots = [workspace / app_paths.get(app_id, app_id) for app_id in all_apps]
 runtime_roots.extend((workspace / "orgsuite",))
 extensions = {".php", ".js", ".mjs", ".json", ".xml", ".md"}
 for root in runtime_roots:
