@@ -11,16 +11,24 @@
 - Ergänzung eigenständiger Organisationsprovider: 2026-11-14
 - Geltungsbereich: Parent-Workspace, alle neu angelegten Apps sowie alle
   künftigen Shared-Code-, Cross-App- und Veröffentlichungsentscheidungen
-- Teilweise umgesetzt: Der erste LocalBase-Pilot einschließlich seines
-  Lifecycle-Nachweises ist abgeschlossen. Im aktuellen Arbeitsbaum konsumiert
-  `flz_permission_matrix` stattdessen den öffentlichen V1-Vertrag der
-  eigenständigen Laufzeit-App `flz_organization` fail-closed. Deren realer
-  Installations-, Deaktivierungs-, Entfernungs- und Wiederinstallationsnachweis
-  bleibt offen; die übrige LocalBase-Migration ist ebenfalls nicht abgeschlossen.
+- Umsetzungsstand 2026-11-28: Die Kategorie-A/B/C-Migration und der
+  LocalBase-Runtime-Rückbau sind abgeschlossen. `flz_organization`,
+  `flz_permission_matrix` und `flz_data_protection` besitzen die jeweiligen
+  Kategorie-B-Verträge; `flz_shared` wird app-lokal gebündelt. Der
+  Produktkatalog gehört OrgSuite, Testwerkzeuge liegen im Parent unter
+  `test-harness/`. Der vollständige Installations-/Lifecycle- und
+  Delivery-Nachweis bleibt ein gesondertes Gate; der Code-Rückbau allein
+  belegt keine Auslieferungsfreigabe. Siehe
+  [Änderungsbericht 2026-11-28](../change-report-2026-11-28.md).
 
 ## Kontext und Belegstatus
 
-`localbase` ist im aktuellen Arbeitsbaum weder nur Bibliothek noch nur
+Die folgende Bestandsaufnahme und die spätere Komponentenmatrix beschreiben
+den historischen Ausgangsstand vom August 2026. Ihre damaligen offenen
+Migrationspunkte sind durch den oben datierten Umsetzungsstand abgelöst;
+die verbindlichen Kategorie-A/B/C- und App-Store-Regeln gelten weiterhin.
+
+`localbase` war im damaligen Arbeitsbaum weder nur Bibliothek noch nur
 Laufzeitdienst. Die App mischt technische Hilfen, Browser-Basisklassen,
 test-only Werkzeuge, öffentliche Cross-App-Events, organisationsweite
 Konfiguration, Cache, Hintergrundjob, Administration, Navigation und
@@ -122,7 +130,8 @@ App-Store-Kandidaten. Diese Aufnahme verschiebt weder BQ-Fachcode nach
 LocalBase noch ersetzt sie die ausstehenden Datenschutz-, Rechte- und
 Integrationsnachweise der Fachapp.
 
-Die aktuelle FLZ-Lieferung ist ein privates Multi-App-Produktbundle: jedes
+Historischer Lieferstand vor dem Rückbau vom 2026-11-28: Die FLZ-Lieferung
+war ein privates Multi-App-Produktbundle: jedes
 Fachproduktbundle enthält LocalBase, OrgSuite und das Fachprodukt
 (`flz-full-suite/docs/INSTALLATION.md`, `scripts/build-flz-full-suite-release.sh`). Das ist
 kein einzelnes offizielles App-Store-Paket. Die Fachapps importieren zur
@@ -143,7 +152,10 @@ Adminoberfläche, Cache und Job betreffen. Update- und Rollbackfähigkeit sind
 deshalb erst nach expliziter Vertragsversionierung und sauber getesteten
 Installationskombinationen belegbar.
 
-Ergänzung vom 2026-11-28: Die Ersetzung von LocalBase schreitet voran. Der
+Geltender Stand vom 2026-11-28: LocalBase wurde vollständig aus der Runtime
+und den Bundles entfernt. Produktbundles enthalten das gewählte Fachprodukt
+und OrgSuite; weitere fachlich benötigte Kategorie-B-Provider sind vor
+Auslieferung über den geprüften Installationsvertrag nachzuweisen. Der
 kanonische FLZ-Produktkatalog liegt nun in
 `orgsuite/resources/flz-product-catalog.json` mit app-lokaler
 Reader-Klasse `OCA\OrgSuite\Catalog\FlzProductCatalog`; die Parent-Skripte
@@ -353,6 +365,12 @@ Für jede App mit Ziel „offizieller Nextcloud App Store“ gilt:
 7. Der private App-Signaturschlüssel ist weder Codex noch dem normalen
    Entwicklungsworkflow zugänglich. Signierung und endgültige Veröffentlichung
    sind getrennte, ausdrücklich menschlich freizugebende Delivery-Ereignisse.
+8. Vor der Veröffentlichung im offiziellen Nextcloud App Store ist der Rebrand
+   der betroffenen App abgeschlossen: App-ID, öffentlicher Name und die in der
+   app-eigenen Umbenennungsmatrix festgelegten technischen Identifier sind
+   umgestellt, das Paket enthält keine gemischte alte/neue Produktidentität.
+   (Entschieden durch Simon, 29. November 2026; Beleg ROOM-STORE-02/04 in
+   `flzroom/docs/store-readiness.md`.)
 
 Der Releaseworkflow unterscheidet ausdrücklich:
 
@@ -584,3 +602,19 @@ Compat-Stage-App bestehen; der Workspace-Inventar-Eintrag wechselt auf `tool`.
 Damit ist die in diesem ADR verankerte Kategorie-B-Pilotrolle von `localbase`
 erledigt; künftige gemeinsame Bausteine entstehen nur noch als Kategorie-A-Bibliothek
 (`flz_shared`, gebündelt pro App) oder in einer fachlich zuständigen Kategorie-B-App.
+
+## Datierte Änderung 29. November 2026 — Rebrand vor Store-Veröffentlichung verbindlich
+
+Entschieden durch Simon am 29. November 2026: Vor der Veröffentlichung einer
+App im offiziellen Nextcloud App Store muss deren Rebrand abgeschlossen sein.
+Konkret heißt das: App-ID, öffentlicher Produktname und die in der
+app-eigenen Umbenennungsmatrix (ROOM-STORE-02) festgelegten technischen
+Identifier (Namespace, l10n-Domain, Routen, AppConfig-Keys, occ-Kommandos) sind
+umgestellt; das Releasepaket enthält keine gemischte alte/neue
+Produktidentität. Verbleibende Alt-Bezüge (z. B. Repository-URL vor dem
+Repo-Rename, öffentliche Vertrags-IDs wie Risk-Scopes) müssen dokumentiert
+und über ihre eigenen Cross-App-Freigaben umgestellt sein.
+
+Beleg: Rebranding `flzroom` → `flzrooms` (ROOM-STORE-04, PR nextcloud-flzroom#23,
+29. November 2026). Gilt systemweit für jede App mit Store-Ziel; app-spezifische
+Store-Meilensteine liegen im jeweiligen App-`ROADMAP.md`.
