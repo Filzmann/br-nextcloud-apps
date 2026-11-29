@@ -24,6 +24,7 @@ namespace OCP\AppFramework\Bootstrap
         public function registerServiceAlias(string $alias, string $service): void;
         public function registerMiddleware(string $middleware): void;
         public function registerNotifierService(string $notifier): void;
+        public function registerCapability(string $capability): void;
     }
 }
 
@@ -53,6 +54,7 @@ namespace
         public function registerServiceAlias(string $alias, string $service): void {}
         public function registerMiddleware(string $middleware): void {}
         public function registerNotifierService(string $notifier): void {}
+        public function registerCapability(string $capability): void {}
     }
 
     /** Existing app-local architecture prose owns applicability; no central exception list is kept. */
