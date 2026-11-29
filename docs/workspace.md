@@ -84,7 +84,7 @@ Die folgende Tabelle ist eine nicht-kanonische, human-lesbare Übersicht. Die vo
 | Filzmann Urlaubsplanung | `flzurlaub` | `flzurlaub/` | `https://nextcloud-dev.ddev.site/apps/flzurlaub/` |
 | Filzmann Organisation | `flz_organization` | `flz_organization/` | `https://nextcloud-dev.ddev.site/apps/flz_organization/` |
 | FLZ-/BR-Suite | `orgsuite` | `orgsuite/` | `https://nextcloud-dev.ddev.site/apps/orgsuite/flz` und `/br` |
-| Filzmann Raumplaner | `flzroom` | `flzroom/` | `https://nextcloud-dev.ddev.site/apps/flzroom/` |
+| Filzmann Raumplaner | `flzrooms` | `flzroom/` | `https://nextcloud-dev.ddev.site/apps/flzrooms/` |
 | Filzmann Recruitment | `flzrecruitment` | `flzrecruitment/` | `https://nextcloud-dev.ddev.site/apps/flzrecruitment/` |
 | Filzmann BQ-Planer | `flzbqplanung` | `flzbqplanung/` | `https://nextcloud-dev.ddev.site/apps/flzbqplanung/` |
 | Datenschutz-Center | `flz_data_protection` | `flz_data_protection/` | `https://nextcloud-dev.ddev.site/apps/flz_data_protection/` |
@@ -362,7 +362,7 @@ Filzmann Raumplaner:
 
 ```text
 ${WORKSPACE_ROOT}/flzroom
--> /var/www/html/html/custom_apps/flzroom
+-> /var/www/html/html/custom_apps/flzrooms
 ```
 
 Konfiguration:
