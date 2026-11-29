@@ -174,6 +174,19 @@ nicht unkontrolliert reaktivieren.
 
 Dies gilt bei jeder relevanten Weiterentwicklung.
 
+Der bestehende Parent-Architekturcheck führt ergänzend
+`tests/provider-registration-coverage-contract.php` aus. Dieser liest allein
+das kanonische Workspace-Inventar, führt die app-eigenen
+`Application::register()`-Methoden mit einem isolierten Registrierungskontext
+aus und prüft Providerlistener sowie vorhandene Processing-Kataloge. Fehlt
+eine Registrierung, muss die Nichtanwendbarkeit des konkreten Vertrags im
+app-eigenen Architekturtext ausdrücklich begründet sein; andernfalls schlägt
+der Check mit `UNKNOWN` fehl. Eine zweite zentrale Ausnahmeliste entsteht nicht.
+Der Check belegt Registrierung und dokumentierte Anwendbarkeit, niemals die
+fachliche Vollständigkeit der Providerdaten oder funktionierende
+Nextcloud-Containerauflösung. Dafür bleiben die app-lokalen Provider-/Consumer-
+und relevanten Runtimeprüfungen erforderlich.
+
 ## Unentschiedene Grenzen
 
 Offene Entscheidungen und ihre Reihenfolge stehen im
