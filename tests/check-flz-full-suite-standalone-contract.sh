@@ -5,9 +5,11 @@ workspace="$(cd "$(dirname "$0")/.." && pwd)"
 catalog_reader="$workspace/scripts/read-flz-product-catalog.php"
 php "$catalog_reader" validate >/dev/null
 mapfile -t products < <(php "$catalog_reader" products)
+# Rebrand 29.11.2026: App-ID flzrooms liegt im Repo-Pfad flzroom
+repo_dir() { case "$1" in flzrooms) echo flzroom ;; *) echo "$1" ;; esac; }
 
 for app in orgsuite "${products[@]}"; do
-    info="$workspace/$app/appinfo/info.xml"
+    info="$workspace/$(repo_dir "$app")/appinfo/info.xml"
     if grep -Eq '<app([[:space:]>])' "$info"; then
         echo "Nicht unterstützte App-Abhängigkeit in $app/appinfo/info.xml" >&2
         exit 1
@@ -15,9 +17,9 @@ for app in orgsuite "${products[@]}"; do
 done
 
 for app in "${products[@]}"; do
-    template="$workspace/$app/templates/index.php"
-    application="$workspace/$app/lib/AppInfo/Application.php"
-    listener="$workspace/$app/lib/Listener/StandaloneNavigationListener.php"
+    template="$workspace/$(repo_dir "$app")/templates/index.php"
+    application="$workspace/$(repo_dir "$app")/lib/AppInfo/Application.php"
+    listener="$workspace/$(repo_dir "$app")/lib/Listener/StandaloneNavigationListener.php"
 
     if grep -Fq "addScript('orgsuite'" "$template" || grep -Fq "addStyle('orgsuite'" "$template"; then
         echo "Direkte OrgSuite-Assetkopplung in $app/templates/index.php" >&2
