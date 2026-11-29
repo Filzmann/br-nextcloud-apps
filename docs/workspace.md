@@ -201,6 +201,19 @@ vollständige Matrix erneut gegen die unveränderlichen Kandidatenstände
 ausgeführt. Dabei muss jede App zusätzlich die für diesen Kandidaten aktuelle
 openDesk-Nextcloud-Hauptversion einschließen.
 
+### apps_paths und der Web-Updater
+
+Der Nextcloud-Web-Updater (`updater/index.php`, Schritt „Check for expected
+files") leitet die erlaubten Root-Einträge aus `apps_paths` per Substring-Vergleich
+gegen den realpath des Nextcloud-Roots ab, ohne den konfigurierten Pfad zu
+normalisieren. Ein nicht kanonischer Eintrag wie `__DIR__ . '/../custom_apps'`
+führt deshalb dazu, dass `custom_apps` als unerwartetes Element gemeldet und das
+Update blockiert wird. Die lokale `nextcloud-dev/html/config/apps-paths.config.php`
+verwendet deshalb kanonische Pfade (`dirname(__DIR__) . '/custom_apps'`); das
+gemergte `config.php` muss dieselben kanonischen Werte enthalten, weil der
+Web-Updater ausschließlich `config.php` liest. `occ upgrade` ist von dieser
+Prüfung nicht betroffen.
+
 ## App-Installation und Migrationen
 
 App-Migrationen laufen beim Aktivieren einer App mit `occ app:enable <app-id>`
