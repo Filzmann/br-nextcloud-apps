@@ -57,18 +57,29 @@ namespace
         public function registerCapability(string $capability): void {}
     }
 
-    /** Existing app-local architecture prose owns applicability; no central exception list is kept. */
+    /** Only explicit contract declarations count; nearby prose and missing files prove no exemption. */
     function hasDocumentedNonApplicability(string $architecture, string $provider): bool
     {
-        $text = preg_replace('/\s+/', ' ', $architecture);
-        $name = preg_quote($provider, '/');
-        if (preg_match('/' . $name . '[^.!?]{0,240}(?:nicht anwendbar|not applicable)|No `?' . $name . '`? is applicable/i', $text) === 1)
+        $name = '`?(?:PersonalDataProvider|ProcessingMetadataProvider|PermissionProvider)`?';
+        $subject = $name . '(?:\s*(?:,|und|and)\s*' . $name . ')*';
+        $declaration = '/(?:^|(?<=[.!?;:\n]))[ \t]*(?:'
+            . '(?:Ein(?: eigener)?\s+)?(?<german>' . $subject . ')\s+'
+            . '(?:gegen den öffentlichen flz_data_protection-V1-Vertrag\s+)?'
+            . '(?:ist|sind)\s+(?:aktuell\s+|derzeit\s+|für den aktuellen Umfang\s+)?nicht anwendbar'
+            . '|(?<english>' . $subject . ')\s+(?:is|are) not applicable'
+            . '|No\s+(?<negative>' . $name . ')\s+is applicable(?: to the initial scope)?'
+            . ')[.!?:](?=\s|$)/u';
+        preg_match_all($declaration, $architecture, $matches, PREG_SET_ORDER);
+        foreach ($matches as $match)
         {
-            return true;
-        }
-        if ($provider === 'ProcessingMetadataProvider')
-        {
-            return preg_match('/(?:kein|no)\s+`?resources\/privacy-processing\.json`?/i', $architecture) === 1;
+            foreach (['german', 'english', 'negative'] as $group)
+            {
+                preg_match_all('/PersonalDataProvider|ProcessingMetadataProvider|PermissionProvider/', $match[$group] ?? '', $names);
+                if (in_array($provider, $names[0], true))
+                {
+                    return true;
+                }
+            }
         }
         return false;
     }
@@ -94,6 +105,10 @@ namespace
             }
             elseif (hasDocumentedNonApplicability($architecture, $provider))
             {
+                if ($provider === 'ProcessingMetadataProvider' && $hasCatalog)
+                {
+                    throw new RuntimeException('ProcessingMetadataProvider: catalog without provider registration contradicts documented non-applicability.');
+                }
                 $coverage[$provider] = 'not-applicable-documented';
             }
             else
@@ -105,7 +120,11 @@ namespace
     }
 
     // Negative fixtures protect against silently skipping a newly registered app.
-    foreach ([['', false], ['PersonalDataProvider and PermissionProvider are not applicable. No resources/privacy-processing.json.', false]] as [$architecture, $hasCatalog])
+    $allNonApplicable = 'PersonalDataProvider and PermissionProvider are not applicable. ProcessingMetadataProvider is not applicable.';
+    foreach ([
+        ['', false],
+        [$allNonApplicable, false],
+    ] as [$architecture, $hasCatalog])
     {
         try
         {
@@ -123,9 +142,29 @@ namespace
             }
         }
     }
-    if (hasDocumentedNonApplicability('PersonalDataProvider is implemented. PermissionProvider is not applicable.', 'PersonalDataProvider'))
+    foreach ([
+        ['PersonalDataProvider is implemented. PermissionProvider is not applicable.', 'PersonalDataProvider'],
+        ['PersonalDataProvider ist anwendbar, PermissionProvider ist nicht anwendbar.', 'PersonalDataProvider'],
+        ['No resources/privacy-processing.json is present yet because its implementation is pending.', 'ProcessingMetadataProvider'],
+        ['PersonalDataProvider may become not applicable after review.', 'PersonalDataProvider'],
+    ] as [$architecture, $provider])
     {
-        throw new RuntimeException('Non-applicability must apply to the named contract itself.');
+        if (hasDocumentedNonApplicability($architecture, $provider))
+        {
+            throw new RuntimeException('Unproven non-applicability was accepted for ' . $provider . ': ' . $architecture);
+        }
+    }
+    try
+    {
+        registrationCoverage([], $allNonApplicable, true);
+        throw new LogicException('A catalog without provider registration unexpectedly passed as not applicable.');
+    }
+    catch (RuntimeException $error)
+    {
+        if (!str_contains($error->getMessage(), 'catalog without provider registration'))
+        {
+            throw $error;
+        }
     }
     try
     {

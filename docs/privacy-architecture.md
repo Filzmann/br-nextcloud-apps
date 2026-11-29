@@ -182,6 +182,14 @@ aus und prüft Providerlistener sowie vorhandene Processing-Kataloge. Fehlt
 eine Registrierung, muss die Nichtanwendbarkeit des konkreten Vertrags im
 app-eigenen Architekturtext ausdrücklich begründet sein; andernfalls schlägt
 der Check mit `UNKNOWN` fehl. Eine zweite zentrale Ausnahmeliste entsteht nicht.
+Der Nachweis benennt den konkreten Vertrag in einem eindeutigen Aussagesatz,
+beispielsweise „`PersonalDataProvider` ist aktuell nicht anwendbar.“ oder
+„`PersonalDataProvider` und `PermissionProvider` sind aktuell nicht anwendbar.“
+Die Begründung steht unmittelbar im selben Architekturabschnitt. Fehlende
+Katalogdateien, geplante Implementierungen und Aussagen über einen anderen
+Vertrag zählen nicht als Nichtanwendbarkeitsnachweis.
+Ein vorhandener Processing-Katalog ohne Providerregistrierung widerspricht
+einer behaupteten Nichtanwendbarkeit und blockiert den Check ebenfalls.
 Der Check belegt Registrierung und dokumentierte Anwendbarkeit, niemals die
 fachliche Vollständigkeit der Providerdaten oder funktionierende
 Nextcloud-Containerauflösung. Dafür bleiben die app-lokalen Provider-/Consumer-
