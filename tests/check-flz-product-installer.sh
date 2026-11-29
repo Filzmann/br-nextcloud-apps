@@ -167,8 +167,8 @@ fi
 failure_cloud="$temporary/failure-cloud"
 mkdir -p "$failure_cloud/custom_apps"
 cp "$cloud/occ" "$failure_cloud/occ"
-make_bundle "$temporary/room" flzroom
-if FAIL_ENABLE_APP=flzroom "$installer" --nextcloud-root "$failure_cloud" --bundle-dir "$temporary/room/bundle" --product flzroom >/dev/null 2>&1; then
+make_bundle "$temporary/room" flzrooms
+if FAIL_ENABLE_APP=flzrooms "$installer" --nextcloud-root "$failure_cloud" --bundle-dir "$temporary/room/bundle" --product flzrooms >/dev/null 2>&1; then
     echo 'Absichtlich fehlgeschlagene Produktaktivierung wurde akzeptiert.' >&2
     exit 1
 fi
