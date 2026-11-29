@@ -615,6 +615,6 @@ Produktidentität. Verbleibende Alt-Bezüge (z. B. Repository-URL vor dem
 Repo-Rename, öffentliche Vertrags-IDs wie Risk-Scopes) müssen dokumentiert
 und über ihre eigenen Cross-App-Freigaben umgestellt sein.
 
-Beleg: Rebranding `flzroom` → `flzrooms` (ROOM-STORE-04, PR nextcloud-flzroom#23,
+Beleg: Rebranding `flzroom` → `flzrooms` (ROOM-STORE-04, PR nextcloud-flzrooms#23,
 29. November 2026). Gilt systemweit für jede App mit Store-Ziel; app-spezifische
 Store-Meilensteine liegen im jeweiligen App-`ROADMAP.md`.
