@@ -274,7 +274,7 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
 
 - OrgSuite besitzt die gemeinsamen FLZ-/BR-Einstiege; Fachapps duplizieren
   keine Suite-Linklisten.
-- `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom`, `flzrecruitment`,
+- `flzcalendar`, `flzplaner`, `flzurlaub`, `flzrooms`, `flzrecruitment`,
   `flzbqplanung` und `flz_akut` bleiben einzeln installierbar. LocalBase und
   OrgSuite sind Infrastruktur. Die Akutschichtvermittlung gehört zum
   Full-Suite- und Einzelprodukt-Bundlevertrag. Der BQ-Planer ist bis zur
