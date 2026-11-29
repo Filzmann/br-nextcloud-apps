@@ -187,7 +187,7 @@ Zuvor werden die externen GitHub-Repositories auf ihre bereits in Metadaten
 und CI verwendeten kanonischen Slugs umbenannt: `nextcloud-adcalendar` nach
 `nextcloud-flzcalendar`, `nextcloud-adplaner` nach `nextcloud-flzplaner`,
 `nextcloud-adurlaub` nach `nextcloud-flzurlaub`, `nextcloud-adroom` nach
-`nextcloud-flzroom`, `nextcloud-recruitment` nach
+`nextcloud-flzrooms`, `nextcloud-recruitment` nach
 `nextcloud-flzrecruitment`, `nextcloud-filzmann-permission-matrix` nach
 `nextcloud-flz-permission-matrix` und `ad-suite` nach `flz-full-suite`.
 Für `flzbqplanung` und `flz_data_protection`, deren lokale Repositories noch
