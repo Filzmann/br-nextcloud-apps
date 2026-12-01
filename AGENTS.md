@@ -19,6 +19,8 @@ Es enthält keinen deploybaren App-Code.
 - Öffentlicher Privacy-Providervertrag: `docs/privacy-provider-guide.md`
 - IKT-/Datenschutz-Zuordnung der Berechtigungsmatrix:
   `docs/architecture-decisions/0003-permission-matrix-ikt-privacy-portfolio.md`
+- Production-Status der Store-Apps (Breaking Changes ausgeschlossen):
+  `docs/architecture-decisions/0005-store-apps-in-production-no-breaking-changes.md`
 - Wiederholbare Abläufe: `.agents/skills/`
 - Repositoryinventar: `config/workspace-repositories.tsv`
 - Unverbindliche Beobachtungen: `docs/learning-candidates.md`
@@ -261,6 +263,10 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
   Privacy-App verschmolzen; Produktzuordnung, Navigation, Datenownership und
   Berechtigungen bleiben getrennte Verträge gemäß
   `docs/architecture-decisions/0003-permission-matrix-ikt-privacy-portfolio.md`.
+- Apps mit freigegebenem Store-Release sind Production (ADR 0005): keine breaking
+  changes an öffentlichen APIs, Cross-App-Verträgen, Datenbankschema, Berechtigungen
+  oder Store-Metadaten; Migrationen nur additiv und idempotent; jeder PR an einer
+  Production-App begründet die Rückwärtskompatibilität im PR-Text.
 - Native Nextcloud-Administration erteilt in eigenen Apps nicht automatisch
   fachlichen Vollzugriff. Der app-lokale, pro Admin und App höchstens 24
   Stunden gültige Freigabe-, Audit-, Provider- und Testvertrag steht

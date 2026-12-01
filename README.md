@@ -23,6 +23,8 @@ Repositories. Er enthält selbst keinen deploybaren App-Code.
   [`docs/privacy-provider-guide.md`](docs/privacy-provider-guide.md)
 - Portfolioentscheidung zur Berechtigungsmatrix:
   [`ADR 0003`](docs/architecture-decisions/0003-permission-matrix-ikt-privacy-portfolio.md)
+- Production-Status der Store-Apps — Breaking Changes ausgeschlossen:
+  [`ADR 0005`](docs/architecture-decisions/0005-store-apps-in-production-no-breaking-changes.md)
 - Verbindliche Codex-Grenzen: [`AGENTS.md`](AGENTS.md)
 - Einheitliche App-Repository-Struktur:
   [`docs/app-repository-structure.md`](docs/app-repository-structure.md)
