@@ -15,6 +15,9 @@ Repositories. Er enthält selbst keinen deploybaren App-Code.
   [`docs/privacy-architecture.md`](docs/privacy-architecture.md)
 - Maschinenlesbares Root-Schema für app-eigene Processing-Metadaten:
   [`docs/contracts/privacy-processing-metadata.schema.json`](docs/contracts/privacy-processing-metadata.schema.json)
+- App-Handbuch-Vertrag (PDF-Handbuch je App beim Release, Screenshots nur mit
+  synthetischen Demo-Daten, Pre-Release-Report via `scripts/check-app-manuals`):
+  [`docs/contracts/app-manual-v1.md`](docs/contracts/app-manual-v1.md)
 - BSI-IT-Grundschutz-orientierte Security-Scope-, Threat- und Nachweismatrix:
   [`security-compliance/README.md`](security-compliance/README.md)
 - Privater Meldeweg und Umgang mit Sicherheitsmeldungen:

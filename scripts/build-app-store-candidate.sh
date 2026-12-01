@@ -6,6 +6,8 @@
 #   - keine Entwicklungs-/Test-/Secret-Dateien, keine Symlinks
 #   - Lizenz (AGPL) und l10n-Kataloge vorhanden
 #   - keine LaufzeitReferenz auf private Workspace-Apps (LocalBase) im Produktivcode
+#   - vollständiges Handbuch (docs/manual, docs/contracts/app-manual-v1.md)
+#     mit gerendertem PDF docs/manual/HANDBUCH.pdf im Archiv
 #   - reproduzierbares tar.gz aus definiertem Commit + sha256 + Evidence
 #
 # Signierung und Veröffentlichung bleiben getrennte, menschlich freizugebende
@@ -120,6 +122,13 @@ else
     echo "OK   kein LocalBase-Laufzeitbezug im Produktivcode"
 fi
 
+if ! "$workspace/scripts/check-app-manuals" --workspace "$workspace" --app "$app"; then
+    echo "FAIL Handbuch-Vertrag (Quelle/Screenshots unvollständig, siehe Report oben)" >&2
+    fail=1
+else
+    echo "OK   Handbuch-Vertrag vollständig (docs/manual)"
+fi
+
 while IFS= read -r php_file; do
     if ! php -l "$php_file" >/dev/null 2>&1; then
         echo "FAIL PHP-Lint: $php_file" >&2
@@ -132,6 +141,16 @@ if (( fail != 0 )); then
     echo "Store-Kandidaten-Gate rot; kein Archiv erzeugt." >&2
     exit 1
 fi
+
+# Handbuch-PDF in den Kandidaten rendern (docs/contracts/app-manual-v1.md).
+mkdir -p "$stage/$app/docs/manual"
+"$workspace/scripts/render-app-manual-pdf.sh" --workspace "$workspace" --app "$app" \
+    --output "$stage/$app/docs/manual/HANDBUCH.pdf"
+if [[ "$(head -c 5 "$stage/$app/docs/manual/HANDBUCH.pdf")" != '%PDF-' ]]; then
+    echo "FAIL Handbuch-PDF ist ungültig: $stage/$app/docs/manual/HANDBUCH.pdf" >&2
+    exit 1
+fi
+echo "OK   Handbuch-PDF docs/manual/HANDBUCH.pdf im Kandidaten"
 
 # --- Reproduzierbares Archiv + Evidence ---
 source_epoch="$(git -C "$app_root" log -1 --format=%ct "$commit")"

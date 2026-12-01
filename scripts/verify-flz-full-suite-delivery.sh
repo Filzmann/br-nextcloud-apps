@@ -84,6 +84,9 @@ for app in "${apps[@]}"; do
             exit 1
         fi
     done
+
+    # Handbuch-Vertrag (docs/contracts/app-manual-v1.md) vor dem Paketbau.
+    "$workspace/scripts/check-app-manuals" --workspace "$workspace" --app "$app"
     if ! grep -q 'GNU AFFERO GENERAL PUBLIC LICENSE' "$repo/LICENSE"; then
         echo "AGPL-Lizenztext fehlt in $app/LICENSE" >&2
         exit 1
@@ -189,9 +192,21 @@ for contract in \
     'flz-full-suite-delivery-check/install.sh' \
     'flz-full-suite-delivery-check/flz-product-catalog.json' \
     'flz-full-suite-delivery-check/sbom.cdx.json' \
-    'flz-full-suite-delivery-check/LDAP-UNIVENTION.md'; do
+    'flz-full-suite-delivery-check/LDAP-UNIVENTION.md' \
+    'flz-full-suite-delivery-check/manuals/'; do
     if ! grep -Fq "$contract" <<< "$full_bundle_members"; then
         echo "Vollständiger Suite-Bundle-Vertrag fehlt: $contract" >&2
+        exit 1
+    fi
+done
+for app in "${apps[@]}"; do
+    app_archive="$(find "$temporary_dist/flz-full-suite-delivery-check" -maxdepth 1 -name "$app-*.tar.gz" -print -quit)"
+    if [[ -z "$app_archive" ]] || ! tar -tzf "$app_archive" | grep -qFx "$app/docs/manual/HANDBUCH.pdf"; then
+        echo "Handbuch-PDF fehlt im App-Archiv: $app" >&2
+        exit 1
+    fi
+    if ! grep -Fq "flz-full-suite-delivery-check/manuals/$app-handbuch.pdf" <<< "$full_bundle_members"; then
+        echo "Handbuch-PDF fehlt im Release-Verzeichnis: manuals/$app-handbuch.pdf" >&2
         exit 1
     fi
 done

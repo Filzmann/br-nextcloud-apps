@@ -1,0 +1,265 @@
+#!/usr/bin/env bash
+# Pre-Release-Report für App-Handbücher gemäß docs/contracts/app-manual-v1.md.
+#
+# Scannt alle registrierten Apps (config/workspace-repositories.tsv, kind=app)
+# und meldet je App fehlende Handbuch-Quellen, Abschnitte und Screenshots.
+# Exit-Code 1 bei jeder Lücke oder Vertragsverletzung; die Release-Gates
+# rufen diesen Check je App auf und blockieren damit den Release.
+set -euo pipefail
+
+workspace="$(cd "$(dirname "$0")/.." && pwd)"
+app_filter=""
+
+while (( $# > 0 )); do
+    case "$1" in
+        --workspace)
+            workspace="$(cd "${2:?--workspace braucht einen Wert}" && pwd)"; shift 2 ;;
+        --app)
+            app_filter="${2:?--app braucht einen Wert}"; shift 2 ;;
+        --help|-h)
+            echo 'Verwendung: check-app-manuals [--workspace <root>] [--app <app-id>]' >&2
+            exit 0 ;;
+        *)
+            echo "Unbekannte Option: $1" >&2; exit 2 ;;
+    esac
+done
+
+manifest_tsv="$workspace/config/workspace-repositories.tsv"
+if [[ ! -f "$manifest_tsv" ]]; then
+    echo "Repository-Inventar fehlt: $manifest_tsv" >&2
+    exit 1
+fi
+
+mapfile -t apps < <(awk -F '\t' 'NR > 1 && $2 == "app" { print $1 }' "$manifest_tsv" | sort)
+if (( ${#apps[@]} == 0 )); then
+    echo 'Keine Apps im Inventar registriert.' >&2
+    exit 1
+fi
+if [[ -n "$app_filter" ]]; then
+    found=0
+    for app in "${apps[@]}"; do
+        [[ "$app" == "$app_filter" ]] && found=1
+    done
+    if (( found == 0 )); then
+        echo "App ist nicht als kind=app registriert: $app_filter" >&2
+        exit 2
+    fi
+    apps=("$app_filter")
+fi
+
+MANUAL_REL='docs/manual/HANDBUCH.md'
+MANIFEST_REL='docs/manual/screenshots.tsv'
+HEADER=$'id\tkategorie\tzielgruppe\tdatei\tbeschreibung\tsynthetische_daten'
+SECTION_NUTZER='## Für Anwenderinnen und Anwender'
+SECTION_ADMIN='## Für Administratorinnen und Administratoren'
+BASELINE_KATEGORIEN=(hauptansicht bedienung admin)
+ALLOWED_EXTENSIONS=(png jpg jpeg webp)
+
+problems=0
+missing_screenshots=0
+apps_with_problems=0
+apps_clean=0
+
+check_app() {
+    local app="$1"
+    local repo="$workspace/$app"
+    local manual="$repo/$MANUAL_REL"
+    local manifest="$repo/$MANIFEST_REL"
+    local app_problems=0
+    local app_missing=0
+
+    echo "== $app =="
+    if [[ ! -d "$repo" ]]; then
+        echo "FEHLT App-Repository: $repo"
+        problems=$((problems + 1)); apps_with_problems=$((apps_with_problems + 1))
+        return
+    fi
+
+    # --- Handbuchquelle ---
+    local have_manual=0
+    if [[ -f "$manual" ]]; then
+        have_manual=1
+        echo "OK   Handbuchquelle $MANUAL_REL"
+    else
+        echo "FEHLT Handbuchquelle $MANUAL_REL (einfache Erklärungen für Nutzer und Admins fehlen)"
+        app_problems=$((app_problems + 1))
+    fi
+
+    # --- Manifest ---
+    local have_manifest=0
+    if [[ -f "$manifest" ]]; then
+        have_manifest=1
+    fi
+
+    # --- Referenzierte Screenshots im Handbuch ---
+    declare -A referenced=()
+    if (( have_manual )); then
+        if grep -q '^# ' "$manual"; then
+            echo 'OK   H1-Überschrift vorhanden'
+        else
+            echo "FEHLT H1-Überschrift in $MANUAL_REL"
+            app_problems=$((app_problems + 1))
+        fi
+        if grep -qF "$SECTION_NUTZER" "$manual"; then
+            echo "OK   Abschnitt '$SECTION_NUTZER'"
+        else
+            echo "FEHLT Abschnitt '$SECTION_NUTZER' in $MANUAL_REL"
+            app_problems=$((app_problems + 1))
+        fi
+        if grep -qF "$SECTION_ADMIN" "$manual"; then
+            echo "OK   Abschnitt '$SECTION_ADMIN'"
+        else
+            echo "FEHLT Abschnitt '$SECTION_ADMIN' in $MANUAL_REL"
+            app_problems=$((app_problems + 1))
+        fi
+        if grep -qi 'synthetische Demo-Daten' "$manual"; then
+            echo 'OK   Hinweis auf ausschließlich synthetische Demo-Daten'
+        else
+            echo "FEHLT Hinweis auf ausschließlich synthetische Demo-Daten in $MANUAL_REL"
+            app_problems=$((app_problems + 1))
+        fi
+        while IFS= read -r ref; do
+            [[ -n "$ref" ]] || continue
+            referenced["$ref"]=1
+            if [[ "$ref" == *..* ]]; then
+                echo "UNGÜLTIG Screenshot-Verweis mit '..' im Pfad: $ref"
+                app_problems=$((app_problems + 1))
+            elif [[ ! -f "$repo/docs/manual/$ref" ]]; then
+                echo "FEHLT referenzierter Screenshot: $ref"
+                app_missing=$((app_missing + 1))
+            fi
+        done < <(grep -oE '\]\(screenshots/[^)]+\)' "$manual" | sed -e 's/^](//' -e 's/)$//' | sort -u)
+    fi
+
+    # --- Manifest-Einträge ---
+    declare -A manifest_dateien=()
+    declare -A manifest_zielgruppe=()
+    declare -A seen_ids=()
+    declare -A kategorie_count=()
+    local nutzer_ref_ok=0 admin_ref_ok=0
+    if (( have_manifest )); then
+        local header
+        header="$(head -n 1 "$manifest")"
+        if [[ "$header" == "$HEADER" ]]; then
+            echo "OK   Screenshot-Manifest $MANIFEST_REL (Kopfzeile)"
+        else
+            echo "UNGÜLTIG Manifest-Kopfzeile in $MANIFEST_REL (erwartet: $HEADER)"
+            app_problems=$((app_problems + 1))
+        fi
+        local line_no=1
+        while IFS=$'\t' read -r id kategorie zielgruppe datei beschreibung synth; do
+            line_no=$((line_no + 1))
+            [[ -n "${id:-}" ]] || continue
+            if [[ -n "${seen_ids[$id]:-}" ]]; then
+                echo "UNGÜLTIG doppelte Screenshot-id '$id' in $MANIFEST_REL"
+                app_problems=$((app_problems + 1))
+                continue
+            fi
+            seen_ids["$id"]=1
+            if [[ -z "$kategorie" || -z "$zielgruppe" || -z "$datei" || -z "$synth" ]]; then
+                echo "UNGÜLTIG unvollständige Zeile fuer '$id' in $MANIFEST_REL (6 Spalten erwartet)"
+                app_problems=$((app_problems + 1))
+                continue
+            fi
+            if [[ "$zielgruppe" != 'nutzer' && "$zielgruppe" != 'admin' ]]; then
+                echo "UNGÜLTIG zielgruppe '$zielgruppe' bei '$id' (nutzer|admin erwartet)"
+                app_problems=$((app_problems + 1))
+            fi
+            if [[ "$synth" != 'ja' ]]; then
+                echo "UNGÜLTIG synthetische_daten='$synth' bei '$id' (nur 'ja' zulaessig: Screenshots mit echten Daten sind verboten)"
+                app_problems=$((app_problems + 1))
+            fi
+            if [[ "$datei" != screenshots/* || "$datei" == *..* ]]; then
+                echo "UNGÜLTIG datei '$datei' bei '$id' (Pfad unter screenshots/ ohne '..' erwartet)"
+                app_problems=$((app_problems + 1))
+            else
+                local ext="${datei##*.}"
+                ext="${ext,,}"
+                local ext_ok=0
+                for allowed in "${ALLOWED_EXTENSIONS[@]}"; do
+                    [[ "$ext" == "$allowed" ]] && ext_ok=1
+                done
+                if (( ext_ok == 0 )); then
+                    echo "UNGÜLTIG Bildformat '.$ext' bei '$id' (png|jpg|jpeg|webp erwartet; svg ist wegen lualatex-PDF-Export nicht zugelassen)"
+                    app_problems=$((app_problems + 1))
+                fi
+                if [[ ! -s "$repo/docs/manual/$datei" ]]; then
+                    echo "FEHLT Screenshot '$id' ($datei): $beschreibung"
+                    app_missing=$((app_missing + 1))
+                fi
+            fi
+            if [[ -n "${referenced[$datei]:-}" ]]; then
+                if [[ "$zielgruppe" == 'nutzer' ]]; then nutzer_ref_ok=1; fi
+                if [[ "$zielgruppe" == 'admin' ]]; then admin_ref_ok=1; fi
+            fi
+            manifest_dateien["$datei"]=1
+            manifest_zielgruppe["$datei"]="$zielgruppe"
+            kategorie_count["$kategorie"]=$(( ${kategorie_count[$kategorie]:-0} + 1 ))
+        done < <(tail -n +2 "$manifest")
+        # Verweise, die nicht im Manifest deklariert sind
+        for ref in "${!referenced[@]}"; do
+            if [[ -z "${manifest_dateien[$ref]:-}" ]]; then
+                echo "UNGÜLTIG Screenshot '$ref' ist im Handbuch referenziert, aber nicht in $MANIFEST_REL deklariert"
+                app_problems=$((app_problems + 1))
+            fi
+        done
+        # Manifest-Einträge ohne Textreferenz
+        if (( have_manual )); then
+            for datei in "${!manifest_dateien[@]}"; do
+                if [[ -z "${referenced[$datei]:-}" ]]; then
+                    echo "UNGÜLTIG Screenshot '$datei' ist im Manifest, aber nicht in $MANUAL_REL referenziert"
+                    app_problems=$((app_problems + 1))
+                fi
+            done
+        fi
+        # Basiskategorien
+        for kategorie in "${BASELINE_KATEGORIEN[@]}"; do
+            if (( ${kategorie_count[$kategorie]:-0} == 0 )); then
+                echo "FEHLT Basiskategorie '$kategorie' in $MANIFEST_REL (mindestens ein Screenshot-Eintrag erwartet)"
+                app_problems=$((app_problems + 1))
+            fi
+        done
+        # Zielgruppen-Abdeckung im Text
+        if (( have_manual )); then
+            if (( nutzer_ref_ok == 0 )); then
+                echo "FEHLT mindestens ein nutzer-Screenshot-Verweis im Abschnitt '$SECTION_NUTZER'"
+                app_problems=$((app_problems + 1))
+            fi
+            if (( admin_ref_ok == 0 )); then
+                echo "FEHLT mindestens ein admin-Screenshot-Verweis im Abschnitt '$SECTION_ADMIN'"
+                app_problems=$((app_problems + 1))
+            fi
+        fi
+    else
+        echo "FEHLT Screenshot-Manifest $MANIFEST_REL"
+        app_problems=$((app_problems + 1))
+        for kategorie in "${BASELINE_KATEGORIEN[@]}"; do
+            echo "FEHLT Basiskategorie '$kategorie' (kein Manifest vorhanden)"
+            app_missing=$((app_missing + 1))
+        done
+    fi
+
+    if (( app_problems == 0 && app_missing == 0 )); then
+        echo 'OK   Handbuch vollständig'
+        apps_clean=$((apps_clean + 1))
+    else
+        apps_with_problems=$((apps_with_problems + 1))
+    fi
+    problems=$((problems + app_problems))
+    missing_screenshots=$((missing_screenshots + app_missing))
+}
+
+for app in "${apps[@]}"; do
+    check_app "$app"
+done
+
+echo '== Zusammenfassung =='
+echo "Apps geprüft: ${#apps[@]}"
+echo "Apps vollständig: $apps_clean"
+echo "Apps mit Lücken/Verletzungen: $apps_with_problems"
+echo "Fehlende Screenshots/Kategorien gesamt: $missing_screenshots"
+if (( problems > 0 || missing_screenshots > 0 )); then
+    echo 'Handbuch-Vertrag NICHT erfüllt – vor dem Release oben genannte Screenshots und Abschnitte liefern.' >&2
+    exit 1
+fi
+echo 'Handbuch-Vertrag erfüllt.'

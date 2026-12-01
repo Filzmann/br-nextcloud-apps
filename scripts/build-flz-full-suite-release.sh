@@ -128,6 +128,10 @@ for app in "${apps[@]}"; do
         if (version_compare((string)$xml->dependencies->php["min-version"], "8.3", "<")) exit(4);
     ' "$info" "$app"
 
+    # Handbuch-Vertrag (docs/contracts/app-manual-v1.md): Quelle und
+    # Screenshot-Manifest müssen vor dem Paketbau vollständig sein.
+    "$workspace/scripts/check-app-manuals" --workspace "$workspace" --app "$app"
+
     if [[ "${SKIP_TESTS:-0}" != '1' ]]; then
         (cd "$repo" && php tests/run.php)
         (cd "$repo" && node tests/run-js.mjs)
@@ -163,6 +167,20 @@ for app in "${apps[@]}"; do
             exit 1
         fi
     done
+
+    # Handbuch-PDF rendern und in das App-Archiv legen; zusätzlich pro App
+    # unter manuals/ im Release-Verzeichnis sammeln (docs/contracts/app-manual-v1.md).
+    mkdir -p "$app_stage/docs/manual"
+    "$workspace/scripts/render-app-manual-pdf.sh" --workspace "$workspace" --app "$app" \
+        --output "$app_stage/docs/manual/HANDBUCH.pdf"
+    if [[ "$(head -c 5 "$app_stage/docs/manual/HANDBUCH.pdf")" != '%PDF-' ]]; then
+        echo "Handbuch-PDF ist ungültig: $app" >&2
+        exit 1
+    fi
+    mkdir -p "$release_dir/manuals"
+    cp "$app_stage/docs/manual/HANDBUCH.pdf" "$release_dir/manuals/$app-handbuch.pdf"
+    printf '%s  %s\n' "$(sha256sum "$release_dir/manuals/$app-handbuch.pdf" | cut -d' ' -f1)" \
+        "manuals/$app-handbuch.pdf" >> "$release_dir/SHA256SUMS"
 
     signed='no'
     if [[ -n "${SIGNING_KEY_DIR:-}" ]]; then
