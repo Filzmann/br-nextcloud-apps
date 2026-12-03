@@ -7,6 +7,12 @@ support_range_checker="$workspace/scripts/validate-nextcloud-support-range.php"
 nextcloud_target_major="${NEXTCLOUD_TARGET_MAJOR:-34}"
 php "$catalog_reader" validate >/dev/null
 mapfile -t apps < <(php "$catalog_reader" full-suite)
+# App-ID -> Repository-Pfad ueber das manuelle Inventar aufloesen (path != app_id ist zulaessig, z. B. flzroom/flzrooms)
+declare -A app_repo_dir
+while IFS=$'\t' read -r manifest_path manifest_kind manifest_app_id manifest_skills; do
+    [[ "$manifest_kind" == "app" ]] || continue
+    app_repo_dir["$manifest_app_id"]="$workspace/$manifest_path"
+done < "$workspace/config/workspace-repositories.tsv"
 mapfile -t products < <(php "$catalog_reader" bundle-products)
 
 if [[ "${FLZ_SUITE_GATE_WRAPPER:-0}" != '1' ]]; then
@@ -47,7 +53,7 @@ for document in README.md LICENSE SECURITY.md docs/INSTALLATION.md docs/OPERATIO
 done
 
 for app in "${apps[@]}"; do
-    repo="$workspace/$app"
+    repo="${app_repo_dir[$app]:-$workspace/$app}"
     info="$repo/appinfo/info.xml"
 
     echo "== $app: Metadaten und Repository =="

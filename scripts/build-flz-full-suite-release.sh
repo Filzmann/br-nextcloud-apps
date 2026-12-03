@@ -18,6 +18,12 @@ security_scanner="$workspace/scripts/run-security-scanners"
 collision_guard="$workspace/scripts/assert-release-output-available.php"
 php "$catalog_reader" validate >/dev/null
 mapfile -t apps < <(php "$catalog_reader" full-suite)
+# App-ID -> Repository-Pfad ueber das manuelle Inventar aufloesen (path != app_id ist zulaessig, z. B. flzroom/flzrooms)
+declare -A app_repo_dir
+while IFS=$'\t' read -r manifest_path manifest_kind manifest_app_id manifest_skills; do
+    [[ "$manifest_kind" == "app" ]] || continue
+    app_repo_dir["$manifest_app_id"]="$workspace/$manifest_path"
+done < "$workspace/config/workspace-repositories.tsv"
 mapfile -t products < <(php "$catalog_reader" bundle-products)
 declare -A archives=()
 declare -A commit_epochs=()
@@ -110,7 +116,7 @@ cp "$catalog" "$release_dir/flz-product-catalog.json"
 printf 'app\tversion\tgit_commit\tsha256\tsigned\n' > "$release_dir/manifest.tsv"
 
 for app in "${apps[@]}"; do
-    repo="$workspace/$app"
+    repo="${app_repo_dir[$app]:-$workspace/$app}"
     info="$repo/appinfo/info.xml"
     if [[ ! -d "$repo/.git" || ! -f "$info" ]]; then
         echo "App-Repository ist unvollständig: $app" >&2
