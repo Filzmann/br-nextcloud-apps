@@ -23,13 +23,16 @@
 \setlength{\parskip}{0.4em}
 \makeatletter
 \newsavebox{\pandoc@box}
+% Bilder duerfen weder breiter als die Textbreite noch hoeher als die Seite sein
 \providecommand{\pandocbounded}[1]{%
   \sbox\pandoc@box{#1}%
   \ifdim\wd\pandoc@box>\linewidth
-    \resizebox{\linewidth}{!}{#1}%
-  \else
-    \usebox{\pandoc@box}%
-  \fi}
+    \sbox\pandoc@box{\resizebox{\linewidth}{!}{#1}}%
+  \fi
+  \ifdim\dimexpr\ht\pandoc@box+\dp\pandoc@box>\textheight
+    \sbox\pandoc@box{\resizebox{!}{\dimexpr\textheight-1cm\relax}{#1}}%
+  \fi
+  \usebox{\pandoc@box}}
 \makeatother
 \begin{document}
 \begin{center}{\LARGE\bfseries $title$\par}\end{center}
