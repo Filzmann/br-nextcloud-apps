@@ -61,6 +61,222 @@
    "path": "tests/unit/PermissionConfigurationSourceContractTest.php",
    "content_hash": "e959e3d31f091be077b33e82864369189f9388ad88f77201c5dce7e2eb013fcf",
    "fingerprint": "185e86147f91d852bab25de63e40f37ca60f676bba253b670677d07cedd9f3c4"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-038",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "5f0f0bef5482f0a12fc6c244b471b19f1a524d6ff2093c324636e7a773abf811",
+   "fingerprint": "3202b7db473b0a73148782825e6ad165754c5f1d748304726f5ec674009bf70d",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-050",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "4a4d304e27edeb8ef993189207de513f7fb1450c9fd846a8ff4a6623bf89b393",
+   "fingerprint": "4e8fa31cfe824545aa0ea989bf8d35291d706c6bf68d47b51f5e39a1edddb321",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-062",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "52aaf5ff51c5980c8f06819929e2f0ad504c28372d0e9032e745cd190b0e5022",
+   "fingerprint": "584feb75d6967edfe8186a186e99ac3018c5c8c3a8fc0c0925ba4e8ff19cc9f0",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-047",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "d6152f0d8a1ae0e9a0e5beca9c1f1ca3a6386b16f73325fffa2ba33949f35414",
+   "fingerprint": "6597a9064b2a18e8e3a3cfe53431d357efc8585eea6c49a354f385abda8a206c",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-059",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "fda97759a636449493b6caad419dcbc8576b115f1a41ef2530df1bd7ed247d51",
+   "fingerprint": "6f1b1973c516d2d8deb59cbe6d27130358f911c21d1049392a7ea20c7f8fed7f",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-065",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "5c8fc2372fa2cf83d3597e171183fd0ee42d28ae547ea065270d7c7908914887",
+   "fingerprint": "796a1c4a68adec1fa32318b13171f6512dfc56c386dc8f416458fa34dc704fa7",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-044",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "764f11fa772ea1bcc8ffb57b942875143ae87b2698f49435619e19c7f7b69812",
+   "fingerprint": "9352b1c83aa059f9fe160e56cca6eed102dd4ba5eec4a0e6934bd43876b27838",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-032",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "9776b1366700d648bc9786193930530d637a72a9431d58a0fafc17de9e76aa78",
+   "fingerprint": "9fbdf53184a2388b6eed2e013b44d3e5eb2b324bfde28d6837c0f95c14b0f4f5",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-041",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "fbf16b7a9ba10be8a100345af037b1521bc1bb76dd938c506e01695a496f5dcb",
+   "fingerprint": "a7d4a4a969279baf34563af2cef6d245528ba1967159b22498582723f27edf22",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-053",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "d7adb1fd9485ce5c624c8813f8131af9c6ff9e3a6a2c47d87b35bb3abcb139a1",
+   "fingerprint": "d8ff48428efc6d2159a267a0dd6369a339f32719e9bb7e10ae43c45a0699f720",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-035",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "04535775d86b51db723d19833e35be66e8352fa79b20f44d40f5f04db2495af1",
+   "fingerprint": "e5d5591ec8109c01dff4a6819f7459aed2af1903e2fc2cac7e20f65661232370",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-03-056",
+   "scanner": "semgrep",
+   "repository": "flzrecruitment",
+   "path": "tests/ProviderMissingGuardsTest.php",
+   "finding_id": "rules.filzmann.php.dynamic-code-execution",
+   "content_hash": "d653a331b150857e09980aea3d19f7c78f4fbb22a0d6cb82a6f6fece187c9364",
+   "fingerprint": "eaafcdc1c0efe920162d189d0a05fa51efc23a0ce805a87552b581e4e2d64f89",
+   "classification": "false-positive",
+   "reason": "Test-Stub: ProviderMissingGuardsTest.php definiert OCP-/Psr-Interfaces per eval(), nur wenn die Klassen nicht existieren (Lauf außerhalb von Nextcloud). Kein Produktivcode; eval wird nie mit Nutzereingaben aufgerufen.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in die Pakete übernommen.",
+    "eval()-Aufrufe enthalten ausschließlich statische, fest verdrahtete Namespace-Definitionen ohne variablen Anteil.",
+    "semgrep läuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
   }
  ]
 }
