@@ -34,7 +34,16 @@ for tool in pandoc lualatex; do
     fi
 done
 
-repo="$workspace/$app"
+# --app darf App-ID oder Repository-Pfad sein (path != app_id ist zulaessig, z. B. flzroom/flzrooms)
+app_repo="$app"
+if [[ -f "$workspace/config/workspace-repositories.tsv" ]]; then
+    while IFS=$'\t' read -r manifest_path manifest_kind manifest_app_id manifest_skills; do
+        [[ "$manifest_kind" == "app" ]] || continue
+        if [[ "$manifest_app_id" == "$app" ]]; then app_repo="$manifest_path"; break; fi
+        if [[ "$manifest_path" == "$app" ]]; then app_repo="$manifest_path"; break; fi
+    done < "$workspace/config/workspace-repositories.tsv"
+fi
+repo="$workspace/$app_repo"
 manual_rel='docs/manual/HANDBUCH.md'
 manifest_rel='docs/manual/screenshots.tsv'
 if [[ ! -f "$repo/$manual_rel" ]]; then
