@@ -78,6 +78,7 @@ done
 
 mkdir -p "$(dirname "$output")"
 (cd "$work" && pandoc HANDBUCH.md \
+    --from=markdown-smart \
     --template="$self_dir/assets/manual-template.tex" \
     --pdf-engine=lualatex \
     --metadata title="$title" \
