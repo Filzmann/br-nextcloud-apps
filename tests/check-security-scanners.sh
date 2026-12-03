@@ -550,7 +550,9 @@ MOCK_OSV_FINDING=1 run_scanners "$temporary/osv-accepted-evidence.json" --reposi
 
 php -r '
     $data = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
-    $data["exceptions"][0]["severity"] = "LOW";
+    // Das angehaengte Test-Fixture ist der letzte Eintrag, nicht zwingend exceptions[0]
+    $last = array_key_last($data["exceptions"]);
+    $data["exceptions"][$last]["severity"] = "LOW";
     file_put_contents($argv[2], json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 ' "$temporary/osv-accepted.json" "$temporary/osv-stale-severity.json"
 if MOCK_OSV_FINDING=1 run_scanners "$temporary/osv-stale-severity-evidence.json" --repository "osv-probe=$temporary/osv-probe" \
