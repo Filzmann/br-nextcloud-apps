@@ -1,6 +1,6 @@
 # Systemweiter Zukunftsplan
 
-Stand: 27. November 2026
+Stand: 01. Dezember 2026
 
 Diese Datei ist die einzige aktive systemweite Planungsquelle des Workspaces.
 Sie enthält ausschließlich offene, blockierte oder vor einer Umsetzung noch zu
@@ -70,3 +70,9 @@ Funktionen nach `brsprechstundenbuch/ROADMAP.md`).
 Für alle personalbezogenen Zukunftsmodule gelten vor einer Produktentscheidung:
 keine Leistungs- oder Vermittlungsscores, Rankings, Blacklists, Diagnosen,
 individuellen Ausfallprognosen oder automatischen Personalentscheidungen.
+
+## Release-Rollouts
+
+| ID | Priorität | Systemweite Aufgabe | Gate |
+| --- | --- | --- | --- |
+| RR-01 | P1 | **Beauftragt 01.12.2026 (Simon):** Jede registrierte App exportiert beim Release ein PDF-Handbuch (einfache Erklärungen für Nutzer und Admins) gemäß [`docs/contracts/app-manual-v1.md`](contracts/app-manual-v1.md). Nächster Schritt: `scripts/check-app-manuals` ausführen und pro App die gemeldeten Handbuch-Abschnitte plus Screenshots (ausschließlich synthetische Demo-Daten) in `<app>/docs/manual/` liefern; app-spezifische Restaufgaben gehören in das jeweilige App-`ROADMAP.md`. | Release-Gates (`scripts/build-flz-full-suite-release.sh`, `scripts/build-app-store-candidate.sh`, `scripts/verify-flz-full-suite-delivery.sh`) blockieren, bis `scripts/check-app-manuals` für jede App grün ist; das PDF liegt als `<app>/docs/manual/HANDBUCH.pdf` im App-Archiv und als `manuals/<app>-handbuch.pdf` im Suite-Release. |

@@ -253,8 +253,20 @@ php -r '
         if (($data["scanners"][$scanner]["scanned_repositories"] ?? null) !== $expectedRepositoryCount) throw new RuntimeException("Scanner-Scope ist unvollständig: {$scanner}");
     }
     $thirdParty = $data["scope"]["third_party_components"] ?? [];
-    if (count($thirdParty) !== 1 || ($thirdParty[0]["repository"] ?? null) !== "flzrecruitment" || ($thirdParty[0]["purl"] ?? null) !== "pkg:npm/pdfjs-dist@6.2.108") throw new RuntimeException("App-lokales Third-Party-Inventar fehlt im Scanner-Scope");
-    if (($data["scanners"]["osv-scanner"]["scanned_inventories"] ?? null) !== 1) throw new RuntimeException("PURL-Inventar wurde nicht per OSV geprüft");
+    $expectedThirdParty = [
+        ["brstunden", "pkg:npm/pdfjs-dist@6.2.108"],
+        ["flzrecruitment", "pkg:npm/pdfjs-dist@6.2.108"],
+    ];
+    $actualThirdParty = array_map(static fn(array $entry): array => [$entry["repository"] ?? null, $entry["purl"] ?? null], $thirdParty);
+    if ($actualThirdParty !== $expectedThirdParty) throw new RuntimeException("App-lokales Third-Party-Inventar fehlt im Scanner-Scope");
+    if (($data["scanners"]["osv-scanner"]["scanned_inventories"] ?? null) !== count($expectedThirdParty)) throw new RuntimeException("PURL-Inventare wurden nicht vollstaendig per OSV geprueft");
+    $treeByPurl = [];
+    foreach ($thirdParty as $entry) {
+        $purl = $entry["purl"] ?? null;
+        $tree = $entry["tree_sha256"] ?? null;
+        if (isset($treeByPurl[$purl]) && $treeByPurl[$purl] !== $tree) throw new RuntimeException("Gebündelte Builds derselben Third-Party-Komponente weichen voneinander ab: {$purl}");
+        $treeByPurl[$purl] = $tree;
+    }
 ' "$temporary/passed.json" "$workspace/config/workspace-repositories.tsv"
 
 create_inventory_repository() {
@@ -538,7 +550,9 @@ MOCK_OSV_FINDING=1 run_scanners "$temporary/osv-accepted-evidence.json" --reposi
 
 php -r '
     $data = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
-    $data["exceptions"][0]["severity"] = "LOW";
+    // Das angehaengte Test-Fixture ist der letzte Eintrag, nicht zwingend exceptions[0]
+    $last = array_key_last($data["exceptions"]);
+    $data["exceptions"][$last]["severity"] = "LOW";
     file_put_contents($argv[2], json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 ' "$temporary/osv-accepted.json" "$temporary/osv-stale-severity.json"
 if MOCK_OSV_FINDING=1 run_scanners "$temporary/osv-stale-severity-evidence.json" --repository "osv-probe=$temporary/osv-probe" \

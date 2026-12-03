@@ -73,7 +73,8 @@ description: Build or validate the Filzmann Full Suite and standalone FLZ-produc
    single-app App-Store archive and must not be reported as one.
 11. If authorized staging acceptance is in scope, use the real hosting configuration: domain CLI-PHP, configured app paths, PHP-FPM/domain user, and Static-Webserver user/group. Apply only minimal permission changes.
 12. A staging installation passes only after `occ` status/app checks, migrations/jobs where relevant, static-server readability, public HTTPS 200 plus correct Content-Type for at least one CSS and JavaScript asset, visible UI, rollback, privacy, and fachliche acceptance checks.
+13. Every included app ships its manual PDF per `docs/contracts/app-manual-v1.md`: run `scripts/check-app-manuals` before the release to get the per-app list of still-missing screenshots (synthetic demo data only); the builders and the delivery gate enforce completeness and embed `docs/manual/HANDBUCH.pdf` in each app archive plus `manuals/<app>-handbuch.pdf` in the suite release directory. Release machines need `pandoc` and `lualatex`.
 
 ## Reporting
 
-List labels, artifact paths, manifest/checksum results, signing state, future-compatibility evidence and per-app/suite ceilings, executed tests, skipped DDEV/HTTP/access checks, repository cleanliness, and any remaining production-release blockers. Never describe a release candidate as production-approved without Simon's explicit approval.
+List labels, artifact paths, manifest/checksum results, signing state, future-compatibility evidence and per-app/suite ceilings, executed tests, skipped DDEV/HTTP/access checks, repository cleanliness, per-app manual completeness (`scripts/check-app-manuals`, missing screenshots block the release), and any remaining production-release blockers. Never describe a release candidate as production-approved without Simon's explicit approval.

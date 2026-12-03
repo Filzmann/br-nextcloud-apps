@@ -56,6 +56,18 @@ if (!preg_match('/^[0-9]+$/', $options['nextcloud-major'])) {
 }
 
 $rows = manifestRows($options['manifest']);
+
+// App-ID -> Repository-Pfad ueber das manuelle Inventar aufloesen (path != app_id ist zulaessig, z. B. flzroom/flzrooms)
+$appRepoDir = [];
+$manifestTsv = rtrim($options['repository-root'], '/') . '/config/workspace-repositories.tsv';
+if (is_file($manifestTsv)) {
+    foreach (file($manifestTsv, FILE_IGNORE_NEW_LINES) as $line) {
+        $cols = explode("\t", $line);
+        if (count($cols) >= 3 && $cols[1] === 'app') {
+            $appRepoDir[$cols[2]] = $cols[0];
+        }
+    }
+}
 $releaseVersions = [];
 foreach ($rows as $row) {
     $releaseVersions[$row['app']] = $row['version'];
@@ -93,7 +105,8 @@ foreach ($rows as $row) {
             ['name' => 'filzmann:nextcloud-signature', 'value' => $row['signed']],
         ],
     ];
-    $infoPath = rtrim($options['repository-root'], '/') . '/' . $row['app'] . '/appinfo/info.xml';
+    $repoDir = $appRepoDir[$row['app']] ?? $row['app'];
+    $infoPath = rtrim($options['repository-root'], '/') . '/' . $repoDir . '/appinfo/info.xml';
     if (!is_file($infoPath)) {
         throw new RuntimeException("Kanonische App-Metadaten fehlen: {$row['app']}/appinfo/info.xml");
     }

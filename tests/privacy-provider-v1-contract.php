@@ -7,7 +7,7 @@ $workspace = dirname(__DIR__);
 require_once $workspace . '/flz_data_protection/tests/bootstrap.php';
 
 $apps = [
-    'OCA\\FlzRoom\\' => $workspace . '/flzroom/lib/',
+    'OCA\\FlzRooms\\' => $workspace . '/flzroom/lib/',
     'OCA\\FlzPermissionMatrix\\' => $workspace . '/flz_permission_matrix/lib/',
     'OCA\\FlzUrlaub\\' => $workspace . '/flzurlaub/lib/',
     'OCA\\FlzPlaner\\' => $workspace . '/flzplaner/lib/',
@@ -35,7 +35,7 @@ spl_autoload_register(static function (string $class) use ($apps): void {
 use OCA\FlzBqPlanning\Privacy\BqPersonalDataProvider;
 use OCA\FlzCalendar\Privacy\CalendarPersonalDataProvider;
 use OCA\FlzPlaner\Privacy\PlanerPersonalDataProvider;
-use OCA\FlzRoom\Privacy\RoomPersonalDataProvider;
+use OCA\FlzRooms\Privacy\RoomPersonalDataProvider;
 use OCA\FlzUrlaub\Privacy\VacationPersonalDataProvider;
 use OCA\BrStunden\Privacy\BrStundenPersonalDataProvider;
 use OCA\BrTop\Privacy\BrTopPersonalDataProvider;
@@ -57,7 +57,7 @@ $assertSame = static function (mixed $expected, mixed $actual, string $message):
 
 /** @var array<string, class-string<PersonalDataProvider>> $providerClasses */
 $providerClasses = [
-    'flzroom' => RoomPersonalDataProvider::class,
+    'flzrooms' => RoomPersonalDataProvider::class,
     'flz_permission_matrix' => PermissionMatrixPersonalDataProvider::class,
     'flzurlaub' => VacationPersonalDataProvider::class,
     'flzplaner' => PlanerPersonalDataProvider::class,
@@ -106,10 +106,10 @@ $assertSame(array_keys($providerClasses), array_keys($registration->providers())
 $assertSame([], $registration->registrationFailures(), 'Kompatible reale Provider erzeugen Registrierungsfehler.');
 
 $duplicateRegistration = new RegisterPersonalDataProvidersEvent();
-$duplicateRegistration->register($providers['flzroom']);
-$duplicateRegistration->register($providers['flzroom']);
+$duplicateRegistration->register($providers['flzrooms']);
+$duplicateRegistration->register($providers['flzrooms']);
 $assertSame(
-    ['flzroom' => 'Personendaten-Provider ist inkompatibel.'],
+    ['flzrooms' => 'Personendaten-Provider ist inkompatibel.'],
     $duplicateRegistration->registrationFailures(),
     'Eine doppelte reale Provider-ID wird nicht kontrolliert abgewiesen.',
 );

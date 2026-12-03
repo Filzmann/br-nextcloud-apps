@@ -1,0 +1,41 @@
+% Minimales pandoc-LaTeX-Template für App-Handbücher.
+% Bewusst ohne xcolor/booktabs/titlesec/enumitem, damit minimale
+% TeX-Installationen (pandoc + lualatex + graphicx/geometry/fancyhdr/
+% longtable) ausreichen. Siehe docs/contracts/app-manual-v1.md.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{longtable}
+\providecommand{\toprule}{\hline}
+\providecommand{\midrule}{\hline}
+\providecommand{\bottomrule}{\hline}
+% pandoc 3.x emittiert \tightlist vor engen Listen
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small $title$}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{0.4em}
+\makeatletter
+\newsavebox{\pandoc@box}
+% Bilder duerfen weder breiter als die Textbreite noch hoeher als die Seite sein
+\providecommand{\pandocbounded}[1]{%
+  \sbox\pandoc@box{#1}%
+  \ifdim\wd\pandoc@box>\linewidth
+    \sbox\pandoc@box{\resizebox{\linewidth}{!}{#1}}%
+  \fi
+  \ifdim\dimexpr\ht\pandoc@box+\dp\pandoc@box>\textheight
+    \sbox\pandoc@box{\resizebox{!}{\dimexpr\textheight-1cm\relax}{#1}}%
+  \fi
+  \usebox{\pandoc@box}}
+\makeatother
+\begin{document}
+\begin{center}{\LARGE\bfseries $title$\par}\end{center}
+\vspace{1em}
+$body$
+\end{document}

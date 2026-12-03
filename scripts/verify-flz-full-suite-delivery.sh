@@ -7,6 +7,12 @@ support_range_checker="$workspace/scripts/validate-nextcloud-support-range.php"
 nextcloud_target_major="${NEXTCLOUD_TARGET_MAJOR:-34}"
 php "$catalog_reader" validate >/dev/null
 mapfile -t apps < <(php "$catalog_reader" full-suite)
+# App-ID -> Repository-Pfad ueber das manuelle Inventar aufloesen (path != app_id ist zulaessig, z. B. flzroom/flzrooms)
+declare -A app_repo_dir
+while IFS=$'\t' read -r manifest_path manifest_kind manifest_app_id manifest_skills; do
+    [[ "$manifest_kind" == "app" ]] || continue
+    app_repo_dir["$manifest_app_id"]="$workspace/$manifest_path"
+done < "$workspace/config/workspace-repositories.tsv"
 mapfile -t products < <(php "$catalog_reader" bundle-products)
 
 if [[ "${FLZ_SUITE_GATE_WRAPPER:-0}" != '1' ]]; then
@@ -47,7 +53,7 @@ for document in README.md LICENSE SECURITY.md docs/INSTALLATION.md docs/OPERATIO
 done
 
 for app in "${apps[@]}"; do
-    repo="$workspace/$app"
+    repo="${app_repo_dir[$app]:-$workspace/$app}"
     info="$repo/appinfo/info.xml"
 
     echo "== $app: Metadaten und Repository =="
@@ -84,6 +90,9 @@ for app in "${apps[@]}"; do
             exit 1
         fi
     done
+
+    # Handbuch-Vertrag (docs/contracts/app-manual-v1.md) vor dem Paketbau.
+    "$workspace/scripts/check-app-manuals" --workspace "$workspace" --app "$app"
     if ! grep -q 'GNU AFFERO GENERAL PUBLIC LICENSE' "$repo/LICENSE"; then
         echo "AGPL-Lizenztext fehlt in $app/LICENSE" >&2
         exit 1
@@ -189,9 +198,25 @@ for contract in \
     'flz-full-suite-delivery-check/install.sh' \
     'flz-full-suite-delivery-check/flz-product-catalog.json' \
     'flz-full-suite-delivery-check/sbom.cdx.json' \
-    'flz-full-suite-delivery-check/LDAP-UNIVENTION.md'; do
+    'flz-full-suite-delivery-check/LDAP-UNIVENTION.md' \
+    'flz-full-suite-delivery-check/manuals/'; do
     if ! grep -Fq "$contract" <<< "$full_bundle_members"; then
         echo "Vollständiger Suite-Bundle-Vertrag fehlt: $contract" >&2
+        exit 1
+    fi
+done
+for app in "${apps[@]}"; do
+    app_archive="$(find "$temporary_dist/flz-full-suite-delivery-check" -maxdepth 1 -name "$app-*.tar.gz" -print -quit)"
+    app_members=""
+    if [[ -n "$app_archive" ]]; then
+        app_members="$(tar -tzf "$app_archive")"
+    fi
+    if [[ -z "$app_archive" ]] || ! grep -qFx "$app/docs/manual/HANDBUCH.pdf" <<< "$app_members"; then
+        echo "Handbuch-PDF fehlt im App-Archiv: $app" >&2
+        exit 1
+    fi
+    if ! grep -Fq "flz-full-suite-delivery-check/manuals/$app-handbuch.pdf" <<< "$full_bundle_members"; then
+        echo "Handbuch-PDF fehlt im Release-Verzeichnis: manuals/$app-handbuch.pdf" >&2
         exit 1
     fi
 done

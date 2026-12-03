@@ -62,6 +62,14 @@ OrgSuite besitzt auch die zusätzlichen externen Suite-Links; Fachapps pflegen
 keine Kopien. Konfiguration und Darstellung sind app-lokal in
 `orgsuite/AGENTS.md` und `orgsuite/docs/architecture.md` festgelegt. Der oben
 genannte Grundsatz, dass Navigation keine Rechte erweitert, gilt auch hier.
+**Verbindliche Fallback-Regel (Entscheidung Simon, 2026-12-01, siehe
+`docs/change-report-2026-12-01.md`):** Die OrgSuite-Capability
+`SuiteMenuCapability` veröffentlicht neben `menu_enabled` auch `menu_apps`
+(App-IDs der Menüziele je Suite); eine Fachapp registriert ihre eigene
+Hauptnavigation, wenn das Suite-Menü für die eigene Suite aktiv ist, die eigene
+App-ID darin aber fehlt, damit Menüziele nach Umbenennungen oder Kataloglücken
+nicht still verschwinden. Vertrag und Consumer-Regel sind in
+`orgsuite/docs/architecture.md` festgelegt; umgesetzt beginnend mit `flzrooms`.
 
 `flzbqplanung` konsumiert den öffentlichen LocalBase-Jahreskalender Version 1
 über einen app-eigenen Port. Fachliche Planungsregeln und das Verhalten bei

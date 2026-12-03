@@ -414,6 +414,14 @@ zeitliche Red–Green-Reihenfolge und ersetzt deren Prüfung nicht.
 - Eine Installation ist erst geliefert, wenn Status, Migration, mindestens
   je ein CSS-/JavaScript-Asset im Static-Webserver-Kontext und über HTTPS mit
   richtigem Content-Type sowie die sichtbare Oberfläche geprüft wurden.
+- Jede registrierte App exportiert beim Release ein PDF-Handbuch mit einfachen
+  Erklärungen für Nutzer und Admins gemäß
+  `docs/contracts/app-manual-v1.md`. `scripts/check-app-manuals` meldet vor
+  dem Release je App die noch fehlenden Screenshots und Abschnitte; die
+  Release-Gates (`build-flz-full-suite-release.sh`,
+  `build-app-store-candidate.sh`, `verify-flz-full-suite-delivery.sh`)
+  blockieren bei unvollständigen Handbüchern. Screenshots enthalten
+  ausschließlich synthetische Demo-Daten.
 - Die lokale Entwicklungsruntime wird regelmäßig gegen die offiziellen Nextcloud-Quellen geprüft und auf der neuesten offiziell veröffentlichten
   stabilen Nextcloud-Version betrieben. Dieser Aktualitätscheck belegt nur den
   Entwicklungsstand und erweitert keine Freigabe für DDEV-, Docker-,

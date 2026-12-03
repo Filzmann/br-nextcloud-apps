@@ -68,6 +68,7 @@ filzmann-ai-harness/
 filzmann-ai-evidence/
 
 # DDEV generated/local runtime
+nextcloud-dev/.signwork/
 nextcloud-dev/.ddev/.ddev-docker-compose-full.yaml
 nextcloud-dev/.ddev/.dbimageBuild/
 nextcloud-dev/.ddev/.webimageBuild/

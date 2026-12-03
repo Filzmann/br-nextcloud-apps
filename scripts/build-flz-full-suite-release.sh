@@ -18,6 +18,12 @@ security_scanner="$workspace/scripts/run-security-scanners"
 collision_guard="$workspace/scripts/assert-release-output-available.php"
 php "$catalog_reader" validate >/dev/null
 mapfile -t apps < <(php "$catalog_reader" full-suite)
+# App-ID -> Repository-Pfad ueber das manuelle Inventar aufloesen (path != app_id ist zulaessig, z. B. flzroom/flzrooms)
+declare -A app_repo_dir
+while IFS=$'\t' read -r manifest_path manifest_kind manifest_app_id manifest_skills; do
+    [[ "$manifest_kind" == "app" ]] || continue
+    app_repo_dir["$manifest_app_id"]="$workspace/$manifest_path"
+done < "$workspace/config/workspace-repositories.tsv"
 mapfile -t products < <(php "$catalog_reader" bundle-products)
 declare -A archives=()
 declare -A commit_epochs=()
@@ -110,7 +116,7 @@ cp "$catalog" "$release_dir/flz-product-catalog.json"
 printf 'app\tversion\tgit_commit\tsha256\tsigned\n' > "$release_dir/manifest.tsv"
 
 for app in "${apps[@]}"; do
-    repo="$workspace/$app"
+    repo="${app_repo_dir[$app]:-$workspace/$app}"
     info="$repo/appinfo/info.xml"
     if [[ ! -d "$repo/.git" || ! -f "$info" ]]; then
         echo "App-Repository ist unvollständig: $app" >&2
@@ -127,6 +133,10 @@ for app in "${apps[@]}"; do
         if ($xml === false || (string)$xml->id !== $argv[2]) exit(1);
         if (version_compare((string)$xml->dependencies->php["min-version"], "8.3", "<")) exit(4);
     ' "$info" "$app"
+
+    # Handbuch-Vertrag (docs/contracts/app-manual-v1.md): Quelle und
+    # Screenshot-Manifest müssen vor dem Paketbau vollständig sein.
+    "$workspace/scripts/check-app-manuals" --workspace "$workspace" --app "$app"
 
     if [[ "${SKIP_TESTS:-0}" != '1' ]]; then
         (cd "$repo" && php tests/run.php)
@@ -164,6 +174,20 @@ for app in "${apps[@]}"; do
         fi
     done
 
+    # Handbuch-PDF rendern und in das App-Archiv legen; zusätzlich pro App
+    # unter manuals/ im Release-Verzeichnis sammeln (docs/contracts/app-manual-v1.md).
+    mkdir -p "$app_stage/docs/manual"
+    "$workspace/scripts/render-app-manual-pdf.sh" --workspace "$workspace" --app "$app" \
+        --output "$app_stage/docs/manual/HANDBUCH.pdf"
+    if [[ "$(head -c 5 "$app_stage/docs/manual/HANDBUCH.pdf")" != '%PDF-' ]]; then
+        echo "Handbuch-PDF ist ungültig: $app" >&2
+        exit 1
+    fi
+    mkdir -p "$release_dir/manuals"
+    cp "$app_stage/docs/manual/HANDBUCH.pdf" "$release_dir/manuals/$app-handbuch.pdf"
+    printf '%s  %s\n' "$(sha256sum "$release_dir/manuals/$app-handbuch.pdf" | cut -d' ' -f1)" \
+        "manuals/$app-handbuch.pdf" >> "$release_dir/SHA256SUMS"
+
     signed='no'
     if [[ -n "${SIGNING_KEY_DIR:-}" ]]; then
         : "${NEXTCLOUD_ROOT:?NEXTCLOUD_ROOT fehlt für signierte Releases}"
@@ -185,7 +209,8 @@ for app in "${apps[@]}"; do
         echo "Archiv besitzt keinen eindeutigen App-Wurzelordner: $archive" >&2
         exit 1
     fi
-    if tar -tzf "$archive" | grep -Eq "/(\.git|tests|AGENTS\.md)(/|$)"; then
+    archive_members="$(tar -tzf "$archive")"
+    if grep -Eq "/(\.git|tests|AGENTS\.md)(/|$)" <<< "$archive_members"; then
         echo "Entwicklungsdateien im Releasearchiv gefunden: $archive" >&2
         exit 1
     fi

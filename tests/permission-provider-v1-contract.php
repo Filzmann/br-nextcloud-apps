@@ -11,7 +11,7 @@ $apps = [
     'OCA\\FlzCalendar\\' => $workspace . '/flzcalendar/lib/',
     'OCA\\FlzPlaner\\' => $workspace . '/flzplaner/lib/',
     'OCA\\FlzUrlaub\\' => $workspace . '/flzurlaub/lib/',
-    'OCA\\FlzRoom\\' => $workspace . '/flzroom/lib/',
+    'OCA\\FlzRooms\\' => $workspace . '/flzroom/lib/',
     'OCA\\BrTop\\' => $workspace . '/brtop/lib/',
     'OCA\\BrStunden\\' => $workspace . '/brstunden/lib/',
     'OCA\\FlzRecruitment\\' => $workspace . '/flzrecruitment/lib/',
@@ -41,7 +41,7 @@ use OCA\FlzBqPlanning\Permission\BqPermissionProvider;
 use OCA\FlzBqPlanning\Permission\BqPermissionSourceInterface;
 use OCA\FlzPlaner\Permission\PlanerPermissionProvider;
 use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
-use OCA\FlzRoom\Permission\RoomPermissionProvider;
+use OCA\FlzRooms\Permission\RoomPermissionProvider;
 use OCA\FlzUrlaub\Permission\VacationPermissionProvider;
 use OCA\FlzUrlaub\Permission\VacationPermissionSourceInterface;
 use OCA\BrStunden\Permission\BrStundenPermissionProvider;
