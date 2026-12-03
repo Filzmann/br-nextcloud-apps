@@ -253,8 +253,20 @@ php -r '
         if (($data["scanners"][$scanner]["scanned_repositories"] ?? null) !== $expectedRepositoryCount) throw new RuntimeException("Scanner-Scope ist unvollständig: {$scanner}");
     }
     $thirdParty = $data["scope"]["third_party_components"] ?? [];
-    if (count($thirdParty) !== 1 || ($thirdParty[0]["repository"] ?? null) !== "flzrecruitment" || ($thirdParty[0]["purl"] ?? null) !== "pkg:npm/pdfjs-dist@6.2.108") throw new RuntimeException("App-lokales Third-Party-Inventar fehlt im Scanner-Scope");
-    if (($data["scanners"]["osv-scanner"]["scanned_inventories"] ?? null) !== 1) throw new RuntimeException("PURL-Inventar wurde nicht per OSV geprüft");
+    $expectedThirdParty = [
+        ["brstunden", "pkg:npm/pdfjs-dist@6.2.108"],
+        ["flzrecruitment", "pkg:npm/pdfjs-dist@6.2.108"],
+    ];
+    $actualThirdParty = array_map(static fn(array $entry): array => [$entry["repository"] ?? null, $entry["purl"] ?? null], $thirdParty);
+    if ($actualThirdParty !== $expectedThirdParty) throw new RuntimeException("App-lokales Third-Party-Inventar fehlt im Scanner-Scope");
+    if (($data["scanners"]["osv-scanner"]["scanned_inventories"] ?? null) !== count($expectedThirdParty)) throw new RuntimeException("PURL-Inventare wurden nicht vollstaendig per OSV geprueft");
+    $treeByPurl = [];
+    foreach ($thirdParty as $entry) {
+        $purl = $entry["purl"] ?? null;
+        $tree = $entry["tree_sha256"] ?? null;
+        if (isset($treeByPurl[$purl]) && $treeByPurl[$purl] !== $tree) throw new RuntimeException("Gebündelte Builds derselben Third-Party-Komponente weichen voneinander ab: {$purl}");
+        $treeByPurl[$purl] = $tree;
+    }
 ' "$temporary/passed.json" "$workspace/config/workspace-repositories.tsv"
 
 create_inventory_repository() {
