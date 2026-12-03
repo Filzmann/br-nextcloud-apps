@@ -8,7 +8,7 @@ require_once $workspace . '/flz_data_protection/tests/bootstrap.php';
 
 spl_autoload_register(static function (string $class) use ($workspace): void {
     $apps = [
-        'OCA\\FlzRoom\\' => 'flzroom',
+        'OCA\\FlzRooms\\' => 'flzroom',
         'OCA\\FlzPlaner\\' => 'flzplaner',
         'OCA\\FlzCalendar\\' => 'flzcalendar',
         'OCA\\FlzUrlaub\\' => 'flzurlaub',
@@ -45,8 +45,8 @@ use OCA\FlzBqPlanning\Privacy\BqProcessingMetadataProvider;
 use OCA\FlzBqPlanning\Privacy\BqProcessingMetadataProviderListener;
 use OCA\FlzRecruitment\Privacy\RecruitmentProcessingMetadataProvider;
 use OCA\FlzRecruitment\Privacy\RecruitmentProcessingMetadataProviderListener;
-use OCA\FlzRoom\Privacy\RoomProcessingMetadataProvider;
-use OCA\FlzRoom\Privacy\RoomProcessingMetadataProviderListener;
+use OCA\FlzRooms\Privacy\RoomProcessingMetadataProvider;
+use OCA\FlzRooms\Privacy\RoomProcessingMetadataProviderListener;
 use OCA\FlzDataProtection\Privacy\DataProtectionProcessingMetadataProvider;
 use OCA\FlzDataProtection\PublicApi\V1\ProcessingMetadataCatalog;
 use OCA\FlzDataProtection\PublicApi\V1\ProcessingMetadataProvider;
@@ -76,7 +76,7 @@ $bqCatalog = ProcessingMetadataProviderContractTestKit::verify($bqProvider);
 $matrixProvider = new PermissionMatrixProcessingMetadataProvider();
 $matrixCatalog = ProcessingMetadataProviderContractTestKit::verify($matrixProvider);
 
-if ($provider->descriptor()->appId() !== 'flzroom' || $provider->descriptor()->contractVersion() !== '1.0') {
+if ($provider->descriptor()->appId() !== 'flzrooms' || $provider->descriptor()->contractVersion() !== '1.0') {
     throw new RuntimeException('Filzmann Raumplaner veröffentlicht keine stabile Processing-Metadata-Identität.');
 }
 if ($catalog->processingIds() !== ['room_booking_management', 'secretariat_foreign_booking_intervention', 'temporary_admin_full_access', 'personal_admin_layout']) {
@@ -182,7 +182,7 @@ $bqListener = new BqProcessingMetadataProviderListener($bqProvider);
 $bqListener->handle($registration);
 $matrixListener = new PermissionMatrixProcessingMetadataProviderListener($matrixProvider);
 $matrixListener->handle($registration);
-if (array_keys($registration->providers()) !== ['flz_data_protection', 'flzroom', 'flzplaner', 'flzcalendar', 'flzurlaub', 'flzrecruitment', 'brstunden', 'brtop', 'flzbqplanung', 'flz_permission_matrix'] || $registration->registrationFailures() !== []) {
+if (array_keys($registration->providers()) !== ['flz_data_protection', 'flzrooms', 'flzplaner', 'flzcalendar', 'flzurlaub', 'flzrecruitment', 'brstunden', 'brtop', 'flzbqplanung', 'flz_permission_matrix'] || $registration->registrationFailures() !== []) {
     throw new RuntimeException('Die Processing-Metadata-Provider werden nicht kompatibel und lazy registriert.');
 }
 
@@ -194,7 +194,7 @@ $incompatible = new class($catalog) implements ProcessingMetadataProvider {
     public function catalog(): ProcessingMetadataCatalog { return $this->catalog; }
 };
 $registration->register($incompatible);
-if (array_keys($registration->providers()) !== ['flz_data_protection', 'flzroom', 'flzplaner', 'flzcalendar', 'flzurlaub', 'flzrecruitment', 'brstunden', 'brtop', 'flzbqplanung', 'flz_permission_matrix']) {
+if (array_keys($registration->providers()) !== ['flz_data_protection', 'flzrooms', 'flzplaner', 'flzcalendar', 'flzurlaub', 'flzrecruitment', 'brstunden', 'brtop', 'flzbqplanung', 'flz_permission_matrix']) {
     throw new RuntimeException('Ein inkompatibler Provider hat die gesunde Pilotabdeckung verändert.');
 }
 if ($registration->registrationFailures() !== ['incompatible_app' => 'Verarbeitungsmetadaten-Provider ist inkompatibel.']) {

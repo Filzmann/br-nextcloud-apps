@@ -8,9 +8,9 @@ use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionBatch;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionRequest;
 use OCA\FlzDataProtection\Service\RetentionExecutionActivationService;
 use OCA\FlzDataProtection\Service\RetentionExecutionCoordinator;
-use OCA\FlzRoom\Model\Booking;
-use OCA\FlzRoom\Privacy\RoomRetentionExecutionProvider;
-use OCA\FlzRoom\Repository\BookingRepository;
+use OCA\FlzRooms\Model\Booking;
+use OCA\FlzRooms\Privacy\RoomRetentionExecutionProvider;
+use OCA\FlzRooms\Repository\BookingRepository;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
@@ -184,7 +184,7 @@ function seedHold(IDBConnection $db, int $bookingId): int {
 }
 
 function roomProvider(): RoomRetentionExecutionProvider {
-    $provider = providers()['flzroom'] ?? null;
+    $provider = providers()['flzrooms'] ?? null;
     if (!$provider instanceof RoomRetentionExecutionProvider) throw new RuntimeException('Room V2 provider is unavailable.');
     return $provider;
 }
@@ -220,7 +220,7 @@ if ($phase === 'inspect') {
     }
     $registered = providers();
     ksort($registered);
-    expect(array_keys($registered) === ['flz_data_protection', 'flzroom'], 'Unexpected V2 provider registry.');
+    expect(array_keys($registered) === ['flz_data_protection', 'flzrooms'], 'Unexpected V2 provider registry.');
     $descriptors = [];
     foreach ($registered as $appId => $provider) {
         $descriptor = $provider->descriptor();
@@ -302,8 +302,8 @@ if ($phase === 'execute-delete') {
     expect(rowExists($db, 'flz_room_bookings', (int)$state['heldBookingId']), 'Held room booking was deleted.');
     expect(!rowExists($db, 'flz_room_admin_access', (int)$state['roomAdminId']), 'Eligible room admin history was not deleted.');
     expect(!rowExists($db, 'flz_dp_admin_access', (int)$state['dataProtectionAdminId']), 'Eligible privacy admin history was not deleted.');
-    expect(($report['providers']['flzroom']['policies']['room_booking_delete']['deleted'] ?? null) === 1, 'Room deletion report is incomplete.');
-    expect(($report['providers']['flzroom']['policies']['room_booking_delete']['held'] ?? null) === 1, 'Hold conflict is not reported.');
+    expect(($report['providers']['flzrooms']['policies']['room_booking_delete']['deleted'] ?? null) === 1, 'Room deletion report is incomplete.');
+    expect(($report['providers']['flzrooms']['policies']['room_booking_delete']['held'] ?? null) === 1, 'Hold conflict is not reported.');
     result(['phase' => $phase, 'report' => $report]);
 }
 
@@ -314,7 +314,7 @@ if ($phase === 'verify-idempotent') {
     $run->invoke($job, null);
     $report = OCP\Server::get(RetentionExecutionCoordinator::class)->run();
     expect(($report['status'] ?? null) === 'complete', 'Restarted idempotency run did not complete.');
-    expect(($report['providers']['flzroom']['policies']['room_booking_delete']['deleted'] ?? null) === 0, 'Restarted job repeated a committed deletion.');
+    expect(($report['providers']['flzrooms']['policies']['room_booking_delete']['deleted'] ?? null) === 0, 'Restarted job repeated a committed deletion.');
     expect(rowExists($db, 'flz_room_bookings', (int)$state['heldBookingId']), 'Restarted job ignored an active hold.');
     result(['phase' => $phase, 'job' => 'restarted', 'repeatedDeletes' => 0]);
 }
