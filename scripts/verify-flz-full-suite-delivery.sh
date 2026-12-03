@@ -207,7 +207,11 @@ for contract in \
 done
 for app in "${apps[@]}"; do
     app_archive="$(find "$temporary_dist/flz-full-suite-delivery-check" -maxdepth 1 -name "$app-*.tar.gz" -print -quit)"
-    if [[ -z "$app_archive" ]] || ! tar -tzf "$app_archive" | grep -qFx "$app/docs/manual/HANDBUCH.pdf"; then
+    app_members=""
+    if [[ -n "$app_archive" ]]; then
+        app_members="$(tar -tzf "$app_archive")"
+    fi
+    if [[ -z "$app_archive" ]] || ! grep -qFx "$app/docs/manual/HANDBUCH.pdf" <<< "$app_members"; then
         echo "Handbuch-PDF fehlt im App-Archiv: $app" >&2
         exit 1
     fi

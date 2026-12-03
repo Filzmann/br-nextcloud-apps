@@ -209,7 +209,8 @@ for app in "${apps[@]}"; do
         echo "Archiv besitzt keinen eindeutigen App-Wurzelordner: $archive" >&2
         exit 1
     fi
-    if tar -tzf "$archive" | grep -Eq "/(\.git|tests|AGENTS\.md)(/|$)"; then
+    archive_members="$(tar -tzf "$archive")"
+    if grep -Eq "/(\.git|tests|AGENTS\.md)(/|$)" <<< "$archive_members"; then
         echo "Entwicklungsdateien im Releasearchiv gefunden: $archive" >&2
         exit 1
     fi
