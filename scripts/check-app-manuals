@@ -30,21 +30,28 @@ if [[ ! -f "$manifest_tsv" ]]; then
     exit 1
 fi
 
-mapfile -t apps < <(awk -F '\t' 'NR > 1 && $2 == "app" { print $1 }' "$manifest_tsv" | sort)
-if (( ${#apps[@]} == 0 )); then
+# Eintraege als "pfad<TAB>app-id"; der Filter darf beides sein (path != app_id ist zulaessig, z. B. flzroom/flzrooms)
+mapfile -t app_entries < <(awk -F '\t' 'NR > 1 && $2 == "app" { print $1 "\t" $3 }' "$manifest_tsv" | sort)
+if (( ${#app_entries[@]} == 0 )); then
     echo 'Keine Apps im Inventar registriert.' >&2
     exit 1
 fi
+apps=()
+for entry in "${app_entries[@]}"; do
+    apps+=("${entry%%$'\t'*}")
+done
 if [[ -n "$app_filter" ]]; then
-    found=0
-    for app in "${apps[@]}"; do
-        [[ "$app" == "$app_filter" ]] && found=1
+    found=""
+    for entry in "${app_entries[@]}"; do
+        path="${entry%%$'\t'*}"
+        id="${entry##*$'\t'}"
+        if [[ "$path" == "$app_filter" || "$id" == "$app_filter" ]]; then found="$path"; break; fi
     done
-    if (( found == 0 )); then
+    if [[ -z "$found" ]]; then
         echo "App ist nicht als kind=app registriert: $app_filter" >&2
         exit 2
     fi
-    apps=("$app_filter")
+    apps=("$found")
 fi
 
 MANUAL_REL='docs/manual/HANDBUCH.md'
