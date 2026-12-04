@@ -124,7 +124,7 @@ if (array_key_exists('personal_runtime_data', $recruitmentCatalog->toArray())) {
 if ($hoursProvider->descriptor()->appId() !== 'brstunden' || $hoursProvider->descriptor()->contractVersion() !== '1.0') {
     throw new RuntimeException('BR-Stunden veröffentlicht keine stabile Processing-Metadata-Identität.');
 }
-if ($hoursCatalog->processingIds() !== ['monthly_hours_management', 'monthly_reminder_communication', 'payroll_pdf_generation']) {
+if ($hoursCatalog->processingIds() !== ['monthly_hours_management', 'monthly_reminder_communication', 'payroll_pdf_generation', 'payroll_document_template_administration']) {
     throw new RuntimeException('Der BR-Stunden-Katalog deckt seine personenbezogenen Verarbeitungen nicht vollständig ab.');
 }
 if (array_key_exists('personal_runtime_data', $hoursCatalog->toArray())) {
