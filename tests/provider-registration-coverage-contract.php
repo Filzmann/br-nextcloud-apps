@@ -21,6 +21,7 @@ namespace OCP\AppFramework\Bootstrap
     interface IRegistrationContext
     {
         public function registerEventListener(string $event, string $listener, int $priority = 0): void;
+        public function registerService(string $name, callable $factory, bool $shared = true): void;
         public function registerServiceAlias(string $alias, string $service): void;
         public function registerMiddleware(string $middleware): void;
         public function registerNotifierService(string $notifier): void;
@@ -51,6 +52,7 @@ namespace
             $this->listeners[$event][] = $listener;
         }
 
+        public function registerService(string $name, callable $factory, bool $shared = true): void {}
         public function registerServiceAlias(string $alias, string $service): void {}
         public function registerMiddleware(string $middleware): void {}
         public function registerNotifierService(string $notifier): void {}
