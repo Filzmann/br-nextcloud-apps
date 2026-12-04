@@ -77,8 +77,8 @@ laufen nur in der DDEV-Stage; brtop `grantManagerGroups` bleibt `['br_dpo']`
   Fallback-Regel hinzu (verbindlicher Vertrag 2026-12-01).
 - 6 Apps ohne bisheriges Vendor-Bundle haben eines neu erhalten
   (brsprechstundenbuch, flz_akut, flz_kapazitaet, flz_berichte, flz_prognose,
-  flz_dpa): `.gitignore`-Negationen, Bundle-Autoloader in `tests/bootstrap.php`
-  und `Application::__construct`, Lock 0.5.0.
+  flz_dpa): `.gitignore`-Negationen, Bundle-Autoloader in der app-lokalen
+  Test-Bootstrap und in `Application::__construct`, Lock 0.5.0.
 - Guard: `tests/check-flz-full-suite-standalone-contract.sh` weiterhin gruen;
   `env -u CI -u GITHUB_ACTIONS bash scripts/check-full` gruen.
 
