@@ -128,3 +128,33 @@ Bedienungsregression.
 **Nachweise:** flz_shared `php tests/run.php` gruen; brstunden + flzrecruitment je
 `php tests/run.php` + `node tests/run-js.mjs` gruen (inkl. pdfjs-loader-smoke /
 shared-pdfjs-loader-Test gegen das echte Bundle).
+
+## B4–B13 — Weitere Vereinheitlichungen auf flz_shared-Browser-Module (0.3.0/0.4.0)
+
+- **B-api (Transport):** flz_permission_matrix `92af3e9` und flzrecruitment
+  `6ae397b` stellen den hand-rolled fetch-Transport auf `shared.api.ApiClient`
+  um; app-spezifische Endpoint-Fassaden, `ok===false`-Pruefung bei 200,
+  form-urlencoded-POSTs, CSRF-Token-Kette und clientKey/jobKey bleiben erhalten.
+- **B-esc:** flz_permission_matrix `92af3e9` — lokale `esc()`-Kopie durch
+  `shared.ui.esc` ersetzt.
+- **B-tabs:** Neues Browser-Modul `tabs.js` (`shared.ui.Tabs`, flz_shared
+  `aca1b83`, Paket 0.4.0). Sechs Apps mit ARIA-Tablist umgestellt: brtop
+  `0e4e2e5`, flz_data_protection `8adbdd4`, flz_permission_matrix `92af3e9`,
+  flzbqplanung `cff7f80`, flzrecruitment `3c685a9` (dynamische Tablists via
+  `refresh()`), flzroom `6aa6ace` (inkl. Hash-Initialwahl). ARIA-Verhalten
+  identisch; Home/End in flzrecruitment-Haupttabs neu belegt (Accessibility).
+  Button-Switcher ohne tablist-Markup (flzcalendar, flzplaner, brsprechstundenbuch)
+  bleiben bewusst app-lokal.
+- **B-tz:** flzrecruitment `6ae397b` — Statusmail-`now`-Anker von hardcoded
+  `Europe/Berlin` auf UTC (Codebase-Konvention); Konsum geprueft, in CHANGELOG
+  dokumentiert. flzcalendar-Demopack `Europe/Berlin` bleibt als Demo-Wandclock
+  lokal sichtbar und ist dort fachlich begruendet.
+- **B-css:** Tote `admin-grant-warning`-CSS-Kopien (Fremdprefixe) entfernt in
+  flzrecruitment `6ae397b`, flzroom `6aa6ace`, flz_data_protection `8adbdd4`,
+  flzbqplanung `cff7f80`; das Live-Styling kommt aus den injizierten
+  `.flz-shared-warn-trigger`-Styles in `shared/overlay.js`.
+- flz_shared README-Consumerliste aktualisiert (`084e069`).
+
+**Nachweise:** pro App `php tests/run.php` + `node tests/run-js.mjs` gruen;
+flz_shared `php tests/run.php` gruen; finaler `scripts/check-full`-Lauf siehe
+Abschlussbericht.
