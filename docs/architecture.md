@@ -217,6 +217,56 @@ Der direkte App-Root ist der vertikale Scrollcontainer. Breite Tabellen
 scrollen horizontal nur in einem inneren Wrapper. Apps überschreiben weder
 `body` noch globale Nextcloud-Core-Selektoren.
 
+### Bedienungsbeständigkeit: „Was funktioniert, darf bleiben“
+
+Verbindliches Entwicklungsprinzip ab 2026-12-04: Bewährte Bedienung ist ein
+Qualitätsmerkmal, keine absolute Unveränderlichkeitsgarantie. Eine neue Version
+muss nicht anders aussehen; Anwender*innen sollen ihre gewohnten Aufgaben nach
+einem Update möglichst ohne Umlernen erledigen können. Dies ist eine neue
+Entwicklungsregel, keine rückwirkend belegte Eigenschaft bereits
+veröffentlichter Versionen.
+
+- Bewährte Navigation, Position und Reihenfolge häufig benutzter
+  Bedienelemente, Bezeichnungen, Symbole, semantische Farben, Standardwerte
+  und Interaktionen bleiben erhalten; ebenso Tastaturbedienung, Fokusführung,
+  Fehlermeldungen, responsive Darstellung und vorhandene Rollen.
+- Neue Funktionen verändern vorhandene Arbeitsabläufe und erlernte
+  Bedienmuster nicht unnötig und zeigen nur die für Aufgabe und Rolle
+  erforderlichen Funktionen. Serverseitige Berechtigungsprüfungen bleiben
+  unabhängig von der UI verbindlich.
+- Es werden bestehende geeignete UI-Komponenten und plattformkonforme Muster
+  genutzt. Gemeinsame Komponenten (flz_shared) ermöglichen konsistente
+  Bedienung; Änderungen an ihnen dürfen nicht unbemerkt auf mehrere Apps
+  durchschlagen. Keine Umgestaltung nur zur Vereinheitlichung, wegen eines
+  Designtrends oder eines Versionswechsels; Refactoring, Wartung und technische
+  Modernisierung erfolgen möglichst ohne Änderung der sichtbaren Bedienung.
+- Sichtbare Änderungen sind zulässig bei konkretem Nutzen für Bedienbarkeit,
+  Barrierefreiheit, fachliche Korrektheit, Sicherheit, Datenschutz oder
+  notwendige Plattformkompatibilität; dabei gilt die kleinste wirksame
+  Änderung. Übernommene Plattformänderungen werden als solche gekennzeichnet.
+  Dringende Sicherheitskorrekturen werden nicht durch UI-Freigaben verzögert;
+  unvermeidbare Abweichungen werden zeitnah dokumentiert.
+- Vor wesentlichen geplanten Änderungen am erlernten Bedienablauf werden
+  bisheriger und geplanter Ablauf, betroffene Rollen, konkreter Anlass,
+  Alternativen, Folgen und gegebenenfalls Übergang/Migration vorgelegt. Die
+  explizite Freigabe durch Simon ist vor der regulären Umsetzung bzw.
+  Veröffentlichung erforderlich; keine Genehmigung wird aus früheren Releases
+  abgeleitet. Unvermeidbare Änderungen werden vor regulärer Veröffentlichung
+  verständlich angekündigt.
+
+Das Release-Gate „Bedienungsregression“ ergänzt die bestehenden Release-Gates
+(Details im Skill `work-in-nextcloud-app`, Abschnitt „UI and accessibility
+contract“): je Release wird eine nachvollziehbare Auswirkungsanalyse mit
+Referenzstand (Release/Tag/Commit und Plattformversion; ohne freigegebenen
+Stand ein eindeutig als solcher gekennzeichneter Entwicklungsreferenzstand),
+betroffenen Rollen und Kernabläufen dokumentiert — je App im Abschnitt
+„Bedienungsregression“ seiner manuellen Abnahmeprüfvorschrift, zentral im
+Release-Workflow des Skills `build-flz-full-suite-release` und im
+Delivery-Gate der Suite (`flz-full-suite/docs/DELIVERY-GATE.md`). Ergebnis je betroffenem Ablauf: bestanden / fehlgeschlagen /
+nicht geprüft / nicht betroffen (mit Begründung); vorhandene projektspezifische
+Statusbegriffe haben Vorrang. Unbegründete Bedienungsregressionen oder
+fehlende verpflichtende Nachweise blockieren die reguläre Freigabe.
+
 ## Fachliche Zustände und Migrationen
 
 Vor Funktionen, die persistente Fachobjekte verändern, wird das Zustandsmodell

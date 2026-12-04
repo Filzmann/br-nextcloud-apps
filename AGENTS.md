@@ -352,6 +352,24 @@ zeitliche Red–Green-Reihenfolge und ersetzt deren Prüfung nicht.
 - App-Roots, Tabs, Einstellungen, Adminbereiche und Tabellen erfüllen die in
   `docs/architecture.md` beschriebenen Accessibility- und Scrollverträge.
 
+## Bedienungsbeständigkeit
+
+Verbindliches Entwicklungsprinzip ab 2026-12-04: „Was funktioniert, darf
+bleiben.“ Bewährte Navigation, Bezeichnungen, Position und Reihenfolge häufig
+benutzter Bedienelemente, Standardwerte und Interaktionen bleiben erhalten;
+sichtbare Änderungen brauchen einen konkreten Nutzen (Bedienbarkeit,
+Barrierefreiheit, fachliche Korrektheit, Sicherheit, Datenschutz,
+Plattformkompatibilität) und erfolgen als kleinste wirksame Änderung.
+Wesentliche geplante Änderungen am erlernten Bedienablauf benötigen vor
+regulärer Umsetzung bzw. Veröffentlichung die explizite Freigabe durch Simon.
+Die vollständige Regel steht in `docs/architecture.md` („UI und
+Accessibility“) und im Skill `work-in-nextcloud-app` (Abschnitt „UI and
+accessibility contract“); das Release-Gate „Bedienungsregression“ ist je App
+im Abschnitt „Bedienungsregression“ seiner manuellen Abnahmeprüfvorschrift
+verankert, zentral im Skill `build-flz-full-suite-release` und im
+Delivery-Gate der Suite, und wird durch
+`tests/check-ui-consistency-contract.sh` geprüft.
+
 ## Zustandsmodelle und Migrationen
 
 - Bestehende Datenmodelle werden nur „on touch“ an aktuelle Modellregeln

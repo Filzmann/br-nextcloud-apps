@@ -25,7 +25,6 @@ namespace OCP\AppFramework\Bootstrap
         public function registerMiddleware(string $middleware): void;
         public function registerNotifierService(string $notifier): void;
         public function registerCapability(string $capability): void;
-        public function registerBackgroundJob(string $job): void;
     }
 }
 
@@ -56,7 +55,6 @@ namespace
         public function registerMiddleware(string $middleware): void {}
         public function registerNotifierService(string $notifier): void {}
         public function registerCapability(string $capability): void {}
-        public function registerBackgroundJob(string $job): void {}
     }
 
     /** Only explicit contract declarations count; nearby prose and missing files prove no exemption. */
