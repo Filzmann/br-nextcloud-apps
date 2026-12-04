@@ -95,3 +95,20 @@ Parent `tests/check-app-local-admin-full-access-contract.sh` und
 `tests/check-flz-full-suite-standalone-contract.sh` gruen; `scripts/check-full`
 gruen. Keine Menue-Aenderung (id/order/name/route unveraendert), daher keine
 Bedienungsregression.
+
+## B3 — l10n-Adapter auf flz_shared-Browser-Modul l10n (0.2.0)
+
+- flz_shared Browser-Paket 0.2.0 (Commit `bc2a08e`): neues Modul `l10n.js`; der
+  Bundle-Build ersetzt `__APP_ID__` app-spezifisch. Export als
+  `window.OCA.<NS>.Shared.l10n` und bewahrtes App-Global `window.<NS>.l10n` —
+  App-Code unveraendert, Verhalten byte-identisch (t/n/date/time/lower, Fallback
+  ohne window.t/n), im flz_shared-Browser-Runtime-Test verankert.
+- Alle 5 Apps mit app-lokaler Adapter-Kopie migriert: `flzcalendar` `a897a90`,
+  `flz_prognose` `79358a7`, `brsprechstundenbuch` `a7ebffb`, `flz_berichte`
+  `f72771f`, `flz_dpa` `21d2ca6`. App-Datei (js/l10n.js bzw.
+  js/modules/localization.js) geloescht, Template laedt `shared/l10n` an derselben
+  Position; 4 Apps haben ein neues js/shared-Browser-Bundle erhalten.
+- README-Consumerliste in flz_shared aktualisiert (`56ec290`).
+
+**Nachweise:** flz_shared `php tests/run.php` gruen; pro App `php tests/run.php`
++ `node tests/run-js.mjs` gruen (localization-smoke gegen das gebündelte File).
