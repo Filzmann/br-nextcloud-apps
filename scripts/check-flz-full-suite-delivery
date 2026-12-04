@@ -5,6 +5,20 @@ workspace="$(cd "$(dirname "$0")/.." && pwd)"
 catalog_reader="$workspace/scripts/read-flz-product-catalog.php"
 php "$catalog_reader" validate >/dev/null
 mapfile -t delivery_apps < <(php "$catalog_reader" full-suite)
+# App-ID -> Repository-Pfad ueber das manuelle Inventar aufloesen (path != app_id ist zulaessig, z. B. flzroom/flzrooms)
+declare -A app_repo_dir
+while IFS=$'\t' read -r manifest_path manifest_kind manifest_app_id _; do
+    [[ "$manifest_kind" == "app" ]] || continue
+    app_repo_dir["$manifest_app_id"]="$workspace/$manifest_path"
+done < "$workspace/config/workspace-repositories.tsv"
+resolve_repo() {
+    local entry="$1"
+    if [[ "$entry" != "." && -n "${app_repo_dir[$entry]:-}" ]]; then
+        echo "${app_repo_dir[$entry]}"
+    else
+        echo "$workspace/$entry"
+    fi
+}
 delivery_repositories=(. flz-full-suite "${delivery_apps[@]}")
 diagnostic=0
 
@@ -20,8 +34,9 @@ fi
 if (( diagnostic )); then
     echo '== Filzmann-Full-Suite-Diagnose; schmutzige Repositories sind sichtbar, aber kein Release-Urteil ist möglich =='
     for repository in "${delivery_repositories[@]}"; do
-        echo "-- Status: $repository --"
-        git -C "$workspace/$repository" status --short
+        repo="$(resolve_repo "$repository")"
+        echo "-- Status: $repository -> $repo --"
+        git -C "$repo" status --short
     done
     "$workspace/scripts/check-fast"
     FLZ_SUITE_GATE_WRAPPER=1 PARENT_FAST_CHECK_VERIFIED=1 ALLOW_DIRTY=1 DIAGNOSTIC_MODE=1 "$workspace/scripts/verify-flz-full-suite-delivery.sh"
@@ -30,9 +45,10 @@ fi
 
 echo '== Filzmann-Full-Suite-Delivery-Gate; alle Delivery-Repositories müssen sauber sein =='
 for repository in "${delivery_repositories[@]}"; do
-    if [[ -n "$(git -C "$workspace/$repository" status --porcelain --untracked-files=all)" ]]; then
-        echo "Delivery-Repository ist nicht sauber: $repository" >&2
-        git -C "$workspace/$repository" status --short >&2
+    repo="$(resolve_repo "$repository")"
+    if [[ -n "$(git -C "$repo" status --porcelain --untracked-files=all)" ]]; then
+        echo "Delivery-Repository ist nicht sauber: $repository ($repo)" >&2
+        git -C "$repo" status --short >&2
         exit 1
     fi
 done
