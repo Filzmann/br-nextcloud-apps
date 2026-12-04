@@ -58,3 +58,40 @@ Commits/Pushes — Arbeitsbäume liegen zur Freigabe vor.
 **Verbleibend:** DDEV-/occ-Kompatibilitätssmokes (`nextcloud-compatibility-smoke.php`)
 laufen nur in der DDEV-Stage; brtop `grantManagerGroups` bleibt `['br_dpo']`
 (app-eigene Policy), alle übrigen `['Datenschutzbeauftragte']` wie zuvor.
+
+## B2 — StandaloneNavigationListener / SuiteMenuGateway auf flz_shared 0.5.0 (SuiteNavigation)
+
+- flz_shared 0.5.0: neues Modul `SuiteNavigation` (`SuiteMenuReader` liest die
+  orgsuite-Capability defensiv über die öffentliche
+  `OCP\Capabilities\ICapabilitiesManager`-API; `StandaloneNavigationListener`
+  implementiert die verbindliche Consumer-Regel Simon 2026-12-01: eigene Nav
+  wenn orgsuite nicht aktiv ODER `menu_enabled === false` ODER eigene App-ID
+  fehlt in `menu_apps` der eigenen Suite). Korrekte NC-Schnittstelle ist
+  `OCP\INavigationManager` (`TYPE_APPS === 'link'`), verifiziert gegen
+  `nextcloud-dev/html/lib/public/INavigationManager.php`.
+- Alle 14 Apps migriert (je Commit `refactor(suite-navigation)`): dünne Subklasse
+  pro App (app-lokal nur App-ID, Suite, exakter Navigationseintrag mit Order —
+  Menue-Werte unveraendert), app-lokaler `SuiteMenuGateway` entfällt
+  (brstunden, brsprechstundenbuch), private `OCP\Server::get(\OC\CapabilitiesManager)`-Nutzung
+  entfällt ueberall. Apps ohne bisherigem `menu_apps`-Eintrag gewinnen die
+  Fallback-Regel hinzu (verbindlicher Vertrag 2026-12-01).
+- 6 Apps ohne bisheriges Vendor-Bundle haben eines neu erhalten
+  (brsprechstundenbuch, flz_akut, flz_kapazitaet, flz_berichte, flz_prognose,
+  flz_dpa): `.gitignore`-Negationen, Bundle-Autoloader in `tests/bootstrap.php`
+  und `Application::__construct`, Lock 0.5.0.
+- Guard: `tests/check-flz-full-suite-standalone-contract.sh` weiterhin gruen;
+  `env -u CI -u GITHUB_ACTIONS bash scripts/check-full` gruen.
+
+**Commits:** flz_shared `8304f34` (0.5.0), `e7bd2de`/`cb9ffe6` (Interface-/Stub-Fix),
+`357f009` (README-Consumerliste); Apps: brsprechstundenbuch `2179898`, flzroom
+`6f0c20c`, brstunden `daae8a8`, flzurlaub `bef18ed`, flzplaner `9b58015`,
+flzcalendar `919395a`, flzrecruitment `295830b`, flzbqplanung `157dfb6`,
+flz_permission_matrix `1310e91`, flz_akut `8beb950`, flz_kapazitaet `d5b6153`,
+flz_berichte `7fc8eb9`, flz_prognose `86d6976`, flz_dpa `6523794`.
+
+**Nachweise:** pro App `php tests/run.php` + `node tests/run-js.mjs` gruen
+(Verhaltensszenarien inkl. menu_apps-Fallback und exaktem Entry-Vergleich);
+Parent `tests/check-app-local-admin-full-access-contract.sh` und
+`tests/check-flz-full-suite-standalone-contract.sh` gruen; `scripts/check-full`
+gruen. Keine Menue-Aenderung (id/order/name/route unveraendert), daher keine
+Bedienungsregression.
