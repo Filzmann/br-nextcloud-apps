@@ -36,7 +36,8 @@ cleanup() {
         kill "$chrome_pid" >/dev/null 2>&1 || true
         wait "$chrome_pid" >/dev/null 2>&1 || true
     fi
-    rm -rf "$workdir"
+    # Chrome kann beim Herunterfahren noch in das Profil schreiben; Cleanup darf den Exit-Code nicht ueberschreiben.
+    rm -rf "$workdir" 2>/dev/null || true
 }
 trap cleanup EXIT
 
