@@ -78,6 +78,7 @@ bash tests/check-document-references.sh
 scripts/check-document-references
 bash tests/check-nextcloud-support-range.sh
 bash tests/check-parent-governance-contract.sh
+bash tests/check-ui-consistency-contract.sh
 bash tests/check-privacy-architecture-contract.sh
 bash tests/check-ikt-privacy-portfolio-contract.sh
 bash tests/check-app-local-admin-full-access-contract.sh
