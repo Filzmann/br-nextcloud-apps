@@ -112,3 +112,19 @@ Bedienungsregression.
 
 **Nachweise:** flz_shared `php tests/run.php` gruen; pro App `php tests/run.php`
 + `node tests/run-js.mjs` gruen (localization-smoke gegen das gebündelte File).
+
+## B7 — pdfjs-Loader auf flz_shared-Browser-Modul pdfjs-loader (0.3.0)
+
+- flz_shared Browser-Paket 0.3.0 (Commit `bc8ca80`): neues Modul `pdfjs-loader.js`;
+  `shared.pdfjs.load()` laedt die app-lokale pdfjs-Kopie `js/vendor/pdfjs/pdf.min.mjs`
+  inkl. workerSrc/standardFontDataUrl/cMapUrl/cMapPacked. Export
+  `window.OCA.<NS>.Shared.pdfjs`.
+- Beide pdfjs-Apps migriert: `brstunden` `77c7953` (admin-form.js), `flzrecruitment`
+  `1f888dc` (modules/pdf-lightbox.js). Direkter `import(pdf.min.mjs)` im App-Code
+  entfaellt; js/vendor/pdfjs-Asset bleibt app-lokal; Worker-/Font-/CMap-URLs und
+  Fehlermeldungen identisch.
+- README-Consumerliste aktualisiert (`cb35c6c`).
+
+**Nachweise:** flz_shared `php tests/run.php` gruen; brstunden + flzrecruitment je
+`php tests/run.php` + `node tests/run-js.mjs` gruen (inkl. pdfjs-loader-smoke /
+shared-pdfjs-loader-Test gegen das echte Bundle).
