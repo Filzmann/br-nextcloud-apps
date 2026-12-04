@@ -38,6 +38,8 @@ try
         'php/src/Service/AppLogger.php',
         'php/src/Service/DemoAccountProvisioningService.php',
         'php/src/Service/GroupProvisioningService.php',
+        'php/src/SuiteNavigation/StandaloneNavigationListener.php',
+        'php/src/SuiteNavigation/SuiteMenuReader.php',
         'php/vendor/autoload.php',
         'php/vendor/composer/autoload_classmap.php',
         'php/vendor/composer/autoload_namespaces.php',
