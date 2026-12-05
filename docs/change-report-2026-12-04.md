@@ -238,3 +238,23 @@ Tests einzeln OK. **NC-Kompatibilitätsmatrix 33–35 erneut 5/5 grün ohne loca
 - Store-Upload nach apps.nextcloud.com ist ein weiteres menschliches
   Delivery-Ereignis (Store-API-Credentials liegen nicht im Workspace) und
   erfolgte nicht.
+
+## Nächste Store-Kandidaten: brstunden, flz_organization, flzrecruitment (2026-12-06)
+
+- Kandidaten frisch gebaut aus den aktuellen HEADs, Gate grün, Label
+  `nc35-rc20261205-01`: brstunden `599be0e` (SHA-256 `0729d8a0…`),
+  flz_organization `3a319f9` (`74bb4a99…`), flzrecruitment `5e533e9`
+  (`9759610d…`) — Artefakte + Evidence unter `dist/`.
+- Zertifikats-Stand (Issuer der vorhandenen certs: Nextcloud Code Signing
+  Intermediate Authority, d. h. store-seitig): brstunden key+CSR vorhanden,
+  PR nextcloud/app-certificate-requests#1544 OPEN; flz_organization key+CSR
+  vorhanden, PR #1543 OPEN; key↔CSR-Pubkey-Match beider lokal verifiziert.
+  **flzrecruitment**: RSA-2048-Key + CSR (CN=flzrecruitment) neu generiert
+  unter `~/.nextcloud/certificates/flzrecruitment.{key,csr}` (0600),
+  Zertifikats-PR **#1552** angelegt (Branch `cert-flzrecruitment` im Fork).
+- Signierung dieser drei Kandidaten daher noch nicht möglich — sie wartet auf
+  den Merge der Zertifikats-PRs und den Cert-Download; danach
+  `occ integrity:sign-app` + `integrity:check-app` wie bei Welle
+  nc35-rc20261204-01. Store-Readiness-Doku in allen drei App-Repos gepflegt
+  und gepusht (brstunden `06cff97`, flz_organization `71d7542`,
+  flzrecruitment `a402511`).
