@@ -178,7 +178,7 @@
       "topic": "versioned bounded provider/consumer integrations",
       "status": "implemented",
       "implementation_refs": ["docs/architecture-decisions/0001-shared-code-runtime-and-app-store.md", "docs/architecture-decisions/0002-standalone-privacy-platform.md"],
-      "verification_refs": ["tests/localbase-organization-v1-contract.php", "tests/permission-provider-v1-contract.php", "tests/privacy-provider-v1-contract.php"],
+      "verification_refs": ["tests/organization-provider-v1-contract.php", "tests/permission-provider-v1-contract.php", "tests/privacy-provider-v1-contract.php"],
       "evidence": ["provider and consumer contract tests", "missing-provider standalone behavior", "no private cross-app table access"],
       "scope": ["cross-app-integrations"],
       "residual_risk": "Runtime provider combinations still require the documented integration stages."

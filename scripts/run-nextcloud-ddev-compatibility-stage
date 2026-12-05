@@ -113,12 +113,18 @@ copy_app_snapshots() {
         mkdir -p "$destination"
         tar -C "$source" -cf - . | tar -C "$destination" -xf -
     done < <(find "$apps_root" -mindepth 1 -maxdepth 1 -type d -print | sort)
+    # App-Bootstraps erwarten das Parent-Test-Harness als Nachbarn; package.json
+    # ohne "type" stoppt die Node-Modulauflösung vor dem NC-Root (CJS-Default).
+    local harness_source="${NC_COMPAT_TEST_HARNESS_SOURCE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/test-harness}"
+    [[ -d "$harness_source" ]] || fail "Test-Harness fehlt: $harness_source"
+    cp -r "$harness_source" "$project/html/.compatibility-app-tests/test-harness"
+    printf '{"name":"compat-app-tests","private":true}\n' > "$project/html/.compatibility-app-tests/package.json"
 }
 
 validate_app_smoke_contracts() {
     local app contract
     while IFS= read -r app; do
-        [[ "$app" == localbase ]] && continue
+        [[ "$app" == test-harness ]] && continue
         contract="$project/html/.compatibility-app-tests/$app/tests/nextcloud-compatibility-smoke.php"
         [[ -f "$contract" ]] || fail "App-lokaler Compatibility-Smoke fehlt: $app"
         php -l "$contract" >/dev/null
@@ -130,6 +136,7 @@ install_app_snapshots() {
     local app source destination
     while IFS= read -r source; do
         app="$(basename "$source")"
+        [[ "$app" == test-harness ]] && continue
         destination="$project/html/custom_apps/$app"
         install_app_snapshot "$source" "$destination" "$effective_major"
     done < <(find "$project/html/.compatibility-app-tests" -mindepth 1 -maxdepth 1 -type d -print | sort)
@@ -163,6 +170,7 @@ name: $project_name
 type: php
 docroot: html
 php_version: "8.3"
+nodejs_version: "24"
 webserver_type: apache-fpm
 database:
   type: postgres
@@ -177,6 +185,7 @@ name: $project_name
 type: php
 docroot: html
 php_version: "8.3"
+nodejs_version: "24"
 webserver_type: apache-fpm
 database:
   type: mariadb
@@ -258,25 +267,23 @@ enable_apps() {
     occ config:system:get apps_paths --output=json \
         > "$result_dir/apps-paths-$effective_major.json"
     local app
-    if [[ -d "$project/html/custom_apps/localbase" ]]; then
-        occ app:enable localbase >> "$result_dir/enable-$effective_major.log" 2>&1
-    fi
     while IFS= read -r app; do
-        [[ "$app" == localbase ]] && continue
         occ app:enable "$app" >> "$result_dir/enable-$effective_major.log" 2>&1
     done < <(find "$project/html/custom_apps" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
 }
 
-# Synthetische fachliche Umgebung fuer die Freigabephase: persistierter
-# LocalBase-BR-Gruppenvertrag (Default-Gruppen, Revision 1) samt angelegten
-# BR-Rollengruppen. Idempotent; ohne Vertrag bleibt der BrMembershipSnapshot V1
-# ungueltig und BR-Fachrollen fail-closed. Die Mitgliedschaft des Compat-Admins
-# wird bewusst NICHT geseeded: Apps wie brstunden grants exactly ueber die
+# Synthetische fachliche Umgebung fuer die Freigabephase: persistierte
+# flz_organization-Default-Definition (BR-Identitaetsgruppen) samt angelegten
+# Gruppen, bestätigte DPO-Autorisierung (damit flz_data_protection
+# dpo_configured=true meldet und Fachapps das Temp-Admin-Warn-Overlay rendern)
+# und Compat-Admin als BR-Vorsitz. Idempotent; ohne Definition bleibt der
+# BR-Rollenvertrag der flz_permission_matrix ungueltig und BR-Fachrollen
+# fail-closed. Die Mitgliedschaft des Compat-Admins in der BR-Mitgliedergruppe
+# wird bewusst NICHT geseeded: Apps wie brstunden granted genau ueber die
 # Mitgliedschaft, die pre-grant-Probes muessen false bleiben.
-seed_localbase_br_definition() {
+seed_compat_runtime_baseline() {
     local effective_major="$1"
-    [[ -d "$project/html/custom_apps/localbase" ]] || return 0
-    cat > "$project/html/compatibility-br-seed.php" <<'PHP'
+    cat > "$project/html/compatibility-runtime-seed.php" <<'PHP'
 <?php
 declare(strict_types=1);
 define('OC_CONSOLE', true);
@@ -290,32 +297,56 @@ if ($user === null) {
     fwrite(STDERR, "Compatibility admin is missing: $uid\n");
     exit(1);
 }
-if (trim($config->getValueString('localbase', 'br_group_definition', '')) === '') {
-    $definition = [
-        'version' => 1,
-        'revision' => 1,
-        'groups' => [
-            'member' => 'Betriebsrat',
-            'chair' => 'Betriebsrat-Vorsitzende',
-            'deputy' => 'Betriebsrat-Stellvertreter',
-        ],
-    ];
-    $config->setValueString('localbase', 'br_group_definition', json_encode($definition, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-    echo "br-definition-seeded\n";
-} else {
-    echo "br-definition-present\n";
-}
-foreach (['Betriebsrat', 'Betriebsrat-Vorsitzende', 'Betriebsrat-Stellvertreter'] as $gid) {
+foreach (['BR-Mitglieder', 'BR-Vorsitzende', 'BR-Stellvertreter'] as $gid) {
     if ($groups->get($gid) === null) {
         $groups->createGroup($gid);
         echo "group-created\t$gid\n";
     }
 }
+$chair = $groups->get('BR-Vorsitzende');
+if ($chair !== null && $user !== null && !$chair->inGroup($user)) {
+    $chair->addUser($user);
+    echo "org-chair-seeded\n";
+}
+$appManager = \OCP\Server::get(\OCP\App\IAppManager::class);
+if ($appManager->isEnabledForUser('flz_organization')
+    && trim($config->getValueString('flz_organization', 'organization_definition', '')) === '') {
+    $definition = \OCA\FlzOrganization\Organization\OrganizationDefinition::defaults();
+    $config->setValueString('flz_organization', 'organization_definition', json_encode($definition->toArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    echo "organization-definition-seeded\n";
+}
+// DPO-Bestaetigung seeden, damit flz_data_protection dpo_configured=true meldet
+// und Fachapps das Temp-Admin-Warn-Overlay rendern (pre-grant UI 200). Beeinflusst
+// keine pre-grant-Probes (canReview bleibt ohne Grant/Zuweisung false).
+try {
+    if ($appManager->isEnabledForUser('flz_data_protection')) {
+        $repo = \OCP\Server::get(\OCA\FlzDataProtection\Db\RiskScopeAuthorizationRepositoryInterface::class);
+        if (!$repo->hasConfirmedDpoAuthorization()) {
+            $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+            $repo->appendIfCurrent([
+                'schemaVersion' => \OCA\FlzDataProtection\PublicApi\V1\ScopeAuthorizationQueryEvent::CONTRACT_VERSION,
+                'scopeId' => \OCA\FlzDataProtection\PublicApi\V1\ScopeAuthorizationQueryEvent::FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION,
+                'enabled' => true,
+                'policyRevision' => 'compat-seed-1',
+                'authorizationReference' => 'compat-seed-1',
+                'effectiveAt' => $now->format(DATE_ATOM),
+                'expiresAt' => $now->modify('+10 years')->format(DATE_ATOM),
+                'dpoConfirmed' => true,
+                'createdAt' => $now->format(DATE_ATOM),
+            ], 0);
+            echo "dpo-confirmed-seeded\n";
+        } else {
+            echo "dpo-confirmed-present\n";
+        }
+    }
+} catch (\Throwable $e) {
+    fwrite(STDERR, 'dpo-seed-error: ' . $e->getMessage() . "\n");
+}
 PHP
-    (cd "$project" && ddev exec -d /var/www/html/html php compatibility-br-seed.php "$admin_user") </dev/null \
-        > "$result_dir/br-seed-$effective_major.log" 2>&1 \
-        || fail 'LocalBase-BR-Seed fehlgeschlagen (siehe br-seed log).'
-    rm -f "$project/html/compatibility-br-seed.php"
+    (cd "$project" && ddev exec -d /var/www/html/html php compatibility-runtime-seed.php "$admin_user") </dev/null \
+        > "$result_dir/runtime-seed-$effective_major.log" 2>&1 \
+        || fail 'Compat-Runtime-Seed fehlgeschlagen (siehe runtime-seed log).'
+    rm -f "$project/html/compatibility-runtime-seed.php"
 }
 
 prepare_runtime_permissions() {
@@ -349,7 +380,6 @@ $registrationClasses = [];
 if ($phase === 'registrations') {
     foreach (glob(__DIR__ . '/custom_apps/*', GLOB_ONLYDIR) ?: [] as $appRoot) {
         $app = basename($appRoot);
-        if ($app === 'localbase') continue;
         $info = simplexml_load_file($appRoot . '/appinfo/info.xml', SimpleXMLElement::class, LIBXML_NONET);
         if ($info === false) throw new RuntimeException('Invalid app metadata for ' . $app);
         foreach (['background-jobs/job', 'commands/command', 'settings/*'] as $expression) {
@@ -373,7 +403,6 @@ try {
     sort($appRoots);
     foreach ($appRoots as $appRoot) {
     $app = basename($appRoot);
-    if ($app === 'localbase') continue;
     if (in_array($phase, ['describe', 'apis'], true)
         && !\OCP\Server::get(\OCP\App\IAppManager::class)->isEnabledForUser($app)) {
         continue;
@@ -533,7 +562,6 @@ try {
     sort($appRoots);
     foreach ($appRoots as $appRoot) {
         $app = basename($appRoot);
-        if ($app === 'localbase') continue;
         $contract = require $appRoot . '/tests/nextcloud-compatibility-smoke.php';
         if (isset($contract['objectStorageWebSetup'])) {
             if (!is_callable($contract['objectStorageWebSetup'])) {
@@ -588,7 +616,7 @@ verify_runtime_smoke_coverage() {
     local excluded_app="${3:-}"
     local expected actual expected_rows rows
     expected="$(find "$project/html/custom_apps" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' \
-        | grep -Fvx 'localbase' | { if [[ -n "$excluded_app" ]]; then grep -Fvx "$excluded_app"; else cat; fi; } | sort || true)"
+        | { if [[ -n "$excluded_app" ]]; then grep -Fvx "$excluded_app"; else cat; fi; } | sort || true)"
     actual="$(cut -f1 "$file" | sed '/^$/d' | sort -u)"
     expected_rows="$(printf '%s\n' "$expected" | sed '/^$/d' | wc -l)"
     rows="$(sed '/^$/d' "$file" | wc -l)"
@@ -661,13 +689,13 @@ replace_lifecycle_snapshots() {
         rm -rf "$destination"
         install_app_snapshot "$source" "$destination" "$effective_major"
     done
-    for app in localbase "$provider"; do
+    for app in "$provider"; do
         [[ -d "$snapshots_root/$app" ]] || continue
         occ app:enable "$app" >> "$result_dir/lifecycle-$provider-$phase-enable-$effective_major.log" 2>&1
     done
     for source in "${lifecycle_sources[@]}"; do
         app="$(basename "$source")"
-        [[ "$app" == localbase || "$app" == "$provider" ]] && continue
+        [[ "$app" == "$provider" ]] && continue
         occ app:enable "$app" >> "$result_dir/lifecycle-$provider-$phase-enable-$effective_major.log" 2>&1
     done
     occ app:list --output=json > "$result_dir/lifecycle-$provider-$phase-apps-$effective_major.json"
@@ -693,27 +721,8 @@ verify_optional_provider_lifecycle() {
     [[ -d "$reinstall_source" && -d "$project/html/custom_apps/$provider" ]] \
         || fail "Optionaler Lifecycle-Provider fehlt im Prüflauf: $provider"
 
-    if [[ -n "$update_root" && -d "$update_root/localbase" && "$provider" == localbase ]]; then
-        local organization_state
-        organization_state="$(php -r '
-            require $argv[1];
-            echo json_encode(\OCA\LocalBase\Organization\FlzOrganizationDefinition::defaults()->toArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-        ' "$project/html/custom_apps/$provider/lib/Organization/FlzOrganizationDefinition.php")"
-        occ config:app:set "$provider" flz_organization_definition --value="$organization_state" \
-            > "$result_dir/lifecycle-$provider-update-state-seed-$effective_major.log" 2>&1
-        occ config:app:get "$provider" flz_organization_definition \
-            > "$result_dir/lifecycle-$provider-update-state-before-$effective_major.json"
-    fi
-
     if [[ -n "$update_root" ]]; then
         replace_lifecycle_snapshots "$update_root" "$effective_major" "$provider" update 0
-        if [[ "$provider" == localbase && -f "$result_dir/lifecycle-$provider-update-state-before-$effective_major.json" ]]; then
-            occ config:app:get "$provider" flz_organization_definition \
-                > "$result_dir/lifecycle-$provider-update-state-after-$effective_major.json"
-            cmp -s "$result_dir/lifecycle-$provider-update-state-before-$effective_major.json" \
-                "$result_dir/lifecycle-$provider-update-state-after-$effective_major.json" \
-                || fail "Persistierter LocalBase-Organisationszustand änderte sich beim In-place-Update."
-        fi
         verify_consumer_runtime "$effective_major" "$provider-updated-$effective_major"
         [[ -d "$update_root/$provider" ]] && reinstall_source="$update_root/$provider"
     fi
@@ -739,6 +748,7 @@ verify_app_tests() {
     local effective_major="$1"
     local app app_root
     while IFS= read -r app; do
+        [[ "$app" == test-harness ]] && continue
         app_root="/var/www/html/html/.compatibility-app-tests/$app"
         if [[ -f "$project/html/.compatibility-app-tests/$app/tests/run.php" ]]; then
             (cd "$project" && ddev exec -d "$app_root" php tests/run.php) </dev/null \
@@ -851,7 +861,7 @@ verify_app_tests "$major"
 install_core "$major"
 install_app_snapshots "$major"
 enable_apps "$major"
-seed_localbase_br_definition "$major"
+seed_compat_runtime_baseline "$major"
 write_runtime_smoke_runner
 write_app_object_storage_probe
 write_object_storage_probe

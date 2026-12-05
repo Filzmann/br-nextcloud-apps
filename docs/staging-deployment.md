@@ -4,13 +4,13 @@
 
 Jeder neue Work Order, Candidate, aktive Deployment-Marker und jede
 Acceptance-Evidence bindet genau eine Ziel-ID. `teamcloud` ist das
-autoritative Staging-Ziel für `localbase`, `orgsuite` und alle `flz_*`-
+autoritative Staging-Ziel für `orgsuite` und alle `flz_*`-
 beziehungsweise `flz...`-Apps. `br-staging` bezeichnet
 `https://staging.betriebsrat-ad.de` und ist das autoritative Ziel für
 `brstunden` und `brtop`. Eine Abnahme oder Integrationsfreigabe von einem
 anderen Ziel wird auch bei identischem Commit und Build-Digest verworfen.
 
-`localbase` und `orgsuite` dürfen für die Laufzeitabhängigkeiten der BR-Apps
+`orgsuite` darf für die Laufzeitabhängigkeiten der BR-Apps
 zusätzlich als exakt gepinnter Mirror nach `br-staging` installiert werden.
 Der Workflow verlangt dafür den vollständigen, autoritativ auf `teamcloud`
 ausgestellten Candidate mit dessen unveränderlichem Source-Commit,
@@ -50,7 +50,7 @@ Variablen `STAGING_SSH_USER` und `STAGING_GATE_COMMAND` eingerichtet werden.
 Das eigene Forced-Command-Gate `br-staging` ruft den generischen Installer
 ausschließlich mit `--staging-target br-staging` auf. BRStunden und BRTop
 benötigen dabei immer die vollständige Candidate-Bindung und erzeugen einen
-zielgebundenen v2-Marker. LocalBase und OrgSuite passieren dasselbe Gate nur
+zielgebundenen v2-Marker. OrgSuite passiert dasselbe Gate nur
 ohne Candidate-, Deployment- und Build-ID; Gate und Wrapper lehnen eine
 solche Bindung für Runtime-Mirror vor dem Installationsaufruf ab. Der
 vorhandene Teamcloud-Acceptance-Service bleibt auf `--staging-target
@@ -212,13 +212,13 @@ Apps vollständig deaktiviert und entfernt:
 - `filzmann_data_protection` → `flz_data_protection`
 - `filzmann_permission_matrix` → `flz_permission_matrix`
 
-Weil auch gemeinsame LocalBase-Verträge, AppConfig-Schlüssel und Schemaquellen
-technisch umbenannt wurden, umfasst der Clean Install außerdem `localbase` und
-`orgsuite`. Bevor neue Apps installiert werden, muss belegt sein, dass keine
+Weil auch gemeinsame Verträge, AppConfig-Schlüssel und Schemaquellen
+technisch umbenannt wurden, umfasst der Clean Install außerdem `orgsuite`.
+Bevor neue Apps installiert werden, muss belegt sein, dass keine
 alte App-ID, kein alter App-Code und kein altes App-Schema beziehungsweise
 AppConfig-Fragment mehr als aktive Quelle verwendet wird. Der bevorzugte Weg
 ist deshalb ein frischer Staging-Baseline-Stand von Nextcloud statt einer
-unvollständigen Einzelbereinigung. Erst danach werden `localbase`,
+unvollständigen Einzelbereinigung. Erst danach werden
 `flz_data_protection`, `flz_permission_matrix`, die neuen FLZ-Fachapps
 einschließlich des weiterhin nur für Staging vorgesehenen `flzbqplanung` und
 – ab zwei aktiven FLZ-Produkten – `orgsuite` frisch installiert. Beide
@@ -232,12 +232,11 @@ Nach dem belegten Entfernen aller Altquellen werden die neuen Apps in dieser
 Reihenfolge installiert und jeweils vollständig geprüft, bevor der nächste
 Schritt freigegeben wird:
 
-1. `localbase`
-2. `flz_data_protection`
-3. `flz_permission_matrix`
-4. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`
-5. `flzbqplanung` ausschließlich als nicht releasefähiges Staging-Produkt
-6. `orgsuite`, sobald mindestens zwei FLZ-Fachprodukte aktiv sind
+1. `flz_data_protection`
+2. `flz_permission_matrix`
+3. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`
+4. `flzbqplanung` ausschließlich als nicht releasefähiges Staging-Produkt
+5. `orgsuite`, sobald mindestens zwei FLZ-Fachprodukte aktiv sind
 
 Die Reihenfolge ist ein Deploymentvertrag, keine neue Laufzeitabhängigkeit:
 optionale Provider bleiben optional und fehlende Fachapps bleiben ein gültiger
@@ -638,8 +637,8 @@ Allowlist. So verweist kein App-Workflow zwischenzeitlich auf einen noch nicht
 vorhandenen wiederverwendbaren Workflow und ein anderer Branch erhält keine
 OIDC-Berechtigung.
 
-Der erste kontrollierte BR-Lauf spiegelt zunächst die bereits auf Teamcloud
-autoritativen LocalBase- und OrgSuite-Candidates ohne BR-Marker. Danach wird
+Der erste kontrollierte BR-Lauf spiegelt zunächst den bereits auf Teamcloud
+autoritativen OrgSuite-Candidate ohne BR-Marker. Danach wird
 `brstunden` als erster autoritativer BR-Candidate installiert und abgenommen;
 `brtop` folgt erst nach diesem Nachweis. Der erste autoritative Lauf erfolgt
 mit genau einer BR-App und muss folgende Nachweise liefern:

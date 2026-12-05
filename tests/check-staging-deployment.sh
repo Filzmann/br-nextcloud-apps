@@ -65,7 +65,7 @@ archive="$stage/output/demoapp.tar.gz"
 metadata="$stage/output/metadata.env"
 commit='0123456789abcdef0123456789abcdef01234567'
 candidate_id='CAND-2026-mirror'
-build_id='github-77-1-localbase'
+build_id='github-77-1-orgsuite'
 build_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 different_commit='fedcba9876543210fedcba9876543210fedcba98'
 
@@ -84,8 +84,8 @@ assert_contains "$candidate_env" 'CANDIDATE_STAGING_TARGET=br-staging'
 
 : > "$candidate_env"
 "$candidate_contract" resolve \
-    --repository Filzmann/nextcloud-localbase \
-    --app-id localbase \
+    --repository Filzmann/nextcloud-orgsuite \
+    --app-id orgsuite \
     --github-env "$candidate_env"
 assert_contains "$candidate_env" 'CANDIDATE_INTAKE_URL=https://teamcloud.simonbeyer.de/api/candidate-intake'
 assert_contains "$candidate_env" 'CANDIDATE_STAGING_TARGET=teamcloud'
@@ -132,8 +132,8 @@ for registered_pair in \
 done
 
 for rejected_pair in \
-    'Filzmann/nextcloud-brstunden localbase' \
-    'Filzmann/nextcloud-localbase brstunden' \
+    'Filzmann/nextcloud-brstunden orgsuite' \
+    'Filzmann/nextcloud-orgsuite brstunden' \
     'Filzmann/unknown brstunden' \
     'Filzmann/nextcloud-flz-organization flz_akut' \
     'Filzmann/nextcloud-flz-akut flz_organization'; do
@@ -199,7 +199,7 @@ if "$input_validator" \
     fail 'Eine BR-App wurde ohne zielgebundene v2-Candidate-Bindung akzeptiert.'
 fi
 mirror_mode="$("$input_validator" \
-    --app-id localbase \
+    --app-id orgsuite \
     --deployment-target br-staging \
     --candidate-staging-target teamcloud \
     --source-ref "$commit" \
@@ -213,7 +213,7 @@ mirror_mode="$("$input_validator" \
     || fail 'Ein vollständig an den Teamcloud-Candidate gebundener Runtime-Mirror wurde nicht erkannt.'
 
 if "$input_validator" \
-    --app-id localbase \
+    --app-id orgsuite \
     --deployment-target br-staging \
     --candidate-staging-target br-staging \
     --source-ref "$commit" \
@@ -241,7 +241,7 @@ if "$input_validator" \
 fi
 
 if "$input_validator" \
-    --app-id localbase \
+    --app-id orgsuite \
     --deployment-target br-staging \
     --candidate-staging-target teamcloud \
     --source-ref refs/heads/main \
@@ -677,12 +677,11 @@ assert_contains "$runbook" 'Candidate-Deployments während des Clean Installs an
 assert_contains "$runbook" 'Installationsreihenfolge des Clean Installs'
 assert_contains "$runbook" 'Ausschließlich dieser private Snapshot wird per'
 assert_contains "$runbook" 'weder den installierten Code noch den Deploymentmarker nachträglich ändern'
-assert_contains "$runbook" '1. `localbase`'
-assert_contains "$runbook" '2. `flz_data_protection`'
-assert_contains "$runbook" '3. `flz_permission_matrix`'
-assert_contains "$runbook" '4. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`'
-assert_contains "$runbook" '5. `flzbqplanung`'
-assert_contains "$runbook" '6. `orgsuite`'
+assert_contains "$runbook" '1. `flz_data_protection`'
+assert_contains "$runbook" '2. `flz_permission_matrix`'
+assert_contains "$runbook" '3. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`'
+assert_contains "$runbook" '4. `flzbqplanung`'
+assert_contains "$runbook" '5. `orgsuite`'
 for legacy_app_id in adcalendar adplaner adurlaub adroom adrecruitment adbqplanung filzmann_data_protection filzmann_permission_matrix; do
     assert_contains "$runbook" "$legacy_app_id"
 done
@@ -730,7 +729,7 @@ assert_contains "$candidate_workflow" 'candidate-id: ${{ needs.issue-candidate.o
 assert_contains "$candidate_workflow" 'candidate-build-sha256: ${{ needs.issue-candidate.outputs.build-sha256 }}'
 assert_contains "$candidate_workflow" 'staging-target: ${{ needs.issue-candidate.outputs.staging-target }}'
 assert_contains "$candidate_workflow" 'deploy-br-runtime-mirror:'
-assert_contains "$candidate_workflow" "inputs.app-id == 'localbase' || inputs.app-id == 'orgsuite'"
+assert_contains "$candidate_workflow" "inputs.app-id == 'orgsuite'"
 assert_contains "$candidate_workflow" '      - deploy-candidate'
 assert_contains "$candidate_workflow" 'staging-target: br-staging'
 assert_contains "$candidate_workflow" 'candidate-staging-target: ${{ needs.issue-candidate.outputs.staging-target }}'
@@ -800,7 +799,6 @@ fi
 
 deployment_apps=(
     flzplaner
-    localbase
     flz_permission_matrix
     flzcalendar
     flzurlaub

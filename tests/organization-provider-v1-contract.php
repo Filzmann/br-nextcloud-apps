@@ -111,10 +111,10 @@ namespace {
     $assertSame(OrganizationSnapshot::CONTRACT_VERSION, $valid['contract_version'], 'Provider und Consumer verwenden unterschiedliche Vertragsversionen.');
     $assertSame($snapshot->checksum(), $valid['checksum'], 'Der Consumer bewahrt die Provider-Prüfsumme nicht.');
 
-    $apps->enabled = ['localbase'];
+    $apps->enabled = ['brtop'];
     $missing = (new MatrixOrganizationSnapshotService($apps, $logger))->snapshot();
     $assertSame('MISSING', $missing['status'], 'Ein fehlender Organisationsprovider wird nicht kontrolliert ausgewiesen.');
-    $assertSame([], $missing['roles'], 'LocalBase wird fälschlich als Organisationsfallback verwendet.');
+    $assertSame([], $missing['roles'], 'Der Matrix-Consumer fällt fälschlich auf einen anderen Provider zurück.');
 
     $apps->enabled = ['flz_organization'];
     $incompatible = (new class($apps, $logger) extends MatrixOrganizationSnapshotService {

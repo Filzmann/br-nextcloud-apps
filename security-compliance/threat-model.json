@@ -45,7 +45,7 @@
         "docs/architecture-decisions/0001-shared-code-runtime-and-app-store.md"
       ],
       "verification_refs": [
-        "tests/localbase-organization-v1-contract.php",
+        "tests/organization-provider-v1-contract.php",
         "tests/permission-provider-v1-contract.php"
       ]
     },
