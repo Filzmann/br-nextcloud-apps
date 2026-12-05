@@ -189,3 +189,30 @@ Matrix-/Integrations-Smokes; unsigned Release-Artefakte Label
 Stage inkl. pre/post-grant Permission-Probes, Provider-, API- und
 Object-Storage-Smokes). Signing/Publishing der Store-Candidates erfolgt nicht
 ohne separate Freigabe + SIGNING_KEY_DIR.
+
+## Auflösung von localbase im Workspace (2026-12-05)
+
+- **Inventar:** `localbase`-Zeile aus `config/workspace-repositories.tsv`, `.gitignore`
+  und `br-nextcloud-apps.code-workspace` entfernt; lokales Repo-Verzeichnis entfernt
+  (clean auf `3ce99e9`; das GitHub-Remote `Filzmann/nextcloud-localbase` bleibt als
+  Archiv erhalten). Keine App referenziert `OCA\LocalBase` mehr; die Verträge liegen
+  in `flz_shared` (Browser-Module/PHP-Runtime, vendored) und
+  `flz_organization`/`flz_permission_matrix`/`flz_data_protection` (PublicApi V1).
+- **Compat-Driver:** alle localbase-Sonderlocken entfernt; stattdessen seeden
+  `flz_organization`-Default-Definition, BR-Vorsitz und DPO-Bestätigung den
+  Runtime-Baseline. Parent-`test-harness/` wird in die Stage kopiert (App-Bootstraps
+  erwarten es als Nachbarn), `nodejs_version: "24"` in beiden DDEV-Varianten.
+- **Staging:** `localbase` aus br-staging/teamcloud-Allowlists, Candidate-Contract,
+  Input-Validator, `candidate-staging.yml` und der Harness-Allowlist entfernt;
+  Gate-Tests verwenden `orgsuite` als Mirror-Fixture.
+- **Umbenennung:** `tests/localbase-organization-v1-contract.php` →
+  `tests/organization-provider-v1-contract.php` (inkl. security-compliance-Referenzen).
+- Doku (`workspace.md`, `architecture.md`, `public-v1-contract-inventory.md`,
+  `staging-deployment.md`), `AGENTS.md` und Skills aktualisiert; App-Repos erhielten
+  die synchronisierte Skill-Kopie (je ein Commit auf ihrem Arbeitsbranch).
+
+**Nachweise:** `scripts/check-fast` und `scripts/check-full` grün (inkl. Harness-
+Pytest 58 passed), `check-workspace-structure` OK, betroffene Gate-/Runner-/Staging-
+Tests einzeln OK. **NC-Kompatibilitätsmatrix 33–35 erneut 5/5 grün ohne localbase**
+(fresh 33/34/35, Upgrade 33→34, 34→35; 18 Apps je Stage), Evidence
+`/tmp/nc-compat-evidence-20261205-02`.
