@@ -216,3 +216,26 @@ Pytest 58 passed), `check-workspace-structure` OK, betroffene Gate-/Runner-/Stag
 Tests einzeln OK. **NC-Kompatibilitätsmatrix 33–35 erneut 5/5 grün ohne localbase**
 (fresh 33/34/35, Upgrade 33→34, 34→35; 18 Apps je Stage), Evidence
 `/tmp/nc-compat-evidence-20261205-02`.
+
+## Signierung der Store-Candidates (Freigabe Simon, 2026-12-05)
+
+- Mit `SIGNING_KEY_DIR=/home/filzmann/.nextcloud/certificates` und
+  `occ integrity:sign-app` (Nextcloud 35.0.3, im nextcloud-dev-Container, da
+  host-php keinen DB-Treiber hat) wurden die Store-Candidates aller Apps mit
+  vorhandenem Schlüssel+Zertifikat signiert: **brsprechstundenbuch, flzcalendar,
+  flzurlaub, flzrooms** (inkl. aller drei Production-Store-Apps; flzrooms mit
+  `flzroom.key`/`flzrooms.crt`). Artefakte:
+  `dist/<app>-store-nc35-rc20261204-01-signed.tar.gz` + `.sha256` +
+  `<app>-store-nc35-rc20261204-01-signed.evidence.json` (`signed: true`);
+  `appinfo/signature.json` im Archiv; `integrity:check-app` rc=0 je App
+  (Negativtest mit manipulierter Datei schlägt mit INVALID_HASH fehl).
+  Unsigned Originale und deren Evidence bleiben unverändert.
+- **Nicht signierbar:** 14 Apps ohne Zertifikat in SIGNING_KEY_DIR
+  (brtop, brstunden, brsprechstundenbuch hat crt — siehe oben; ohne key+crt:
+  brtop, brstunden, flz_akut, flz_berichte, flz_data_protection, flz_dpa,
+  flz_kapazitaet, flz_organization, flz_permission_matrix, flz_prognose,
+  flzbqplanung, flzplaner, flzrecruitment, orgsuite). Full-Suite-RC bleibt
+  daher unsigned (die Suite würde alle 18 Zertifikate benötigen).
+- Store-Upload nach apps.nextcloud.com ist ein weiteres menschliches
+  Delivery-Ereignis (Store-API-Credentials liegen nicht im Workspace) und
+  erfolgte nicht.
