@@ -230,10 +230,9 @@ Tests einzeln OK. **NC-Kompatibilitätsmatrix 33–35 erneut 5/5 grün ohne loca
   `appinfo/signature.json` im Archiv; `integrity:check-app` rc=0 je App
   (Negativtest mit manipulierter Datei schlägt mit INVALID_HASH fehl).
   Unsigned Originale und deren Evidence bleiben unverändert.
-- **Nicht signierbar:** 14 Apps ohne Zertifikat in SIGNING_KEY_DIR
-  (brtop, brstunden, brsprechstundenbuch hat crt — siehe oben; ohne key+crt:
-  brtop, brstunden, flz_akut, flz_berichte, flz_data_protection, flz_dpa,
-  flz_kapazitaet, flz_organization, flz_permission_matrix, flz_prognose,
+- **Nicht signierbar:** 14 Apps ohne Schlüssel+Zertifikat-Paar in
+  SIGNING_KEY_DIR (brtop, brstunden, flz_akut, flz_berichte, flz_data_protection,
+  flz_dpa, flz_kapazitaet, flz_organization, flz_permission_matrix, flz_prognose,
   flzbqplanung, flzplaner, flzrecruitment, orgsuite). Full-Suite-RC bleibt
   daher unsigned (die Suite würde alle 18 Zertifikate benötigen).
 - Store-Upload nach apps.nextcloud.com ist ein weiteres menschliches
