@@ -158,3 +158,34 @@ shared-pdfjs-loader-Test gegen das echte Bundle).
 **Nachweise:** pro App `php tests/run.php` + `node tests/run-js.mjs` gruen;
 flz_shared `php tests/run.php` gruen; finaler `scripts/check-full`-Lauf siehe
 Abschlussbericht.
+
+## NC-35-Kompatibilität: CapabilitiesManager-Migration + Scanner-Fixes (Audit-Follow-up)
+
+- **NC-35 Login-500 behoben:** `OCP\Capabilities\ICapabilitiesManager` existiert in
+  keiner stabilen Nextcloud-Version; NC 35 injiziert `OC\CapabilitiesManager`.
+  `SuiteMenuReader` (kanonisch in flz_shared `packages/php-runtime`, plus 14
+  vendored Kopien) nimmt jetzt `?OC\CapabilitiesManager`, fail-closed. 14
+  Listener, 9 `Application.php` und ~37 Testdateien migriert; Contract-Tests
+  verlangen `OC\CapabilitiesManager` und verbieten das nicht existente Interface.
+  Commits in 16 Repos (flz_shared `e7075f4`, u. a. brtop `4135489`, brstunden
+  `ec5d0ef`, flzurlaub `39f68a6`).
+- **flzurlaub `MigrationSchemaSmoke`** an NC-35-`SchemaWrapper`-Signaturen
+  angepasst (`39f68a6`); flz_organization Browser-Smoke-Flow korrigiert
+  (`f0a02cb`); parent `scripts/browser-ddev-smoke.sh` Cleanup-Race behoben
+  (`d881aa1`).
+- **Security-Scanner:** semgrep-Exception SEMGREP-FP-2026-12-04-057
+  (pdfjs-loader-smoke `new Function`, Fingerprint `36a6966b...`) in
+  `security-compliance/analysis-exceptions.json`; Dependency-Overrides im
+  test-harness-Coverage-Lockfile (cross-spawn `^7.1.0`, minimatch `>=11.0.10`),
+  osv-clean verifiziert (`1c4791c`, `88faf97`). Branch
+  `chore/workspace-audit-nc35-fixes` als PR #42 gegen `main`.
+
+**Nachweise:** PHP+JS-Suiten grün in 18 Apps + flz_shared; Browser-Smoke 18/18 OK
+gegen nextcloud-dev (NC 35.0.3); Delivery-Gate grün inkl. DDEV-/HTTP-/Access-
+Matrix-/Integrations-Smokes; unsigned Release-Artefakte Label
+`nc35-rc20261204-01` (Full-Suite-RC + 18 Store-Candidates, sha256-verifiziert).
+**NC-Kompatibilitätsmatrix 33–35 grün (5/5 Stages: fresh 33/34/35, Upgrade
+33→34, 34→35)**, Evidence `/tmp/nc-compat-evidence-20261204-04` (19 Apps je
+Stage inkl. pre/post-grant Permission-Probes, Provider-, API- und
+Object-Storage-Smokes). Signing/Publishing der Store-Candidates erfolgt nicht
+ohne separate Freigabe + SIGNING_KEY_DIR.
