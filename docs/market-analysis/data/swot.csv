@@ -1,0 +1,19 @@
+produkt,gruppe,reife,marktattraktivitaet,differenzierung,wirtschaftlichkeit_3_5y,entwicklungsaufwand_naechste_stufe,wartungs_supportaufwand,zukunftsfaehigkeit,swot_kern,evidenz
+flzurlaub,planung,5,4,3,3,2,3,4,"Production; zentrale Abwesenheitsquelle; Export fehlt",inventar+produkte+recherche
+flzcalendar,planung,5,4,3,3,2,3,4,"Production; einziger ICS/CalDAV-Export im Portfolio",inventar+produkte+recherche
+flzrooms,planung,5,3,3,3,2,3,4,"Production; auditierter Fremdzugriff; RiskScope lokal configuration_missing",inventar+produkte
+brsprechstundenbuch,br,4,3,4,2,3,3,4,"Production seit 04.12.2026; Rechtsgrundlage entschieden; Nischenluecke Sprechstunden",inventar+recherche wettbewerber-betriebsrat
+flzrecruitment,operativ,4,4,4,3,3,4,4,"reifstes Repo; Store-Kandidat gruen PR #1552; On-Prem-ATS-USP",inventar+produkte
+brstunden,br,3,3,4,2,3,2,4,"Nischenluecke BR-Stunden; Kandidat gebaut PR #1544 offen",inventar+recherche
+flzplaner,planung,4,4,3,3,4,4,4,"rc; Suite-Teil; Konflikt-Events mit calendar/urlaub",inventar
+flz_akut,operativ,2,3,3,2,4,4,3,"dev; abhaengig von flzplaner/flz_kapazitaet V1",inventar
+flz_kapazitaet,operativ,2,3,3,2,3,3,3,"dev; Excel-Ersatz; kein CSV-Export",inventar
+flzbqplanung,operativ,2,3,3,1,4,3,3,"dev; nicht releasefaehig; nicht in Bundles",inventar PRIVACY.md
+brtop,br,2,3,4,1,5,4,3,"Prototyp; harte Deps store-inkompatibel; PRIVACY-DECISION-REQUIRED",inventar
+flz_organization,plattform,3,4,4,2,3,3,5,"dev Kandidat; kanonischer V1-Provider config-only",inventar
+flz_permission_matrix,plattform,4,4,4,3,3,3,5,"dev Kandidat; read-only Matrix + DP-10 Schreibvertrag",inventar
+flz_data_protection,plattform,3,4,5,3,4,4,5,"dev; ADR 0002 V1/V2 kein Fallback; Governance offen",inventar
+orgsuite,plattform,3,2,3,1,2,3,4,"rc; Hub ohne Fachdaten; als Einzelprodukt wertlos",inventar
+flz_shared,plattform,4,1,5,1,2,2,5,"Library; intern wertvoll extern nicht vermarktbar",inventar
+flz_dpa;flz_prognose;flz_berichte,piloten,1,2,2,1,5,2,2,"nur Einstiegsseiten",inventar
+flz-full-suite,produkt,3,4,4,3,4,4,4,"7-App-Bundle; keine Delivery-Freigabe",inventar flz-full-suite
