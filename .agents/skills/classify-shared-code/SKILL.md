@@ -1,6 +1,6 @@
 ---
 name: classify-shared-code
-description: Classify proposed or existing cross-app code as a bundled library, an independent Nextcloud runtime app, or intentionally local code. Use for LocalBase analysis, shared-library extraction, moves between existing app repositories, new public cross-app contracts, or App-Store dependency reviews; do not use for ordinary single-app work with no shared-code or runtime-boundary decision.
+description: Classify proposed or existing cross-app code as a bundled library, an independent Nextcloud runtime app, or intentionally local code. Use for shared-code analysis, shared-library extraction, moves between existing app repositories, new public cross-app contracts, or App-Store dependency reviews; do not use for ordinary single-app work with no shared-code or runtime-boundary decision.
 ---
 
 # Classify shared code and runtime boundaries
@@ -40,7 +40,7 @@ Label each statement `verifiziert`, `plausible Einordnung`, `unklar`, or
 
 ## Decide A, B, or C
 
-Before moving code to LocalBase or a shared package, prove all of the
+Before moving code to a shared package (flz_shared / bundled vendor), prove all of the
 following:
 
 1. at least two concrete real uses;
@@ -68,7 +68,7 @@ Classify only after that proof:
   local duplication.
 
 If the evidence is incomplete, retain `noch zu prüfen`; do not extract code.
-Never use the current LocalBase location as the classification reason.
+Never use a former shared-app location (localbase, aufgelöst) as the classification reason.
 
 ## Evaluate delivery
 

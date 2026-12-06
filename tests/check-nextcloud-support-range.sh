@@ -62,7 +62,7 @@ assert_rejected 'App-ID' "$temporary/wrong-id.xml" demoapp 33 34
 
 assert_rejected 'Release-Ziel' "$temporary/wide-range.xml" demoapp 33 32
 
-for app in localbase flzrecruitment flzurlaub orgsuite; do
+for app in flzrecruitment flzurlaub orgsuite; do
     php "$checker" "$workspace/$app/appinfo/info.xml" "$app" 33 34
 done
 # Rebrand 29.11.2026: Repo-Pfad bleibt flzroom, App-ID ist flzrooms
