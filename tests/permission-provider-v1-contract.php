@@ -113,6 +113,7 @@ $providers = [
         public function memberGroupId(): string { return 'br-members'; }
         public function chairGroupId(): string { return 'br-chair'; }
         public function deputyGroupId(): string { return 'br-deputy'; }
+        public function dpoGroupId(): ?string { return 'br_dpo'; }
     }),
     new BrStundenPermissionProvider(new class implements BrStundenPermissionSourceInterface {
         public function status(): array { return ['complete' => true, 'warning' => null]; }
