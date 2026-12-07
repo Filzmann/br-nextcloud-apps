@@ -315,6 +315,13 @@ if ($appManager->isEnabledForUser('flz_organization')
     $config->setValueString('flz_organization', 'organization_definition', json_encode($definition->toArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     echo "organization-definition-seeded\n";
 }
+// flz_akut-Erststart als abgeschlossen seeden (Verhalten wie eine eingerichtete
+// Instanz; sonst leitet die App-UI Admins per 303 auf /erststart um).
+if ($appManager->isEnabledForUser('flz_akut')
+    && $config->getValueString('flz_akut', 'first_start_done', '') === '') {
+    $config->setValueString('flz_akut', 'first_start_done', '1');
+    echo "akut-first-start-seeded\n";
+}
 // DPO-Bestaetigung seeden, damit flz_data_protection dpo_configured=true meldet
 // und Fachapps das Temp-Admin-Warn-Overlay rendern (pre-grant UI 200). Beeinflusst
 // keine pre-grant-Probes (canReview bleibt ohne Grant/Zuweisung false).
