@@ -180,7 +180,7 @@ jobs:
 
   deploy-br-runtime-mirror:
     name: Teamcloud-Candidate als BR-Runtime-Mirror bereitstellen
-    if: ${{ inputs.app-id == 'localbase' || inputs.app-id == 'orgsuite' }}
+    if: ${{ inputs.app-id == 'orgsuite' }}
     needs:
       - issue-candidate
       - deploy-candidate

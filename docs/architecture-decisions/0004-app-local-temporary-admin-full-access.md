@@ -2,7 +2,7 @@
 
 - Status: angenommen
 - Entscheidung: 2026-08-25
-- Fortgeschrieben: 2026-11-01
+- Fortgeschrieben: 2026-12-04
 - Geltungsbereich: alle von Simon verantworteten Nextcloud-Apps
 
 ## Kontext
@@ -278,9 +278,21 @@ unangetastet und erteilt ohne ausführenden Freigabecode keine Rechte.
 | Technische Urlaubs-Demo-Ausnahme | `flzurlaub` | verifiziert durch ausdrückliche Produktentscheidung vom 31. Oktober 2026 | C | aktueller nativer Adminstatus erlaubt ausschließlich die manuell bestätigte Installation des synthetischen Demo-Packs; fachlicher Vollzugriff bleibt freigabepflichtig | Server-Allow-/Deny-, Rollenverlust-, CSRF-, synthetische Identitäts-/LDAP-Preflight- und Providerprüfungen erforderlich; keine Wirkung auf reale Urlaubsdaten oder andere Apps |
 | Gemeinsame Invariante und Prüfvorgaben | Parent und alle eigenen Apps | verifiziert | kein Runtime-Code | dieser ADR ist die einzige app-übergreifende Regelquelle; lokale Projektionen bleiben synchron | Cross-App-Vertragstests müssen Abweichungen sichtbar machen |
 
-Die lokale Implementierung ist eine bewusste, nicht triviale Duplikation. Sie
+~~Die lokale Implementierung ist eine bewusste, nicht triviale Duplikation. Sie
 ist gewollt, weil App-Zweck, fachliche Vollzugriffsflächen, bestehende
 Berechtigungsservices, Migrationen, Audit- und Providerprojektionen
 unterschiedliche Änderungsgründe besitzen. Gemeinsame Runtime-Klassen oder
 eine zentrale Datenhaltung würden die eigenständige Installation und lokale
-Verantwortung unnötig koppeln.
+Verantwortung unnötig koppeln.~~ **Fortgeschrieben 2026-12-04 (Amendment):**
+Die achtfache app-lokale Kopie der Implementierungsklassen war genau die
+Duplikation, die ADR 0001 Kategorie A für semantisch gleiche Verträge mit
+mindestens zwei Consumern verbietet. Der Vertrag wird seit flz_shared 0.4.0
+zentral im Kategorie-A-Modul `AdminAccess` (`packages/php-runtime/src/AdminAccess`)
+implementiert und pro App namespace-isoliert gebündelt: Service, generischer
+Controller, DB-Repository (Tabellenname injiziert), Checker-/Manager-/Policy-Interfaces.
+Kategorie C bleiben bewusst app-lokal: die eigene Tabelle und Migration, die
+Route, die Manager-Policy (z. B. `Datenschutzbeauftragte`-Gruppe, brtop
+BR-Vorsitz/DPO, flzplaner EB-Team-Ausnahme), DI-Registrierung, Audit- und
+Providerprojektionen. HTTP-Vertrag und Datenmodell sind unverändert; der
+Parent-Check `tests/check-app-local-admin-full-access-contract.sh` verhindert
+künftige Re-Duplizierung der Vertragsklassen.

@@ -20,7 +20,7 @@ description: Create and wire a new, separately versioned Nextcloud app repositor
    - mit begründeter Abhängigkeit zu einer anderen Nextcloud-App;
    - noch nicht entscheidbar.
    The last choice blocks completion of runtime and release wiring. Never add
-   a LocalBase dependency by default.
+   a shared-library dependency by default.
 6. If personal data or app-specific permissions are already part of the
    requested scope, read `docs/privacy-architecture.md`,
    `docs/privacy-provider-guide.md`, and the public permission-provider V1

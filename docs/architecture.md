@@ -21,18 +21,20 @@ App ist ein getrenntes Git-Repository. Änderungen an einem öffentlichen
 Cross-App-Vertrag sind deshalb Änderungen an Provider und Consumern und werden
 in jedem betroffenen Repository separat geprüft.
 
-`localbase` stellt kleine, dependency-arme gemeinsame Verträge bereit.
-Gemeinsamer Code wird erst aufgenommen, wenn mindestens zwei Apps denselben
-semantischen und testbaren Vertrag benötigen. `orgsuite` besitzt die
+`flz_shared` stellt kleine, dependency-arme gemeinsame Verträge und
+Browser-Module bereit. Gemeinsamer Code wird erst aufgenommen, wenn
+mindestens zwei Apps denselben semantischen und testbaren Vertrag benötigen.
+`orgsuite` besitzt die
 gemeinsamen FLZ-/BR-Einstiege und den Adminadapter für app-übergreifende
 Organisationskonfiguration; sie besitzt keine Fachdaten.
 
 **Stand 28. November 2026 (LB-RUNTIME-RETIREMENT, Freigabe Simon):** `localbase`
-wurde vollständig zur Test-Harness-/Compat-Stage-App zurückgebaut (kein `lib/`,
-keine Registrierung in `appinfo/info.xml` mehr). Die ehemaligen LocalBase-Verträge
-liegen in `flz_organization`, `flz_permission_matrix` und `flz_data_protection`
-(PublicApi V1) bzw. als app-lokal gebündelte Kategorie-A-Bibliothek
-(`vendor/flz-shared`). Der Workspace-Inventar-Eintrag ist entsprechend `tool`.
+wurde aufgelöst. Die ehemaligen LocalBase-Verträge liegen in `flz_organization`,
+`flz_permission_matrix` und `flz_data_protection` (PublicApi V1) bzw. als
+app-lokal gebündelte Kategorie-A-Bibliothek (`vendor/flz-shared`) und in
+`flz_shared` (Browser-Module/PHP-Runtime). **Stand 5. Dezember 2026:** Das lokale
+`localbase`-Repository wurde aus dem Workspace entfernt (auf GitHub archiviert);
+der Workspace-Inventar enthält keinen localbase-Eintrag mehr.
 
 Die sieben FLZ-Fachprodukte `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom`,
 `flzrecruitment`, `flzbqplanung` und `flz_akut` bleiben einzeln installierbar.
@@ -42,8 +44,8 @@ Standalone-Vertrag registriert, bis zur dokumentierten Release-Reife jedoch
 aus den Bundles ausgeschlossen. Bei genau einem aktiven Fachprodukt bleibt
 OrgSuite deaktiviert und das Fachprodukt stellt Navigation und
 Organisationsadministration bereit. Ab zwei Fachprodukten aktiviert der
-geprüfte Installer OrgSuite. LocalBase und OrgSuite sind Infrastruktur, keine
-eigenständigen Fachprodukte.
+geprüfte Installer OrgSuite. OrgSuite ist Infrastruktur, kein
+eigenständiges Fachprodukt.
 
 Noch nicht freigegebene künftige Filzmann Nextcloud Plugins-Module,
 insbesondere die DPA-Fallsteuerung, stehen ausschließlich in der
@@ -53,7 +55,7 @@ Laufzeitverträge oder app-lokale Roadmaps und erteilt keine
 Implementierungsfreigabe.
 
 Fachapps greifen nicht direkt auf Tabellen, Controller oder JavaScript-Assets
-anderer Fachapps zu. Optionale Integrationen verwenden kleine LocalBase-Events
+anderer Fachapps zu. Optionale Integrationen verwenden kleine flz_shared-Events
 oder Capability-Verträge. Ein fehlender Provider ist ein gültiger
 Standalone-Zustand. Navigation, Capability-Verfügbarkeit und Menüsichtbarkeit
 erweitern niemals fachliche Rechte.
@@ -71,7 +73,7 @@ App-ID darin aber fehlt, damit Menüziele nach Umbenennungen oder Kataloglücken
 nicht still verschwinden. Vertrag und Consumer-Regel sind in
 `orgsuite/docs/architecture.md` festgelegt; umgesetzt beginnend mit `flzrooms`.
 
-`flzbqplanung` konsumiert den öffentlichen LocalBase-Jahreskalender Version 1
+`flzbqplanung` konsumiert den öffentlichen flz_shared-Jahreskalender Version 1
 über einen app-eigenen Port. Fachliche Planungsregeln und das Verhalten bei
 eingeschränkter Kalenderverfügbarkeit stehen in `flzbqplanung/AGENTS.md`.
 
@@ -79,8 +81,8 @@ App-übergreifende fachliche Zeitzone: Die in den Nextcloud-Systemeinstellungen
 hinterlegte Instanz-Zeitzone (`config.php` `timezone`, gelesen über
 `IConfig::getSystemValueString('timezone', 'UTC')`, Fallback UTC bei leerem
 oder ungültigem Wert) ist die fachliche Zeitzone aller FLZ-Apps. Der
-organisationsweite Kalenderkontext (`flz_organization`, gespiegelt in
-LocalBase) führt sie im Feld `timezone`; persönliche Nextcloud-Zeitzonen
+organisationsweite Kalenderkontext (`flz_organization`) führt sie im Feld
+`timezone`; persönliche Nextcloud-Zeitzonen
 beeinflussen ausschließlich individuelle Anzeigen. App-lokal hartkodierte
 Zeitzonen (z. B. `Europe/Berlin`) sind unzulässig; die DB-Speicherung erfolgt
 weiterhin in UTC.
@@ -110,7 +112,7 @@ UID-Listen in AppConfig; die App speichert höchstens die Gruppen-ID.
 
 Die normative Einteilung gemeinsamen Codes und app-übergreifender
 Laufzeitdienste, die Store-Regeln sowie die komponentenweise
-LocalBase-Bestandsaufnahme stehen in
+Bestandsaufnahme gemeinsamen Codes stehen in
 [`ADR 0001`](architecture-decisions/0001-shared-code-runtime-and-app-store.md).
 Die Root-relative Quelle ist
 `docs/architecture-decisions/0001-shared-code-runtime-and-app-store.md`;
@@ -155,7 +157,7 @@ Datenoperation prüft Akteur, Scope und konkrete Berechtigung serverseitig.
 Nextcloud-Admin, App-Admin, Gruppenmitglied, normale Nutzer*innen,
 Read-only-/Bearbeitungsrollen und Hintergrundjobs werden nicht gleichgesetzt.
 
-Der öffentliche LocalBase-Organisationsvertrag Version 3 trennt `finance`
+Der öffentliche flz_organization-Organisationsvertrag (PublicApi V1) trennt `finance`
 und `payroll` unter derselben `finance_lead`. Fachapps lesen Rollen und
 Bürobereiche über den datensparsamen `FlzOrganizationSnapshot`; ein fehlender,
 ungültiger oder nur aus Defaults rekonstruierter Persistenzstand erteilt keine

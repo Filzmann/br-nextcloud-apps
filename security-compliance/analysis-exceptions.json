@@ -277,6 +277,24 @@
    ],
    "review_on": "2026-12-31",
    "expires_on": "2027-06-30"
+  },
+  {
+   "id": "SEMGREP-FP-2026-12-04-057",
+   "scanner": "semgrep",
+   "repository": "brstunden",
+   "path": "tests/js/pdfjs-loader-smoke.mjs",
+   "finding_id": "rules.filzmann.javascript.dynamic-code-execution",
+   "content_hash": "dae8dff67590a52d05281479e430d4401bdc2c0e2eef7fcaeb6bf6ee7db0ee42",
+   "fingerprint": "36a6966bee1e593d0ef41df51dd25a82e7db79704557efd3364d2a2671ab0c09",
+   "classification": "false-positive",
+   "reason": "Test-Harness: Der Smoke fuehrt das eigene gebaute pdfjs-IIFE-Bundle (loaderSource) bewusst mit einem Fake-window aus, um Export und Asset-URLs zu pruefen. Kein Produktivcode; new Function erhaelt ausschliesslich das fest verdrahtete Bundle ohne Nutzereingaben.",
+   "compensating_controls": [
+    "Datei liegt unter tests/ und wird von den Release-Archivbauern (build-app-store-candidate.sh / build-flz-full-suite-release.sh) nicht in Pakete uebernommen.",
+    "new Function wird nur mit dem eigenen, im selben Test geladenen Bundle aufgerufen; keine externen Eingaben.",
+    "semgrep laeuft gepinnt im Delivery-Gate; neue dynamische Aufrufe in Produktivcode fallen weiterhin auf."
+   ],
+   "review_on": "2026-12-31",
+   "expires_on": "2027-06-30"
   }
  ]
 }

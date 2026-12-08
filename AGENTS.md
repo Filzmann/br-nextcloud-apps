@@ -175,12 +175,13 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
   erzwingt weder formale DRY-Abstraktionen noch eine voreilige Auslagerung.
 - Gemeinsamer Code wird erst extrahiert, wenn mindestens zwei Apps ihn
   semantisch gleich benötigen und der Vertrag app-übergreifend testbar ist.
-  LocalBase bleibt klein und dependency-arm.
+  Die gebündelte Bibliothek (`flz_shared`/`vendor/flz-shared`) bleibt klein
+  und dependency-arm; localbase wurde 2026-11-28 aufgelöst (Repo archiviert).
 - Die verbindliche Einteilung in gebundelte Bibliothek, eigenständige
   Nextcloud-Laufzeit-App oder bewusst lokalen Code sowie der Vertrag für
   App-Store-Releases stehen ausschließlich in
   `docs/architecture-decisions/0001-shared-code-runtime-and-app-store.md`.
-  Neue Apps erhalten keine automatische LocalBase-Abhängigkeit.
+  Neue Apps erhalten keine automatische Bibliothek-Abhängigkeit.
 - PHP-Klassen werden nicht über verteilte relative `require`-Ketten geladen.
   Produktivcode nutzt den Nextcloud-PSR-4-Autoloader oder für gebündelte
   Kategorie-A-Abhängigkeiten genau einen reproduzierbar erzeugten,
@@ -190,8 +191,8 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
   Autoload-Migration als eigener, mitgeprüfter Schritt umgesetzt; der
   verbindliche Migrations- und Ausnahmevertrag steht ausschließlich in der
   genannten ADR 0001.
-- Jede Bewertung oder Verschiebung von Code zwischen bestehenden Apps,
-  LocalBase und einer gemeinsamen Bibliothek folgt aus dem Root dem Skill
+- Jede Bewertung oder Verschiebung von Code zwischen bestehenden Apps
+  und einer gemeinsamen Bibliothek folgt aus dem Root dem Skill
   `classify-shared-code`. Er ersetzt keine app-lokalen Schreibfreigaben.
 - Deny by default, Least privilege und server-side first sind harte
   Anforderungen. Navigation oder UI-Sichtbarkeit erteilen niemals Rechte.
@@ -255,8 +256,7 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
 - Zielruntime des öffentlichen Datenschutzvertrags ist die Standalone-App
   `flz_data_protection` der Kategorie B aus
   `docs/architecture-decisions/0002-standalone-privacy-platform.md`.
-  LocalBase bleibt bis zur kontrollierten Migration nur Pilot. Fehlende oder
-  inkompatible Provider werden sichtbar ausgewiesen; SQL-, Reflection-,
+  Fehlende oder inkompatible Provider werden sichtbar ausgewiesen; SQL-, Reflection-,
   Datei-, AppConfig- und Migrator-Fallbacks sind verboten.
 - Die Berechtigungsmatrix ist eine eigenständige Kategorie-B-App im Portfolio
   IKT/Datenschutz und keine Gremien-Arbeits-App. Sie wird nicht in die
@@ -281,8 +281,8 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
 - OrgSuite besitzt die gemeinsamen FLZ-/BR-Einstiege; Fachapps duplizieren
   keine Suite-Linklisten.
 - `flzcalendar`, `flzplaner`, `flzurlaub`, `flzrooms`, `flzrecruitment`,
-  `flzbqplanung` und `flz_akut` bleiben einzeln installierbar. LocalBase und
-  OrgSuite sind Infrastruktur. Die Akutschichtvermittlung gehört zum
+  `flzbqplanung` und `flz_akut` bleiben einzeln installierbar. OrgSuite ist
+  Infrastruktur. Die Akutschichtvermittlung gehört zum
   Full-Suite- und Einzelprodukt-Bundlevertrag. Der BQ-Planer ist bis zur
   dokumentierten Release-Reife zwar navigierbar, aber aus diesen Bundles
   ausgeschlossen.
@@ -290,7 +290,7 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
   Fachprodukten aktiviert der geprüfte Installer OrgSuite.
 - Fachapps greifen nicht direkt auf Tabellen, Controller oder
   JavaScript-Assets anderer Fachapps zu. Optionale Integrationen verwenden
-  kleine LocalBase-Events oder Capability-Verträge; ein fehlender Provider ist
+  kleine flz_shared-Events oder Capability-Verträge; ein fehlender Provider ist
   ein gültiger Standalone-Zustand.
 - Produktarchive enthalten nur das gewählte Fachprodukt und kompatible
   Infrastruktur; der vollständige Suite-Build darf alle Produkte bündeln.
@@ -482,7 +482,7 @@ Freigabe einholen bei:
 - Datenbankschema, Migrationen oder bestehenden produktiven Daten;
 - Berechtigungen, Gruppenlogik, Rollen, CSRF, Authentifizierung oder
   Zugriffsschutz;
-- öffentlichen LocalBase-Verträgen oder mehreren App-Repositories;
+- öffentlichen flz_shared-/PublicApi-V1-Verträgen oder mehreren App-Repositories;
 - Dateiablage, Dateipfaden, Uploads, Downloads oder Dokumenterzeugung;
 - Löschung, Umbenennung oder Verschiebung größerer Codebereiche;
 - DDEV-, Docker-, Nextcloud- oder `occ`-Konfiguration;

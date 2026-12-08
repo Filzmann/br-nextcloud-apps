@@ -21,10 +21,6 @@
       "path": "brsprechstundenbuch"
     },
     {
-      "name": "localbase",
-      "path": "localbase"
-    },
-    {
       "name": "flz_shared",
       "path": "flz_shared"
     },

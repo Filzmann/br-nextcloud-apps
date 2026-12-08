@@ -18,7 +18,6 @@ $apps = [
     'OCA\\FlzBqPlanning\\' => $workspace . '/flzbqplanung/lib/',
     'OCA\\FlzDataProtection\\' => $workspace . '/flz_data_protection/lib/',
     'OCA\\FlzOrganization\\' => $workspace . '/flz_organization/lib/',
-    'OCA\\LocalBase\\' => $workspace . '/localbase/lib/',
 ];
 
 spl_autoload_register(static function (string $class) use ($apps): void {

@@ -11,7 +11,7 @@ description: Build or validate the Filzmann Full Suite and standalone FLZ-produc
    Read and apply
    `docs/architecture-decisions/0001-shared-code-runtime-and-app-store.md`.
 2. Before a release candidate may be published or handed off as publishable, use the sibling skill `verify-nextcloud-future-compatibility` against the exact included commits. Require its green publication verdict, align every `info.xml` range and the suite ceiling, and rerun it when an upstream moving ref or candidate commit changed. An exploratory failure outside the declared range is acceptable only under that skill's limited-ceiling rule; a declared or explicitly targeted failure blocks the release.
-3. Inspect status in Parent, `flz-full-suite`, `localbase`, `orgsuite`, `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom`, and `flzrecruitment`.
+3. Inspect status in Parent, `flz-full-suite`, `orgsuite`, `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom`, and `flzrecruitment`.
 4. Stop on dirty included repositories unless the user explicitly accepts a non-release diagnostic build. Do not silently set `ALLOW_DIRTY=1` or `SKIP_TESTS=1`.
 5. Stop the release workflow if the future-compatibility gate, any required fast test, or the applicable target-specific Delivery Gate is red or unverified. A diagnostic build may expose a failure but must not be described or handed off as a release.
 6. Building local artifacts is not authorization to sign, publish, deploy, enable apps, upgrade Nextcloud, or contact a production/staging system.
@@ -67,8 +67,8 @@ description: Build or validate the Filzmann Full Suite and standalone FLZ-produc
    complete, and the app passed a sauberen Installation with exactly its
    documented prerequisites. Static grep evidence alone is not a complete
    verdict for these review decisions.
-10. The current private Filzmann Full Suite product bundles contain `localbase`,
-   `orgsuite`, and exactly one requested FLZ Fachprodukt; the full suite contains
+10. The current private Filzmann Full Suite product bundles contain
+   `orgsuite` and exactly one requested FLZ Fachprodukt; the full suite contains
    all supported products. This multi-app delivery model is not an official
    single-app App-Store archive and must not be reported as one.
 11. If authorized staging acceptance is in scope, use the real hosting configuration: domain CLI-PHP, configured app paths, PHP-FPM/domain user, and Static-Webserver user/group. Apply only minimal permission changes.

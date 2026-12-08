@@ -95,8 +95,8 @@ higher-version target as `--update-app APP_ID:REPOSITORY:COMMIT`. The runner
 rejects missing base snapshots and non-increasing versions, records both trees
 in the manifest and exposes only the extracted target through
 `NC_COMPAT_UPDATE_APPS_ROOT`. The DDEV driver verifies the consumer after the
-update; for LocalBase it also compares a synthetic persisted organization
-state before and after the version transition.
+update; the former localbase-specific persisted-state comparison entfällt
+mit der Auflösung von localbase.
 
 For each red or unverified row, include the exact failure and whether it is an
 app incompatibility, an upstream defect, an environment limitation, or missing

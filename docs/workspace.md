@@ -22,7 +22,7 @@ br-nextcloud-apps/
 |   |-- config.toml
 |   `-- agents/
 |-- 00_ki_projektkonfiguration_br_nextcloud_apps.md
-|-- test-harness/  # gemeinsames Test-Harness (aus localbase/tests verschoben)
+|-- test-harness/  # gemeinsames Test-Harness (aus dem aufgelösten localbase-Repo verschoben)
 |-- br-nextcloud-apps.code-workspace
 |-- docs/
 |   `-- workspace.md
@@ -51,7 +51,6 @@ br-nextcloud-apps/
 |-- flzplaner/   # eigenes Git-Repo, im Parent ignoriert
 |-- brstunden/  # eigenes Git-Repo, im Parent ignoriert
 |-- brsprechstundenbuch/  # eigenes Git-Repo, im Parent ignoriert
-|-- localbase/  # eigenes Git-Repo, auf registrierungsfreie Huelle zurueckgebaut und auf GitHub archiviert; Test-Harness liegt im Parent unter test-harness/
 |-- flz_permission_matrix/ # eigenes Git-Repo, Berechtigungsmatrix
 |-- flzcalendar/ # eigenes Git-Repo, Dienst- und Terminplanung
 |-- flzurlaub/   # eigenes Git-Repo, Urlaubsplanung
@@ -78,7 +77,6 @@ Die folgende Tabelle ist eine nicht-kanonische, human-lesbare Übersicht. Die vo
 | FlzPlaner | `flzplaner` | `flzplaner/` | `https://nextcloud-dev.ddev.site/apps/flzplaner/` |
 | BRStunden | `brstunden` | `brstunden/` | `https://nextcloud-dev.ddev.site/apps/brstunden/` |
 | BR-Sprechstundenbuch | `brsprechstundenbuch` | `brsprechstundenbuch/` | `https://nextcloud-dev.ddev.site/apps/brsprechstundenbuch/` |
-| LocalBase (archiviert) | `localbase` | `localbase/` | nicht in DDEV gemountet, keine Laufzeitkomponenten |
 | Berechtigungsmatrix | `flz_permission_matrix` | `flz_permission_matrix/` | `https://nextcloud-dev.ddev.site/apps/flz_permission_matrix/` |
 | Filzmann Kalender | `flzcalendar` | `flzcalendar/` | `https://nextcloud-dev.ddev.site/apps/flzcalendar/` |
 | Filzmann Urlaubsplanung | `flzurlaub` | `flzurlaub/` | `https://nextcloud-dev.ddev.site/apps/flzurlaub/` |
@@ -126,7 +124,7 @@ Repositorymanifest registrierte Subrepository auf eine bytegleiche Projektion.
 ## Repo-Trennung
 
 - Der Parent ist nur Meta-/DDEV-/Dokumentationskontext.
-- `brtop/`, `flzplaner/`, `brstunden/`, `brsprechstundenbuch/`, `localbase/`, `flz_permission_matrix/`, `flzcalendar/`, `flzurlaub/`, `orgsuite/`, `flzroom/`, `flzrecruitment/`, `flzbqplanung/`, `flz_data_protection/`, `flz_akut/`, `flz_kapazitaet/`, `flz_dpa/`, `flz_prognose/`, `flz_berichte/` und `flz-full-suite/` sind eigene Git-Repositories.
+- `brtop/`, `flzplaner/`, `brstunden/`, `brsprechstundenbuch/`, `flz_permission_matrix/`, `flzcalendar/`, `flzurlaub/`, `orgsuite/`, `flzroom/`, `flzrecruitment/`, `flzbqplanung/`, `flz_data_protection/`, `flz_akut/`, `flz_kapazitaet/`, `flz_dpa/`, `flz_prognose/`, `flz_berichte/` und `flz-full-suite/` sind eigene Git-Repositories.
 - Der Parent ignoriert App-Verzeichnisse per `.gitignore`.
 - App-Code darf im Parent nicht getrackt, gestaged oder committed werden.
 - App-Code wird nur im App-Repo geaendert und nur nach ausdruecklichem Auftrag.
@@ -286,8 +284,9 @@ Konfiguration:
 nextcloud-dev/.ddev/docker-compose.brsprechstundenbuch.yaml
 ```
 
-LocalBase ist nicht mehr in DDEV gemountet (App deaktiviert, Repo archiviert).
-Das Test-Harness liegt im Parent unter `test-harness/`:
+LocalBase ist aufgelöst (Runtime-Verträge liegen in `flz_shared`/`flz_organization`,
+Repo auf GitHub archiviert) und nicht mehr im Workspace. Das Test-Harness liegt
+im Parent unter `test-harness/`:
 
 ```text
 ${WORKSPACE_ROOT}/test-harness

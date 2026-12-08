@@ -178,7 +178,7 @@ php -r '
     $root=$argv[1];
     $rows=array_map(static fn($line)=>str_getcsv($line,"\t","\"",""),file($root."/config/workspace-repositories.tsv",FILE_IGNORE_NEW_LINES));
     foreach($rows as [$path,$kind,$id]) {
-        if($kind!=="app" || $id==="localbase")continue;
+        if($kind!=="app")continue;
         $file=$root."/".$path."/tests/nextcloud-compatibility-smoke.php";
         if(!is_file($file))throw new RuntimeException("App runtime smoke missing: ".$id);
         $contract=require $file;
