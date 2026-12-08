@@ -19,19 +19,20 @@ apps = {
     "flzrecruitment": "FlzRecruitment",
     "flzbqplanung": "FlzBqPlanning",
     "flz_akut": "FlzAkut",
+    # Governance-Apps der Suite flz (ADR 0002/0003, MKT-SUITE-02): kanonische Reihenfolge nach den Fachprodukten
+    "flz_organization": "FlzOrganization",
+    "flz_permission_matrix": "FlzPermissionMatrix",
+    "flz_data_protection": "FlzDataProtection",
 }
 # Rebrand 29.11.2026: App-ID flzrooms, Repo-Pfad bleibt bis zum Rename "flzroom"
 app_paths = {"flzrooms": "flzroom"}
-platform_apps = {
-    "flz_data_protection": "FlzDataProtection",
-    "flz_permission_matrix": "FlzPermissionMatrix",
-}
 repository_slugs = {
     "flzrecruitment": "nextcloud-flzrecruitment",
+    "flz_organization": "nextcloud-flz-organization",
     "flz_data_protection": "nextcloud-flz-data-protection",
     "flz_permission_matrix": "nextcloud-flz-permission-matrix",
 }
-all_apps = {**apps, **platform_apps}
+all_apps = dict(apps)
 
 inventory = (workspace / "config/workspace-repositories.tsv").read_text(encoding="utf-8")
 for app_id in all_apps:

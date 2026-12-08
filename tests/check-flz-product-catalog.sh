@@ -12,15 +12,20 @@ reader="$workspace/scripts/read-flz-product-catalog.php"
 
 php "$reader" validate >/dev/null
 mapfile -t products < <(php "$reader" products)
-expected_navigation=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut)
-[[ "${products[*]}" == "${expected_navigation[*]}" ]] || { echo 'FLZ-Navigationsproduktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
+expected_products=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut flz_organization flz_permission_matrix flz_data_protection)
+[[ "${products[*]}" == "${expected_products[*]}" ]] || { echo 'FLZ-Produktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
+
+# Navigation: alle menüfähigen Produkte der Suite flz (flz_organization ist admin-only und menü-frei, MKT-SUITE-02)
+mapfile -t navigation < <(php "$reader" menu-products flz)
+expected_navigation=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut flz_permission_matrix flz_data_protection)
+[[ "${navigation[*]}" == "${expected_navigation[*]}" ]] || { echo 'FLZ-Navigationsproduktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
 
 mapfile -t full_suite < <(php "$reader" full-suite)
-expected_full=(orgsuite flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flz_akut)
+expected_full=(orgsuite flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flz_akut flz_organization flz_permission_matrix flz_data_protection)
 [[ "${full_suite[*]}" == "${expected_full[*]}" ]] || { echo 'Vollständige Suite enthält nicht alle katalogisierten Apps.' >&2; exit 1; }
 
 mapfile -t bundle_products < <(php "$reader" bundle-products)
-[[ "${bundle_products[*]}" == 'flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flz_akut' ]] || { echo 'Freigegebene und ausgeschlossene Produktbundles weichen vom Katalogvertrag ab.' >&2; exit 1; }
+[[ "${bundle_products[*]}" == 'flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flz_akut flz_organization' ]] || { echo 'Freigegebene und ausgeschlossene Produktbundles weichen vom Katalogvertrag ab.' >&2; exit 1; }
 
 mapfile -t recruitment_bundle < <(php "$reader" product-bundle flzrecruitment)
 [[ "${recruitment_bundle[*]}" == 'orgsuite flzrecruitment' ]] || { echo 'Recruitment-Produktbundle ist falsch zusammengesetzt.' >&2; exit 1; }
@@ -41,8 +46,11 @@ for product in "${products[@]}"; do
         echo "Katalogroute ist in $product nicht vorhanden: $route" >&2
         exit 1
     fi
+done
+
+for product in "${navigation[@]}"; do
     if [[ "$(php "$reader" field "$product" menu)" != 'true' ]]; then
-        echo "Katalogisiertes FLZ-Produkt ist nicht fuer die Navigation freigegeben: $product" >&2
+        echo "Katalogisiertes FLZ-Navigationsprodukt ist nicht menüfähig: $product" >&2
         exit 1
     fi
 done

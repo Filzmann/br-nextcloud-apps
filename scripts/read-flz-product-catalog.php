@@ -26,6 +26,9 @@ try {
         case 'products':
             $writeLines(array_column($catalog->products(), 'id'));
             break;
+        case 'menu-products':
+            $writeLines(array_column($catalog->menuProducts($argv[2] ?? 'flz'), 'id'));
+            break;
         case 'bundle-products':
             $writeLines(array_column($catalog->bundleProducts(), 'id'));
             break;
@@ -46,7 +49,7 @@ try {
             echo "\n";
             break;
         default:
-            fwrite(STDERR, "Aufruf: read-flz-product-catalog.php validate|products|bundle-products|full-suite|product-bundle <Produkt>|field <Produkt> <Feld>\n");
+            fwrite(STDERR, "Aufruf: read-flz-product-catalog.php validate|products|menu-products <Suite>|bundle-products|full-suite|product-bundle <Produkt>|field <Produkt> <Feld>\n");
             exit(2);
     }
 } catch (Throwable $error) {
