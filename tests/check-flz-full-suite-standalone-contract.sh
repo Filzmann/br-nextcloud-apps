@@ -16,7 +16,10 @@ for app in orgsuite "${products[@]}"; do
     fi
 done
 
-for app in "${products[@]}"; do
+# Standalone-Navigation brauchen nur menüfähige Produkte; admin-only-Produkte
+# (flz_organization, menu=false) besitzen keine Index-Vorlage (MKT-SUITE-02)
+mapfile -t navigation_products < <(php "$catalog_reader" menu-products flz)
+for app in "${navigation_products[@]}"; do
     template="$workspace/$(repo_dir "$app")/templates/index.php"
     application="$workspace/$(repo_dir "$app")/lib/AppInfo/Application.php"
     listener="$workspace/$(repo_dir "$app")/lib/Listener/StandaloneNavigationListener.php"
