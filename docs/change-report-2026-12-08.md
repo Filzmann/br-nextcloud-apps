@@ -37,9 +37,9 @@ Dokumentiert Entscheidungen und Umsetzungen vom 8. Dezember 2026.
 
 - PR #42 (Parent, chore: workspace audit + NC-35 fixes) gemerged.
 - PR #18 (nextcloud-brsprechstundenbuch, feat/store-auftritt) gemerged — nach
-  CI-Fix `50e5f06` auf dem Branch: `tests/bootstrap.php` mappt
+  CI-Fix `50e5f06` auf dem Branch: `brsprechstundenbuch/tests/bootstrap.php` mappt
   `OCA\FlzPermissionMatrix\…` auf app-lokalen Stub
-  (`tests/stubs/FlzPermissionMatrix/`, Kopie der PublicApi V1) statt auf das
+  (`brsprechstundenbuch/tests/stubs/FlzPermissionMatrix/`, Kopie der PublicApi V1) statt auf das
   Workspace-Sibling (CI checkt den Vertrags-Repo separat aus; dort fehlte
   `objectInvite()` → Fatal in CI, lokal nicht). Außerdem
   `js/shared/**` (vendored flz_shared-Bundle, Coverage im flz_shared-Repo)
