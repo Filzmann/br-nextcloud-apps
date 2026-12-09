@@ -230,6 +230,10 @@ Bei neuen Tabellen oder Background-Jobs zusätzlich direkt kontrollieren, ob die
 
 Ein neu in `info.xml` deklarierter Background-Job wird bei einer bereits installierten App nicht allein durch Deaktivieren und erneutes Aktivieren zuverlässig als Upgrade-Schritt registriert. Deshalb die App-Version anheben, den realen Upgrade-Pfad mit `occ upgrade` ausführen und anschließend die Registrierung sowohl über `occ background-job:list` als auch direkt in `oc_jobs` verifizieren.
 
+### App-Status-Cache nach `occ app:enable`/`app:disable` (APCu pro Prozess)
+
+Nextcloud cacht AppConfig pro Prozess (`cache_app_config` über APCu): Ein `occ app:enable`/`app:disable` invalidiert nur den Cache des CLI-Prozesses, Web-FPM-Requests spiegeln den App-Status erst nach Ablauf der Cache-TTL. Lifecycle-Smokes, die nach `app:enable`/`app:disable` Web-Requests assertieren, müssen deshalb pollern (Retry mit Timeout), bis der Web-Request den erwarteten Zustand zeigt — Vorbild `poll_areas()` in `flzrecruitment/tests/organization-lifecycle-ddev-smoke.sh`. Reproduziert auf DDEV NC 35.0.3.2 (Learning-Candidate-Entscheidung Simon, 09.12.2026).
+
 ## Mounts
 
 BRTop:
