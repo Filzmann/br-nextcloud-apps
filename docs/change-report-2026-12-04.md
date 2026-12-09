@@ -205,8 +205,9 @@ ohne separate Freigabe + SIGNING_KEY_DIR.
 - **Staging:** `localbase` aus br-staging/teamcloud-Allowlists, Candidate-Contract,
   Input-Validator, `candidate-staging.yml` und der Harness-Allowlist entfernt;
   Gate-Tests verwenden `orgsuite` als Mirror-Fixture.
-- **Umbenennung:** `tests/localbase-organization-v1-contract.php` →
-  `tests/organization-provider-v1-contract.php` (inkl. security-compliance-Referenzen).
+- **Umbenennung:** `tests/organization-provider-v1-contract.php` (historischer
+  Vorgängername ohne Backticks: localbase-organization-v1-contract.php, mit
+  bc78280 entfernt) inkl. security-compliance-Referenzen.
 - Doku (`workspace.md`, `architecture.md`, `public-v1-contract-inventory.md`,
   `staging-deployment.md`), `AGENTS.md` und Skills aktualisiert; App-Repos erhielten
   die synchronisierte Skill-Kopie (je ein Commit auf ihrem Arbeitsbranch).

@@ -1,0 +1,27 @@
+# Entwicklungsphilosophie — kritische Prüfung auf Wettbewerbsrelevanz
+
+Analysestand 2026-12-06. Geprüft werden die im Projekt verankerten Prinzipien (AGENTS.md, `docs/architecture.md` „UI und Accessibility", Bedienungsbeständigkeit ab 2026-12-04) daraufhin, ob sie **tatsächliche Wettbewerbsvorteile** erzeugen oder nur den eigenen Qualitätsanspruch beschreiben. Evidenz: `inventar/`, `recherche/`, `produkte/`.
+
+| Prinzip | Wettbewerbsrelevanz | Befund |
+| --- | --- | --- |
+| „Es soll einfach funktionieren" | **echter Vorteil, wenn belegt** | Einrichtungsaufwand ist bei SaaS-Konkurrenten (Aplano, Personio) ein reales Pain `[FACT Vergleiche]`; unsere Store-Apps sind standalone lauffähig ohne Deps `[FACT]` — das ist ein Vertriebsargument. Aber: „einfach" ist kein USP, wenn M365-Features gratis im Abo sind `[FACT]`. Nur mit Self-Service-Onboarding und Doku (RR-01 Handbücher) wird es sichtbar. |
+| „Gute Software darf langweilig sein" | **kein Wettbewerbsvorteil, internes Qualitätsprinzip** | Kein Kunde kauft „langweilig"; relevant ist Fehlerfreiheit (BAG/DSGVO-Kontext macht Stabilität zum Compliance-Faktor `[FACT]`). Als Marketing-Claim ungeeignet. |
+| „Was funktioniert, darf bleiben" (Bedienungsbeständigkeit) | **doppelt:** Schutz vor Regression (Production-Apps, ADR 0005) und Wechselkosten für Kunden | Wechselbarrieren/Lock-in sind empirisch hoch (59 % Lock-in-Hemmnis, <1 % Wechselquote `[FACT CMA]`) — Bedienungsbeständigkeit erhöht switching costs **zugunsten** bestehender Kunden. Gleichzeitig begrenzt sie Innovationstempo. Bewusste, richtige Balance; als extern kommunizierbarer Vorteil nur bedingt tauglich. |
+| „Eigenständig nutzbare Fachanwendungen mit sinnvollen Integrationen" | **echter Vorteil** | fail-closed standalone lauffähig + optionale V1-Integrationen = Store-kompatibel (Store kennt keine Deps `[FACT]`) UND Suite-Mehrwert. Das ist architektonisch selten (meiste Konkurrenten sind entweder SaaS-Only oder monolithisch) `[EIGENE-ANNAHME aus Wettbewerbsbild]`. |
+| „Verständliche und beständige Bedienung" (Accessibility, Tastatur, Fokus) | **zunehmend echter Vorteil** | Barrierefreiheit ist in Ausschreibungen (öff. Sektor, EVB-IT) zunehmend Kriterium `[FACT Vergabe-Kontext]`; Wettbewerber-SaaS hat hier oft Lücken `[UNBEKANNT im Detail, aber kein dokumentierter Vorteil der Konkurrenz]`. Kann in Vergabeunterlagen als Nachweis dienen. |
+| „Differenzierte fachliche Berechtigungen" | **echter, zentraler Vorteil** | Rollen/Hierarchien/Büro-Begrenzungen + PermissionProvider an die Matrix + auditierter temporärer Admin-Zugriff (≤24 h, ADR 0004) ist bei SaaS-Konkurrenten meist flach (alle sehen alles) `[FACT aus Inventaren vs. UNBEKANNT bei Konkurrenz]`; im BR-Kontext rechtlich relevant (BAG, § 87 BetrVG) `[FACT]`. Starke Basis für Behörden-/BR-Vertrieb. |
+| „Datenschutz und Datenminimierung" | **stärkster Wettbewerbsvorteil** | On-Prem ohne AVV mit US-Cloud, Discovery liefert nur UIDs (keine Notizen), k≥5-Aggregation bei Berichten, Retention mit Holds, „kein Daten-Fallback" (ADR 0002), PRIVACY-DECISION-REQUIRED statt technischer Defaults `[FACT Inventare]` — DSGVO ist Top-Kaufkriterium (88 % erschwert, 60 % stoppten Pläne, 53 % bevorzugen DE-Anbieter `[FACT Bitkom]`), BAG untersagt pbD auf US-Servern `[FACT]`, Bußgelder steigen (46,9 Mio € 2025 DE `[FACT]`) und § 58 VgV macht Souveränität zum Zuschlagskriterium `[FACT]`. |
+| „Keine unnötigen KI-Funktionen" | **zunehmend Wettbewerbsvorteil** | AI Act Anhang III Nr. 4: KI im Recruiting/Personalbewertung = Hochrisiko, Pflichten ab 2.12.2027 `[FACT]`; § 87 I Nr. 6 BetrVG: KI-Transkription mitbestimmungspflichtig `[FACT]`; Wettbewerber bewerben KI aggressiv — „bewusst ohne KI" ist differenzierbar und senkt Haftungsrisiko `[EMPFEHLUNG auf FACT-Basis]`. |
+| „Keine unnötige technische Komplexität" | **interner Vorteil, extern nur indirekt** | Kategorie-A/B/C-Trennung (ADR 0001), dünne Controller, fail-closed Gateways senken Wartungskosten bei 1-Entwickler-Ressourcen `[EIGENE-ANNAHME]` — das ist ökonomisch relevant (TCO), aber kein direktes Marketing-Argument. |
+
+## Gesamteinschätzung
+
+- Die Prinzipien erzeugen **zwei harte, externally kommunizierbare Wettbewerbsvorteile**: (1) **Datenschutz/Datenhoheit/Berechtigungsmodell** (DSGVO, BAG, § 58 VgV, BSI C5, Data Act) und (2) **„keine KI" als Compliance- und Haftungsvorteil**. Diese sollten die zentrale Positionierung sein.
+- **Zwei weitere sind intern-ökonomisch wirksam** (geringe Komplexität → niedrige TCO/Wartung; Bedienungsbeständigkeit → Wechselkosten für Kunden), aber keine direkten Marketing-Claims.
+- **„Einfach/langweilig"** ist nur dann wettbewerbswirksam, wenn es in Self-Service-Onboarding, Handbüchern (RR-01) und Barrierefreiheit **sichtbar** wird — sonst Anspruch ohne Außenwirkung.
+- **Hinterfragen:** „Was funktioniert, darf bleiben" kollidiert mit ADR-0005-freundlicher Weiterentwicklung nicht, verlangsamt aber Innovation in Production-Apps; „keine unnötige Komplexität" steht in Spannung zum Suite-Ausbau (jede neue V1-Schnittstelle ist Komplexität) — die Kategorie-A/B/C-Regel und die „zwei Apps müssen es brauchen"-Regel für flz_shared sind die richtige Bremse `[FACT AGENTS.md]`.
+- **Nicht in der Philosophie verankert, aber wettbewerbsrelevant:** Export/Portabilität (Data Act ab 2027) und Store-Sichtbarkeit (Store-Downloads nicht messbar) fehlen als Prinzipien — Lücke, die `roadmap-empfehlungen.md` adressiert `[EMPFEHLUNG]`.
+
+## Änderungshistorie
+
+- 2026-12-06: Erstfassung.

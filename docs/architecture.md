@@ -36,8 +36,14 @@ app-lokal gebündelte Kategorie-A-Bibliothek (`vendor/flz-shared`) und in
 `localbase`-Repository wurde aus dem Workspace entfernt (auf GitHub archiviert);
 der Workspace-Inventar enthält keinen localbase-Eintrag mehr.
 
-Die sieben FLZ-Fachprodukte `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom`,
+Die sieben FLZ-Fachprodukte `flzcalendar`, `flzplaner`, `flzurlaub`, `flzrooms`,
 `flzrecruitment`, `flzbqplanung` und `flz_akut` bleiben einzeln installierbar.
+**Stand 8. Dezember 2026 (MKT-SUITE-02):** Die Governance-Apps `flz_organization`,
+`flz_permission_matrix` und `flz_data_protection` sind als Produkte der Suite
+`flz` im kanonischen OrgSuite-Produktkatalog geführt (Reihenfolge 90–92;
+`flz_organization` admin-only und menü-frei); der Parent-Markenvertrag
+(`tests/check-flz-brand-contract.sh`) und der Katalogvertrag
+(`tests/check-flz-product-catalog.sh`) kennen dieselbe kanonische Liste.
 Die Akutschichtvermittlung gehört zum Full-Suite- und
 Einzelprodukt-Bundlevertrag. Der BQ-Planer ist im gemeinsamen Menü und
 Standalone-Vertrag registriert, bis zur dokumentierten Release-Reife jedoch
