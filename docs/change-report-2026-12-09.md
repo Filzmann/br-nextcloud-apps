@@ -29,3 +29,17 @@ Upload-/Release-Aktionen.
   mobil 44px mit Test-Block 28c2 (`81a9193`), Edit-Textarea mobil 16px gegen
   iOS-Zoom (`5b9b45a`). CI jeweils 4/4 grün, lokale PHP-/JS-Suiten grün,
   DDEV-Browser-Verifikation desktop/mobil bestanden.
+
+## Batch 09.12.2026 (Nachmittag): PR-Catch-up workspace-weit, 15 PRs gemerged
+
+**P1 Security:** flz_shared PR #2 (`8bc7eb3`), flz_akut PR #7 (`8c79a8a`), orgsuite PR #22 (`c51d055`) — inkl. PHP-8.3-Coverage-Gate-Fix: zwei unabgedeckte Zeilen in `SuiteIconUploadService::hasExternalCssReference` (lokales `url(#…)` in style-Elementen, CSS ohne url()) per Test abgedeckt (`c8072bd`); danach CI 4/4 grün. Antwort auf „warum nicht PHP aktualisieren“: Code ist 8.3-kompatibel (lokale 8.3.13-Suite grün, CI-Tests grün) — das Gate ist die 100%-Line-Coverage auf dem 8.3-Job, kein Versionsproblem; min-version wird laut Workspace-Regeln nie automatisch angehoben.
+
+**P2 Datenschutz:** flz_data_protection PR #11 (`130c3a7`) — enthielt 6 bisher lokale Commits + Restore-Quarantäne-Nachweis (DP-09): simulierter Backup-Restore gegen echte MariaDB (DDEV, NC 35.0.3.2) — wiederhergestellte Adminfreigabe wird nicht reaktiviert, Datensatz wird erneut geplant und gelöscht; überfällige `verification_due_at` erzeugt Blocker `technical_verification_due`, Koordinator fail-closed. 0 Restzeilen. DP-10 war bereits via PR #13 gemerged; stale Branch gelöscht.
+
+**P3 flz_shared 0.4.0 Demo-Registry V2 (6 Repos):** flzrooms #44 (`e58da0f`), flzcalendar #38 (`73d8e96`), flzurlaub #33 (`3f1727f`), flzplaner #22 (`a1ebfd9`), brstunden #15 (`0da1dfa`), brtop #17 (`13ba1fb`). Fixes: flzrooms/brstunden — `l10n.js`/`pdfjs-loader.js` des Bundles 0.4.0 im Bundle-Smoke ausführen (JS-Coverage wieder über Gate: 70.02%≥69.37 bzw. 79.67%≥79.19); flzroom/flzplaner — CI-Workflow checkt jetzt den jeweiligen Provider-Sibling (flz_data_protection `130c3a7`, flzrooms `e58da0f`) für die Contract-Drift-Tests aus; flzcalendar — `Application::register()` per Execution-Test abgedeckt (neues tests/AppInfo in run.php-Discovery), PHP-Coverage wieder ≥85%.
+
+**P4 browser-smoke navigateTo + kleine Branches (7 Repos):** flzrecruitment #19 (`28b2664`, inkl. PHP-8.3-Syntaxfix `(new …)->` in CandidatePoolService) + #20 (`9db87eb`, lokal vorhandener RECR-MAIL-INBOX-Commit rebased), flz_organization #6, flz_dpa #6 (`03961bb`, js/shared-Exclude im c8-Gate + neuer Bundle-Runtime-Smoke; App-Code 100%), flz_permission_matrix #15, flzbqplanung #11 (js/shared-Exclude, App-Code 100%≥86.89), flz-full-suite #7, flz_kapazitaet #7.
+
+**MKT-SUITE-02:** orgsuite PR #23 (`2aff64c`) — Governance-Apps (flz_organization 90 menü-frei, flz_permission_matrix 91, flz_data_protection 92) im kanonischen FLZ-Produktkatalog; Parent-Markenvertrag + Katalogvertrag + Standalone-Vertrag grün; PR #24 Doku-Nachtrag. `scripts/check-full`: exit 0. Verwaiste 0-Byte-Datei `nextcloud-dev/s*\K[^]*"` entfernt.
+
+**Stand nach Batch:** 0 offene PRs, keine unpushed Commits, alle Branches nach Merge gelöscht, `check-full` grün. Store-Uploads bleiben zurückgehalten (Workflow-Hinweis oben).
