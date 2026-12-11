@@ -128,4 +128,10 @@ mindestens deletion, non_fast_forward und pull_request.
   `scripts/check-apps` verankert; Inventar `docs/public-v1-contract-inventory.md`
   aktualisiert. `check-full` exit 0.
 
+- **FR-02 Suite-Katalog-Vertrag** (orgsuite): neuer Parent-Contract-Test
+  `tests/suite-catalog-v1-contract.php` gegen den echten Produktkatalog — Zielform
+  app/route/label, Dedup nach app, unbekannte Suite leer, Aktivierungsprüfung
+  fail-closed (Suite erst verfügbar bei installiertem Ziel); in `check-apps`
+  verankert. `check-full` exit 0.
+
 Store-Uploads/Releases bleiben weiter zurückgehalten (Workflow-Hinweis 09.12.2026).
