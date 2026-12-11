@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCP {
+    interface IL10N {
+        public function t(string $text, array $parameters = []): string;
+    }
+}
+
+namespace OCP\App {
+    interface IAppManager {
+        public function isInstalled(string $appId): bool;
+        /** @return list<string> */
+        public function getEnabledApps(): array;
+    }
+}
+
+namespace {
+    use OCA\OrgSuite\Catalog\FlzProductCatalog;
+    use OCA\OrgSuite\Service\SuiteAvailabilityService;
+    use OCA\OrgSuite\Service\SuiteTargetCatalog;
+    use OCP\App\IAppManager;
+    use OCP\IL10N;
+
+    $workspace = dirname(__DIR__);
+    $prefixes = [
+        'OCA\\OrgSuite\\' => $workspace . '/orgsuite/lib/',
+    ];
+    spl_autoload_register(static function(string $class) use ($prefixes): void {
+        foreach ($prefixes as $prefix => $directory) {
+            if (!str_starts_with($class, $prefix)) continue;
+            $file = $directory . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (is_file($file)) require_once $file;
+            return;
+        }
+    });
+
+    $assertSame = static function(mixed $expected, mixed $actual, string $message): void {
+        if ($expected !== $actual) {
+            throw new RuntimeException($message . ' Erwartet: ' . var_export($expected, true) . '; erhalten: ' . var_export($actual, true));
+        }
+    };
+
+    $l10n = new class implements IL10N {
+        public function t(string $text, array $parameters = []): string
+        {
+            return $text;
+        }
+    };
+    $apps = new class implements IAppManager {
+        /** @var array<string,true> */
+        public array $installed = [];
+        public function isInstalled(string $appId): bool
+        {
+            return isset($this->installed[$appId]);
+        }
+        public function getEnabledApps(): array
+        {
+            return array_keys($this->installed);
+        }
+    };
+
+    // Echter Produktkatalog des Repos (kanonische Quelle, kein zweiter Katalog).
+    $catalog = new FlzProductCatalog();
+    $assertSame(1, $catalog->version(), 'FLZ-Produktkatalog meldet unerwartete Version.');
+    foreach ($catalog->products() as $product) {
+        foreach (['id', 'order', 'suite', 'menu', 'route', 'navigationLabel', 'productBundle'] as $key) {
+            if (!array_key_exists($key, $product)) {
+                throw new RuntimeException('Produktkatalog-Eintrag ohne Pflichtfeld ' . $key . ': ' . json_encode($product));
+            }
+        }
+    }
+
+    $targets = new SuiteTargetCatalog($catalog, $l10n);
+
+    // BR-Suite: feste BR-Ziele mit app/route/label.
+    $br = $targets->forSuite('br');
+    $assertSame(['brtop', 'brstunden', 'brsprechstundenbuch'], array_column($br, 'app'), 'BR-Suite-Ziele weichen von den festen BR-Zielen ab.');
+    foreach ($br as $target) {
+        if (!isset($target['route'], $target['label']) || $target['route'] === '' || $target['label'] === '') {
+            throw new RuntimeException('BR-Ziel ohne route/label: ' . json_encode($target));
+        }
+    }
+
+    // FLZ-Suite: Menüprodukte des Katalogs plus Extra-Ziel, dedupliziert nach app.
+    $flz = $targets->forSuite('flz');
+    $flzApps = array_column($flz, 'app');
+    $assertSame(array_values(array_unique($flzApps)), $flzApps, 'FLZ-Ziele sind nicht dedupliziert.');
+    if (!in_array('flz_kapazitaet', $flzApps, true)) {
+        throw new RuntimeException('FLZ-Extra-Ziel flz_kapazitaet fehlt im Suite-Katalog.');
+    }
+    foreach ($flz as $target) {
+        if (!isset($target['route'], $target['label']) || $target['route'] === '' || $target['label'] === '') {
+            throw new RuntimeException('FLZ-Ziel ohne route/label: ' . json_encode($target));
+        }
+    }
+
+    // Unbekannte Suite: kontrolliert leer (fail-closed).
+    $assertSame([], $targets->forSuite('unknown'), 'Unbekannte Suite liefert nicht leer.');
+
+    // Abgeleitete Projektionen stimmen mit dem Zielkatalog überein.
+    $assertSame(['flz' => $flzApps, 'br' => array_column($br, 'app')], $targets->menuAppIdsBySuite(), 'menuAppIdsBySuite weicht vom Zielkatalog ab.');
+
+    // Aktivierungsprüfung: Suite verfügbar erst wenn mindestens ein Ziel installiert.
+    $availability = new SuiteAvailabilityService($apps, $targets);
+    $assertSame(['flz' => false, 'br' => false], $availability->availability(), 'Ohne installierte Ziel-App darf keine Suite verfügbar sein.');
+    $assertSame(false, $availability->isSuiteAvailable('unknown'), 'Unbekannte Suite ist nicht verfügbar.');
+    $apps->installed['brtop'] = true;
+    $assertSame(['flz' => false, 'br' => true], $availability->availability(), 'BR-Suite muss bei installiertem BR-Ziel verfügbar sein.');
+    $apps->installed[$flzApps[0]] = true;
+    $assertSame(['flz' => true, 'br' => true], $availability->availability(), 'FLZ-Suite muss bei installiertem FLZ-Ziel verfügbar sein.');
+
+    echo 'Suite-Katalog-V1-Vertrag geprüft (Aktivierungsprüfung fail-closed): orgsuite SuiteTargetCatalog' . PHP_EOL;
+}
