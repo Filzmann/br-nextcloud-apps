@@ -39,4 +39,30 @@ Zeile pro Auflösung).
 grün; `scripts/check-full` exit 0. Feature-Branches nach Merge lokal und remote
 gelöscht, 0 offene PRs.
 
+## P5 DP-08, zweiter Teil: letzte 7 fachliche PDRs entschieden (4 PRs, alle gemerged auf main)
+
+Simon hat am 11.12.2026 auch die verbleibenden blocking-PDRs entschieden:
+
+- **recipients (4):** brstunden `payroll_pdf_generation` — PDF nur an betroffene
+  Person / fachlich berechtigte BR-Rollen zum Download, nachgelagerte Weitergabe
+  kundenlokal; brtop ×3 (meeting_agenda, invitation_snapshot, document_generation)
+  — nur serverseitig berechtigte BR-Gremienrollen im geprüften App-Scope,
+  Dokument-Shares nur per expliziter Nutzeraktion, externe Kanäle per AVV.
+- **retention (3):** brtop `council_legislature_and_roster_management` — Ende der
+  Amtsperiode + drei volle Kalenderjahre (analog Protokoll-Policy); flz_data_protection
+  `retention_execution_profile_configuration` — P24M nach Supersession;
+  flzbqplanung `bq_run_curriculum_and_schedule_management` — P3Y nach
+  Durchlaufabschluss; jeweils delete mit Hold-Prüfung und Audit.
+
+**PRs:** brstunden #18, brtop #21, flzbqplanung #15 (jeweils base main), flz_data_protection
+#14 (base main; PR #13 war versehentlich auf den Repo-Default `flz-full-rebrand`
+gegangen und wurde dort belassen — nur #14 bringt den Change nach main). Contract-Test
+`ProcessingMetadataProviderContractTest` in flz_data_protection auf die neue
+Profilrevisions-Policy aktualisiert. Alle CI grün, Branches gelöscht.
+
+**PDR-Bilanz: 99 → 92 Marker, davon 0 fachliche.** Verbleibend sind ausschließlich
+kundenlokale PDRs (legal_basis 39, backup.relevance 47, business_owner 6), die laut
+DP-08-Gate sichtbar bleiben. `check-privacy-architecture-contract.sh` exit 0,
+`scripts/check-full` exit 0, 0 offene PRs.
+
 Store-Uploads/Releases bleiben weiter zurückgehalten (Workflow-Hinweis 09.12.2026).
