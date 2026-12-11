@@ -72,8 +72,29 @@ Default-Branch `flz-full-rebrand` hatte (PR #13 ging dadurch versehentlich dorth
 Simon hat die Korrektur freigegeben: Default-Branch ist jetzt `main` (verifiziert via
 API). `flz-full-rebrand` bleibt als Branch erhalten (5 Commits: 4 Harness-/Staging-
 Automation + Merge von PR #13). Alle übrigen 21 Workspace-Repos haben bereits
-Default `main` (geprüft). **Offener Befund:** `main` in diesem Repo ist derzeit
-nicht branch-geschützt (API 404 auf `/branches/main/protection`) — im Gegensatz zum
-Workspace-Standard „main protected, PR + grüne CI“. Separat zu entscheiden.
+Default `main` (geprüft).
+
+## Repo-Governance: „Protect main“-Ruleset workspace-weit vereinheitlicht
+
+Bei der Prüfung stellte sich heraus, dass der Schutz workspace-weit über GitHub-
+Rulesets läuft (die Legacy-API `/branches/main/protection` liefert überall 404 —
+kein Befund). Simon hat die Vereinheitlichung freigegeben: 12 Repos (inkl. Parent
+und `nextcloud-flz-data-protection`, Ruleset 24710374) hatten bereits das aktive
+Ruleset „Protect main“ auf `refs/heads/main`; 9 Repos hatten keines. Angelegt am
+11.12.2026 (identisch zu brtop: deletion, non_fast_forward, pull_request mit
+merge/squash/rebase, required_status_checks strikt):
+
+- Mit allen 4 Regeln inkl. required_status_checks (PHP 8.3, PHP 8.5, JavaScript,
+  GitGuardian Security Checks): nextcloud-flz-organization 29258412,
+  nextcloud-flzbqplanung 29258413, nextcloud-flz-akut 29258415,
+  nextcloud-flz_kapazitaet 29258418, nextcloud-flz_dpa 29258419,
+  nextcloud-flz_prognose 29258420, nextcloud-flz_berichte 29258422.
+- Ohne required_status_checks (diese Repos haben keine CI-Jobs): nextcloud-flz-shared
+  29258423, flz-full-suite 29258424 — dort greifen deletion/non_fast_forward/pull_request.
+- filzmann-ai-harness und filzmann-ai-evidence bleiben bewusst ohne Ruleset
+  (Tool-/Evidence-Repos, nicht für main freigegeben).
+
+Verifiziert: `rules/branches/main` liefert jetzt in allen 22 registrierten Repos
+mindestens deletion, non_fast_forward und pull_request.
 
 Store-Uploads/Releases bleiben weiter zurückgehalten (Workflow-Hinweis 09.12.2026).
