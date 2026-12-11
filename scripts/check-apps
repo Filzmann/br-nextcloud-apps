@@ -53,6 +53,9 @@ echo '== Öffentlicher Datenschutzprovider-V1-Vertrag =='
 echo '== Öffentlicher Organisationsprovider-V1-Vertrag =='
 (cd "$workspace" && php tests/organization-provider-v1-contract.php)
 
+echo '== Öffentlicher Kapazitäts-Event-V1-Vertrag =='
+(cd "$workspace" && php tests/capacity-event-v1-contract.php)
+
 if (( structure_tracking_warning )); then
     echo 'App-Prüfung aller registrierten App-Repositories: TESTS OK – STRUKTUR NICHT FREIGABEFÄHIG WEGEN UNGETRACKTER PFLICHTDATEIEN'
 else

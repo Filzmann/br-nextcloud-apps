@@ -122,4 +122,10 @@ mindestens deletion, non_fast_forward und pull_request.
   Consumern (flzurlaub `IntegrationCapabilityGateway`, flzcalendar `AbsenceService`)
   plus Positivfall mit aktivem Listener.
 
+- **FR-02 Kapazitäts-Event-Vertrag** (flz_kapazitaet → flz_akut): neuer Parent-
+  Contract-Test `tests/capacity-event-v1-contract.php` (fail-closed ohne Listener inkl.
+  Throwable-Abfang, Event-/Intervall-Validierung, Positivfall mit Listener), in
+  `scripts/check-apps` verankert; Inventar `docs/public-v1-contract-inventory.md`
+  aktualisiert. `check-full` exit 0.
+
 Store-Uploads/Releases bleiben weiter zurückgehalten (Workflow-Hinweis 09.12.2026).
