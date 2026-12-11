@@ -43,3 +43,10 @@ Upload-/Release-Aktionen.
 **MKT-SUITE-02:** orgsuite PR #23 (`2aff64c`) — Governance-Apps (flz_organization 90 menü-frei, flz_permission_matrix 91, flz_data_protection 92) im kanonischen FLZ-Produktkatalog; Parent-Markenvertrag + Katalogvertrag + Standalone-Vertrag grün; PR #24 Doku-Nachtrag. `scripts/check-full`: exit 0. Verwaiste 0-Byte-Datei `nextcloud-dev/s*\K[^]*"` entfernt.
 
 **Stand nach Batch:** 0 offene PRs, keine unpushed Commits, alle Branches nach Merge gelöscht, `check-full` grün. Store-Uploads bleiben zurückgehalten (Workflow-Hinweis oben).
+
+## P5 DP-08: PDR-Cluster produktseitig aufgelöst (21 PRs, alle gemerged)
+
+- Cluster `temporary_admin_full_access` (9 Apps: brtop, flz_data_protection, flz_permission_matrix, flzbqplanung, flzcalendar, flzplaner, flzrecruitment, flzroom, flzurlaub — PRs #18 #12 #16 #12 #39 #23 #21 #45 #34): `backup.restore_handling`, `data_subject_rights.rectification` und `restriction` gemäß ADR 0004 (append-only) und Retention-V2-Hold-Vertrag als deklarierter Text. Kundenlokale PDRs (legal_basis, backup.relevance, business_owner) bleiben `PRIVACY-DECISION-REQUIRED`.
+- Klasse `backup.restore_handling` (12 Apps, 31 PDRs — PRs #16 #19 #8 #8 #7 #17 #13 #40 #24 #22 #35 #25): Restore-Verhalten gemäß DP-09-Restore-Vertrag (DDEV-Smoke 09.12.) deklariert.
+- PDR-Bilanz: 205 → 146 Marker. Verbleibend: 92 kundenlokale (legal_basis 39, backup.relevance 47, business_owner 6) + 54 fachliche Einzelfall-PDRs (restriction 25, erasure 12, international_transfers 7, recipients 4, retention 3, article_15 2, rectification 1), die laut DP-08-Gate sichtbar bleiben und kundenlokale Entscheidungen erfordern.
+- `check-full` exit 0, 0 offene PRs.
