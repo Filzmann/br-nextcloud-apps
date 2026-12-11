@@ -65,4 +65,15 @@ kundenlokale PDRs (legal_basis 39, backup.relevance 47, business_owner 6), die l
 DP-08-Gate sichtbar bleiben. `check-privacy-architecture-contract.sh` exit 0,
 `scripts/check-full` exit 0, 0 offene PRs.
 
+## Repo-Governance: Default-Branch von nextcloud-flz-data-protection korrigiert
+
+Am 11.12.2026 wurde festgestellt, dass `Filzmann/nextcloud-flz-data-protection` als
+Default-Branch `flz-full-rebrand` hatte (PR #13 ging dadurch versehentlich dorthin).
+Simon hat die Korrektur freigegeben: Default-Branch ist jetzt `main` (verifiziert via
+API). `flz-full-rebrand` bleibt als Branch erhalten (5 Commits: 4 Harness-/Staging-
+Automation + Merge von PR #13). Alle übrigen 21 Workspace-Repos haben bereits
+Default `main` (geprüft). **Offener Befund:** `main` in diesem Repo ist derzeit
+nicht branch-geschützt (API 404 auf `/branches/main/protection`) — im Gegensatz zum
+Workspace-Standard „main protected, PR + grüne CI“. Separat zu entscheiden.
+
 Store-Uploads/Releases bleiben weiter zurückgehalten (Workflow-Hinweis 09.12.2026).
