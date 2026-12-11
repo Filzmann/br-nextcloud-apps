@@ -195,7 +195,7 @@ webserver_type: apache-fpm
 database:
   type: postgres
   version: "16"
-use_dns_when_possible: true
+use_dns_when_possible: false
 project_tld: ddev.site
 YAML
 
