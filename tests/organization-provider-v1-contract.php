@@ -21,6 +21,16 @@ namespace OCP\App {
     }
 }
 
+namespace OCP\EventDispatcher {
+    class Event {
+        public function __construct() {}
+    }
+
+    interface IEventDispatcher {
+        public function dispatchTyped(object $event): void;
+    }
+}
+
 namespace Psr\Log {
     interface LoggerInterface {
         public function emergency($message, array $context = []): void;
@@ -54,6 +64,8 @@ namespace {
     $prefixes = [
         'OCA\\FlzOrganization\\' => $workspace . '/flz_organization/lib/',
         'OCA\\FlzPermissionMatrix\\' => $workspace . '/flz_permission_matrix/lib/',
+        'OCA\\FlzUrlaub\\' => $workspace . '/flzurlaub/lib/',
+        'OCA\\FlzCalendar\\' => $workspace . '/flzcalendar/lib/',
     ];
     spl_autoload_register(static function(string $class) use ($prefixes): void {
         foreach ($prefixes as $prefix => $directory) {
@@ -135,5 +147,88 @@ namespace {
         throw new RuntimeException('Der Matrix-Consumer verwendet weiterhin interne LocalBase-Organisationsklassen.');
     }
 
+    // --- Event-basierte V1-Verträge (FR-02): fail-closed ohne Listener ---
+    use OCA\FlzOrganization\PublicApi\V1\AbsenceEmployeeDiscoveryEvent;
+    use OCA\FlzOrganization\PublicApi\V1\AbsenceInterval;
+    use OCA\FlzOrganization\PublicApi\V1\AbsenceQueryEvent;
+    use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilityQueryEvent;
+    use OCA\FlzOrganization\PublicApi\V1\ScheduleConflict;
+    use OCA\FlzOrganization\PublicApi\V1\ScheduleConflictQueryEvent;
+    use OCA\FlzUrlaub\Service\IntegrationCapabilityGateway;
+    use OCA\FlzCalendar\Service\AbsenceService;
+    use OCP\EventDispatcher\IEventDispatcher;
+
+    $noListeners = new class implements IEventDispatcher {
+        public function dispatchTyped(object $event): void {}
+    };
+    $withListener = new class implements IEventDispatcher {
+        /** @var list<callable> */
+        public array $listeners = [];
+        public function dispatchTyped(object $event): void
+        {
+            foreach ($this->listeners as $listener) {
+                $listener($event);
+            }
+        }
+    };
+
+    $start = new DateTimeImmutable('2026-12-14T08:00:00+00:00');
+    $end = new DateTimeImmutable('2026-12-14T18:00:00+00:00');
+
+    // Provider-seitige Event-Semantik: Validierung und Filterung.
+    try {
+        new AbsenceQueryEvent($end, $start, ['u1']);
+        throw new RuntimeException('AbsenceQueryEvent akzeptiert ungültigen Zeitraum.');
+    } catch (InvalidArgumentException) {
+    }
+    $absenceEvent = new AbsenceQueryEvent($start, $end, ['u1']);
+    $absenceEvent->add(new AbsenceInterval('u-unbekannt', $start, $end, AbsenceInterval::STATUS_APPROVED));
+    $absenceEvent->add(new AbsenceInterval('u1', $end, $end->add(new DateInterval('P1D')), AbsenceInterval::STATUS_APPROVED));
+    $assertSame([], $absenceEvent->absences(), 'AbsenceQueryEvent nimmt unbekannte UIDs und nicht überlappende Intervalle nicht auf.');
+    $absenceEvent->add(new AbsenceInterval('u1', $start, $end, AbsenceInterval::STATUS_APPROVED));
+    $assertSame(['u1'], array_map(static fn($a) => $a->employeeUid(), $absenceEvent->absences()), 'AbsenceQueryEvent nimmt nur passende Intervalle auf.');
+
+    try {
+        new ScheduleConflictQueryEvent('', $start, $end);
+        throw new RuntimeException('ScheduleConflictQueryEvent akzeptiert leere UID.');
+    } catch (InvalidArgumentException) {
+    }
+    $assertSame('1.0', (new ScheduleConflictQueryEvent('u1', $start, $end, 'flzcalendar'))->contractVersion(), 'ScheduleConflictQueryEvent meldet falsche Vertragsversion.');
+    $conflictEvent = new ScheduleConflictQueryEvent('u1', $start, $end, 'flzcalendar');
+    $conflictEvent->add(new ScheduleConflict('shift', $start, $end, 'Eigen', 'flzcalendar'));
+    $conflictEvent->add(new ScheduleConflict('appointment', $start, $end, 'Fremd', 'flzurlaub'));
+    $assertSame(['flzurlaub'], array_map(static fn($c) => $c->sourceAppId(), $conflictEvent->conflicts()), 'ScheduleConflictQueryEvent filtert Eigenkonflikte des Requesters nicht.');
+
+    $capEvent = new IntegrationCapabilityQueryEvent(['room_booking_write']);
+    try {
+        $capEvent->provide('', ['room_booking_write']);
+        throw new RuntimeException('IntegrationCapabilityQueryEvent akzeptiert leere Provider-ID.');
+    } catch (InvalidArgumentException) {
+    }
+    $capEvent->provide('flzrooms', ['unbekannte_faehigkeit']);
+    $assertSame([], $capEvent->available(), 'IntegrationCapabilityQueryEvent meldet ohne Listener keine Fähigkeiten.');
+
+    // Consumer fail-closed: ohne Listener leeres, kontrolliertes Ergebnis (kein Fehler, kein Fallback).
+    $gateway = new IntegrationCapabilityGateway($noListeners);
+    $assertSame([], $gateway->query(['room_booking_write']), 'Capability-Gateway fällt ohne Provider nicht leer/fail-closed zurück.');
+    $absenceService = new AbsenceService($noListeners);
+    $assertSame([], $absenceService->query($start, $end, ['u1']), 'AbsenceService liefert ohne Provider keine Daten.');
+    $assertSame([], $absenceService->discover($start, $end), 'AbsenceService-Discovery liefert ohne Provider keine UIDs.');
+
+    // Positivfall: aktiver Listener füllt das Event, Consumer sieht die Daten.
+    $withListener->listeners[] = static function (object $event): void {
+        if ($event instanceof IntegrationCapabilityQueryEvent) {
+            $event->provide('flzrooms', ['room_booking_write']);
+        }
+        if ($event instanceof AbsenceQueryEvent) {
+            $event->add(new AbsenceInterval('u1', $event->start(), $event->end(), AbsenceInterval::STATUS_PLANNED));
+        }
+    };
+    $gatewayActive = new IntegrationCapabilityGateway($withListener);
+    $assertSame(['room_booking_write' => ['flzrooms']], $gatewayActive->query(['room_booking_write']), 'Capability-Gateway sieht aktive Provider-Fähigkeit nicht.');
+    $absenceActive = new AbsenceService($withListener);
+    $assertSame(['u1'], array_map(static fn($a) => $a->employeeUid(), $absenceActive->query($start, $end, ['u1'])), 'AbsenceService sieht aktive Provider-Abwesenheit nicht.');
+
     echo 'Organisationsprovider-V1-Vertrag geprüft: flz_organization -> flz_permission_matrix' . PHP_EOL;
+    echo 'Organisations-Event-V1-Verträge geprüft (fail-closed): AbsenceQuery/Discovery, ScheduleConflict, IntegrationCapability -> flzurlaub, flzcalendar' . PHP_EOL;
 }

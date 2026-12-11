@@ -97,4 +97,29 @@ merge/squash/rebase, required_status_checks strikt):
 Verifiziert: `rules/branches/main` liefert jetzt in allen 22 registrierten Repos
 mindestens deletion, non_fast_forward und pull_request.
 
+## DP-09 weiter ausgebaut (PRs #15, #16 in flz_data_protection + Doku #17, alles gemerged auf main)
+
+- **V2-Löschpfad für die app-eigenen Revisionshistorien implementiert** (PR #15, TDD
+  RED→GREEN): `RetentionRevisionHistoryExecutionProvider` mit den Policies
+  `retention_execution_activation_revision_delete` und
+  `retention_execution_profile_revision_delete` (P24M nach Supersession; aktive
+  neueste Revision nie Kandidat; Holds blockieren; Execution-Tokens; guarded +
+  transaktionales Delete). Repositories um `supersededBefore/supersededAtOf/
+  findRevisionForUpdate/deleteIfSuperseded` erweitert; Provider in `Application`
+  registriert und in den empfohlenen Aktivierungs-Policies verankert.
+- **DB-Matrix-Smoke (freigegeben Simon 11.12.2026, DDEV nextcloud-dev, NC 35.0.3.2):**
+  V2-Retention-Smoke inkl. Restore-Quarantäne grün auf **MariaDB 10.11** (Baseline),
+  **PostgreSQL 16.15** und **SQLite3**. Evidence unter `build/v2-retention-pgsql-20261211/`
+  und `build/v2-retention-sqlite-20261211/`. Dabei echter Befund: `FOR UPDATE` ist auf
+  SQLite nicht unterstützt und brach die Execute-Transaktion → Fix PR #16
+  (`lockForUpdate()` plattformbewusst, SqlitePlatform ausgenommen). DDEV-Projekt
+  anschließend per Snapshot (`v2-mariadb-baseline-20261211`) auf MariaDB
+  zurückgesetzt und Smoke erneut grün.
+- **FR-02 Event-Verträge flz_organization** (freigegeben Simon 11.12.2026):
+  `tests/organization-provider-v1-contract.php` erweitert um die event-basierten
+  V1-Verträge (AbsenceQuery/Discovery, ScheduleConflict, IntegrationCapability):
+  Validierung, Filterung, fail-closed leere Ergebnisse ohne Listener bei den
+  Consumern (flzurlaub `IntegrationCapabilityGateway`, flzcalendar `AbsenceService`)
+  plus Positivfall mit aktivem Listener.
+
 Store-Uploads/Releases bleiben weiter zurückgehalten (Workflow-Hinweis 09.12.2026).
