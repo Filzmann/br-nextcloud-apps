@@ -56,6 +56,9 @@ echo '== Öffentlicher Organisationsprovider-V1-Vertrag =='
 echo '== Öffentlicher Kapazitäts-Event-V1-Vertrag =='
 (cd "$workspace" && php tests/capacity-event-v1-contract.php)
 
+echo '== Öffentlicher Planned-Shift-Event-V1-Vertrag =='
+(cd "$workspace" && php tests/planned-shift-event-v1-contract.php)
+
 echo '== Suite-Katalog-V1-Vertrag (Aktivierungsprüfung) =='
 (cd "$workspace" && php tests/suite-catalog-v1-contract.php)
 

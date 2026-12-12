@@ -135,3 +135,18 @@ mindestens deletion, non_fast_forward und pull_request.
   verankert. `check-full` exit 0.
 
 Store-Uploads/Releases bleiben weiter zurückgehalten (Workflow-Hinweis 09.12.2026).
+
+- **ZM-03 Minimal-Pilot (freigegebenes Konzept) umgesetzt — flzplaner + flz_prognose + Parent:**
+  - flzplaner PR #26: neuer öffentlicher read-only V1-Vertrag `PlannedShiftQueryEvent` +
+    `PlannedShiftSummary` (Team, Monat, Soll-Slotzahl — reine Aggregation, contractVersion 1.0),
+    Listener aggregiert über `distinctTeamCodes`/`countEnabledSlots`, fail-closed ohne Listener.
+  - flz_prognose PR #6: `GET /api/prognose?from&to` mit serverseitiger Planungsrollen-Prüfung
+    (EB-Gruppe aus flz_organization, 403 ohne Rolle), `HeadcountForecastService`
+    (Soll via PlannedShiftQueryEvent, Ist via CapacityQueryEvent als eindeutige UID-Tage,
+    k>=5-Unterdrückung, keine Persistenz, keine Individualdaten), UI mit Aggregat-Tabelle,
+    `resources/privacy-processing.json` (`headcount_forecast_aggregate`) + registrierter
+    `ProcessingMetadataProvider`; PDRs kundenlokal: legal_basis, recipients, business_owner
+    (PDR gesamt 92 → 95). PersonalDataProvider/PermissionProvider bleiben begründet nicht
+    anwendbar (keine eigene Persistenz/Fachrechte).
+  - Parent: Contract-Test `tests/planned-shift-event-v1-contract.php` in `check-apps`
+    verankert, Inventar `docs/public-v1-contract-inventory.md` um die neue Zeile ergänzt.
