@@ -8,8 +8,8 @@ freigegeben und testbar gemacht werden. Keine zweite Datenquelle einführen.
 
 | Vertrag | Anbieter | Consumer | Status | Nächste Entscheidung |
 | --- | --- | --- | --- | --- |
-| `CalendarContextProvider` V1 | flz_organization | flzcalendar, flzurlaub, flz_kapazitaet | dokumentiert in `flz_organization/docs/public-api-v1.md` | kleinste V1-Grenze + Handshake + fail-closed Fehlersemantik als Contract-Tests |
-| `HolidayCalendarProvider` V1 | flz_organization | flzcalendar, flzurlaub | dokumentiert in `public-api-v1.md` | Cache-Status (`stale`/`unavailable`) als Vertragsbestandteil bestätigen |
+| `CalendarContextProvider` V1 | flz_organization | flzcalendar, flzurlaub, flz_kapazitaet | dokumentiert in `flz_organization/docs/public-api-v1.md`; **Contract-Test 12.12.2026:** `tests/holiday-calendar-context-v1-contract.php` (u. a. contractVersion) in `check-apps` verankert | kleinste V1-Grenze + Handshake + fail-closed Fehlersemantik als Contract-Tests |
+| `HolidayCalendarProvider` V1 | flz_organization | flzcalendar, flzurlaub | dokumentiert in `public-api-v1.md`; **Contract-Test 12.12.2026:** Cache-Status bestätigt — `fresh`/`current`/`stale` verwendbar (`isUsable()`), `unavailable` nicht; Consumer fail-closed ohne Provider; `tests/holiday-calendar-context-v1-contract.php` in `check-apps` verankert | Cache-Status als Vertragsbestandteil bestätigt (12.12.2026) |
 | `OrganizationSnapshot` V1 | flz_organization | BR-Apps, flz_permission_matrix | implementiert | Aktivierungs-/Versionshandshake und additive Kompatibilität entscheiden |
 | `VacationAuthorizationSnapshot` V1 | flzurlaub | flzcalendar | implementiert | V1-Grenze und Fehlersemantik festschreiben |
 | `BrMembershipSnapshot` V1 | flz_permission_matrix | brtop, brstunden, brsprechstundenbuch | implementiert | dasselbe |
