@@ -62,6 +62,9 @@ echo '== Öffentlicher Planned-Shift-Event-V1-Vertrag =='
 echo '== Suite-Katalog-V1-Vertrag (Aktivierungsprüfung) =='
 (cd "$workspace" && php tests/suite-catalog-v1-contract.php)
 
+echo '== Holiday-Calendar-/Calendar-Context-V1-Vertrag (Cache-Status) =='
+(cd "$workspace" && php tests/holiday-calendar-context-v1-contract.php)
+
 if (( structure_tracking_warning )); then
     echo 'App-Prüfung aller registrierten App-Repositories: TESTS OK – STRUKTUR NICHT FREIGABEFÄHIG WEGEN UNGETRACKTER PFLICHTDATEIEN'
 else

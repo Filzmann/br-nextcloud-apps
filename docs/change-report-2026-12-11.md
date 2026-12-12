@@ -150,3 +150,14 @@ Store-Uploads/Releases bleiben weiter zurückgehalten (Workflow-Hinweis 09.12.20
     anwendbar (keine eigene Persistenz/Fachrechte).
   - Parent: Contract-Test `tests/planned-shift-event-v1-contract.php` in `check-apps`
     verankert, Inventar `docs/public-v1-contract-inventory.md` um die neue Zeile ergänzt.
+
+- **FR-02 Holiday-Calendar-/Calendar-Context-V1 (Cache-Status bestätigt):** neuer Parent-
+  Contract-Test `tests/holiday-calendar-context-v1-contract.php` in `check-apps` verankert:
+  Snapshot-Validierung (Cachestatus fresh/current/stale/unavailable, Feiertagsdaten,
+  contractVersion 1.0), `isUsable()`-Regel (stale verwendbar, unavailable nicht),
+  Consumer fail-closed (flzurlaub `OrganizationHolidayCalendarService` ohne Provider/App
+  → null) plus Quelltext-Garant, dass beide Consumer isUsable + Vertragsversion prüfen.
+  Inventar-Zeilen aktualisiert. Befund: `VacationAuthorizationSnapshot`/`BrMembershipSnapshot`
+  existieren nicht als eigene V1-Klassen — die Querverbindungen laufen über die bereits
+  contract-getesteten flz_organization-Events bzw. app-lokale Settings; Inventar bleibt
+  aspirativ, keine technische Änderung.
