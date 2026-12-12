@@ -1,20 +1,35 @@
 # Projektlokale Mistral-Vibe-Steuerung für den Parent-Workspace.
 # Modellnamen werden hier einmal als Vibe-Presets definiert; Rollen referenzieren
 # ausschließlich deren Aliase aus .vibe/agents/*.toml.
+# Neubewertung 2026-12-12. Quellen für Versionen und gültige Denkstufen
+# https://docs.mistral.ai/models
+# https://docs.mistral.ai/inference/conversations/reasoning
+# https://docs.mistral.ai/vibe/code/cli/configuration-reference
+# Small 4 nur für mechanische Arbeit, Large 4 medium für Entwicklung und
+# Koordination, high für komplexe Aufgaben und unabhängige Prüfung.
+# Medium 3.5 ist deprecated und wird durch Large 4 ersetzt.
+# Vibe 3.1.2 übersetzt thinking="off" bei Small in reasoning_effort="none".
 enable_subagents = true
 max_concurrent_subagents = 3
+active_model = "standard-worker-model"
 
 [[models]]
-name = "mistral-small-latest"
+name = "mistral-small-2603"
 provider = "mistral"
 alias = "routine-worker-model"
+thinking = "off"
+thinking_levels = ["off", "high"]
 
 [[models]]
-name = "mistral-medium-latest"
+name = "mistral-large-4-0"
 provider = "mistral"
 alias = "standard-worker-model"
+thinking = "medium"
+thinking_levels = ["low", "medium", "high"]
 
 [[models]]
 name = "mistral-large-4-0"
 provider = "mistral"
 alias = "complex-worker-model"
+thinking = "high"
+thinking_levels = ["low", "medium", "high"]

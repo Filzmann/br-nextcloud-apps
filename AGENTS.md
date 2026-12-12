@@ -39,8 +39,10 @@ in `.codex/config.toml` und den dort referenzierten Dateien unter
 `.codex/agents/`, unter Mistral Vibe in `.vibe/config.toml` und den Dateien
 unter `.vibe/agents/`; konkrete Modellnamen und Reasoning-Stufen stehen
 ausschließlich dort. Die Vibe-Rollen bilden dieselben Ausführungsklassen als
-Custom Subagents mit abgestuften Mistral-Modellen (ROUTINE am schwächsten,
-COMPLEX und die Review-Rollen am stärksten). Tasks speichern, sofern sie
+Custom Subagents mit abgestuften Modellen und expliziten Denkstufen ab.
+ROUTINE verwendet das kleine Modell für rein mechanische Arbeit, STANDARD
+und der Vibe-Coordinator teilen das stärkere Modell mit mittlerer Denkstufe,
+COMPLEX und die Review-Rollen verwenden dessen hohe Denkstufe. Tasks speichern, sofern sie
 dauerhaft erfasst werden, nur `execution_class: ROUTINE|STANDARD|COMPLEX|CRITICAL_REVIEW`.
 
 - `ROUTINE` gilt für eng begrenzte, mechanische und deterministische Arbeit
@@ -102,6 +104,25 @@ und Rückfragen innerhalb des Nutzerauftrags; erforderliche menschliche
 Entscheidungen bleiben beim Nutzer. Klassen-, Repository- und Stop-Gates
 gelten unverändert. Der ACP-Transport erzwingt die Wahl der Workerrolle
 nicht; tatsächliche Rolle, Modell und Ergebnis bleiben zu prüfen.
+
+Codex darf orchestrieren, solange sein verfügbares Kontingent dies erlaubt.
+Ein belegtes Limit der Codex-Coordinator-Sitzung beendet deren weitere Aufrufe
+bis zur Wiederverfügbarkeit. Ist nur ein Codex-Worker nicht verfügbar, kann
+ein verfügbarer Codex-Coordinator weiterhin erlaubte Vibe-Aufträge beaufsichtigen.
+Auch bei einem Limit benötigt jede Übermittlung an Mistral die bereits
+erforderliche ausdrückliche Nutzerfreigabe. Vor der Übergabe an einen
+verfügbaren und autorisierten Vibe-Coordinator werden Auftrag,
+Klasse, Repository, Status und Teiländerungen, offene Entscheidungen sowie
+vorliegende Tests und nächste Schritte festgehalten. Laufende Schreibarbeit
+wird zuerst geordnet beendet oder abgebrochen und anschließend geprüft.
+Der bisherige Auftrag und alle Gates gelten weiter. Ein Limit erlaubt weder
+eine niedrigere Ausführungsklasse noch ein ungeprüftes Ersatzmodell.
+Fehlt die erforderliche Rolle oder ihr Modell auch dort, gilt `ROUTING_FAILED`.
+Eine unbekannte Restquote belegt kein Limit. Die vorhandenen Clients und der
+ACP-Einstieg bieten hier keine automatische Kontingenterkennung oder sichere
+automatische Coordinator-Übergabe. Die Auswahl und der Übergabepunkt werden
+sichtbar benannt. Auswahlgründe und Prüfgrenzen stehen in
+`docs/workspace.md`, Abschnitt „Modellwahl und Kontingentübergabe“.
 
 ## Harte Repositorygrenzen
 
