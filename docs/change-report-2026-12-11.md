@@ -161,3 +161,16 @@ Store-Uploads/Releases bleiben weiter zurückgehalten (Workflow-Hinweis 09.12.20
   existieren nicht als eigene V1-Klassen — die Querverbindungen laufen über die bereits
   contract-getesteten flz_organization-Events bzw. app-lokale Settings; Inventar bleibt
   aspirativ, keine technische Änderung.
+- **Verbindliche UI-Regel „Gruppenzuweisung als Combobox“ (ab 12.12.2026, Freigabe Simon):**
+  Adminbereiche, in denen Nextcloud-Gruppen Funktionsgruppen zugewiesen werden, sind immer
+  als Combobox/Gruppensuche (`<select>` mit serverseitig via `IGroupManager` befüllten Optionen)
+  gestaltet, nie als Freitext; serverseitige `groupExists`-Prüfung bleibt maßgeblich, fehlende
+  gespeicherte Gruppen bleiben als deaktivierte Option sichtbar. Präfix-Felder (z. B.
+  `teamGroupPrefix`) sind ausgenommen. Regel in `docs/architecture.md` (UI und Accessibility)
+  verankert und durch Workspace-Scan in `tests/check-ui-consistency-contract.sh` erzwungen
+  (mehrzeilige Input-Tags, Negativtest geprüft).
+  Umsetzung: brstunden PR #19 (BR-Rollen-Gruppen), brsprechstundenbuch PR #23 (Gremiendaten-Gruppe),
+  flz_kapazitaet PR #10 (Büro-Gruppen als select multiple), flz_organization PR #9
+  (Organisations-Rollen-Gruppen). Feldnamen/APIs unverändert; lokale Suiten grün.
+
+ f1fef5c (docs(ui): Gruppenzuweisungen in Adminbereichen verbindlich als Combobox/Gruppensuche)
