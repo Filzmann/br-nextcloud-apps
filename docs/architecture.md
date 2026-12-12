@@ -205,6 +205,16 @@ Persönliche Einstellungen liegen in einem eigenen semantischen Tab
 Fachapp, app-übergreifende Organisationskonfiguration im zuständigen
 Suite-Adminabschnitt.
 
+Gruppenzuweisungen in Adminbereichen — überall dort, wo einer Funktionsgruppe
+(z. B. BR-Mitglieder, BR-Rollen, Büro-Gruppen, Organisationsrollen) eine
+Nextcloud-Gruppe zugeordnet wird — erfolgen verbindlich ab 2026-12-12 immer
+als Combobox/Gruppensuche (`<select>` mit serverseitig über `IGroupManager`
+befüllten Optionen aller vorhandenen Gruppen), nie als Freitext-Eingabe.
+Serverseitig bleibt die Prüfung `groupExists` maßgeblich; eine gespeicherte,
+aber nicht mehr existierende Gruppe bleibt als deaktivierte Option sichtbar.
+Davon ausgenommen sind reine Präfix-Felder (z. B. `teamGroupPrefix`), die keine
+Gruppe referenzieren. Erzwungen durch `tests/check-ui-consistency-contract.sh`.
+
 Die BQ-Planung gruppiert ihre fachlich verschiedenen Funktionen mit demselben
 semantischen, tastaturbedienbaren Tab-Muster wie die übrigen Apps. Planung,
 Termine beziehungsweise Tagesprogramm, Ressourcen und Einstellungen bleiben

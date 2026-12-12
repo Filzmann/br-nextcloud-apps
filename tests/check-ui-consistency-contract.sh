@@ -49,4 +49,39 @@ require "$workspace/flz_shared/AGENTS.md" 'Bedienungsbeständigkeit'
 # Öffentliches Delivery-Gate-Dokument der Suite.
 require "$workspace/flz-full-suite/docs/DELIVERY-GATE.md" '## Bedienungsregression'
 
+# Verbindliche Regel (docs/architecture.md, UI und Accessibility, ab 2026-12-12):
+# Gruppenzuweisungen in Adminbereichen sind immer Combobox/Gruppensuche (select),
+# nie Freitext. Präfix-Felder (z. B. teamGroupPrefix) sind keine Gruppenreferenz.
+require "$workspace/docs/architecture.md" 'Combobox/Gruppensuche'
+python3 - "$workspace" "$manifest" <<'PYEOF'
+import re, sys
+from pathlib import Path
+
+workspace = Path(sys.argv[1])
+manifest = Path(sys.argv[2])
+group_name = re.compile(r'(group_?id|groups|role_(?:member|chair|deputy))', re.IGNORECASE)
+input_tag = re.compile(r'<input\b[^>]*>', re.IGNORECASE | re.DOTALL)
+text_type = re.compile(r'type\s*=\s*["\']text["\']', re.IGNORECASE)
+
+violations = []
+for line in manifest.read_text(encoding='utf-8').splitlines()[1:]:
+    parts = line.split('\t')
+    if len(parts) < 3 or parts[1] != 'app':
+        continue
+    templates = workspace / parts[0] / 'templates'
+    if not templates.is_dir():
+        continue
+    for file in sorted(templates.rglob('*.php')):
+        source = file.read_text(encoding='utf-8')
+        for tag in input_tag.findall(source):
+            if not text_type.search(tag):
+                continue
+            if group_name.search(tag):
+                violations.append(f'{file.relative_to(workspace)}: {tag.strip()[:120]}')
+if violations:
+    for v in violations:
+        print('Gruppenzuweisung als Freitext verboten (Combobox/Gruppensuche Pflicht): ' + v, file=sys.stderr)
+    sys.exit(1)
+PYEOF
+
 echo 'UI-Consistency-Vertrag (Bedienungsbeständigkeit): OK'
