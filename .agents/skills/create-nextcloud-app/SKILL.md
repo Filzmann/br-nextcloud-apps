@@ -9,7 +9,7 @@ description: Create and wire a new, separately versioned Nextcloud app repositor
 
 1. Read the Parent `AGENTS.md`, `docs/workspace.md`, and
    `docs/app-repository-structure.md` completely.
-2. Confirm the requested product area, app ID, repository directory, local URL, and DDEV mount name from the request. Stop if the app identity or repository boundary requires a product decision.
+2. Confirm the requested product area, app ID, repository directory, local URL, and DDEV mount name from the request. Also confirm the product family (`flz`, `br` or `ds`) from the request or the canonical product catalog; the app must declare it locally (ProductFamily V1, see Parent `docs/architecture.md`). Stop if the app identity, family or repository boundary requires a product decision.
 3. Check `git status --short` in the Parent and verify that the target directory does not contain unrelated work.
 4. Do not install dependencies, change a running Nextcloud instance, initialize remote hosting, or create a commit without explicit authorization.
 5. Read and apply
@@ -46,6 +46,7 @@ description: Create and wire a new, separately versioned Nextcloud app repositor
    Parent decision.
 4. Copy the canonical `.agents/skills/work-in-nextcloud-app/SKILL.md` and `.agents/skills/test-driven-change/SKILL.md` into the same relative paths in the new app as regular files. Do not use symlinks and do not add app-specific rules to the copied skills.
 5. Add an app-local `.gitignore` and `appinfo/info.xml`. Keep deployable app code exclusively in the app repository.
+5a. Scaffold ProductFamily V1: create `lib/ProductFamily/ProductFamily.php` with the constants `FAMILY` (confirmed family), `NAVIGATION_LABEL` (localized menu label, 1-80 chars), `ORDER` (int >= 0, unique within the family), `ROUTE` (`<appId>.page.index`) and `MENU` (bool; `true` only if the app gets a suite-menu entry), plus `lib/Capability/ProductFamilyCapability.php` implementing `OCP\Capabilities\ICapability` with payload `['<appId>' => ['product_family' => [...]]]` reading only the `ProductFamily` constants, and register it in `lib/AppInfo/Application.php` via `$context->registerCapability(\OCA\<Ns>\Capability\ProductFamilyCapability::class);`. The app-local `StandaloneNavigationListener` passes `\OCA\<Ns>\ProductFamily\ProductFamily::FAMILY` to the vendor listener. Parent contract test: `tests/product-family-v1-contract.php`.
 6. Add the app to `config/workspace-repositories.tsv` with kind `app`, its app ID, and required skills `work-in-nextcloud-app,test-driven-change`. This manifest entry is the canonical repository registration.
 7. Add the app directory to the Parent `.gitignore`.
 8. Add `nextcloud-dev/.ddev/docker-compose.<app-id>.yaml` with a lowercase host path below the locally determined workspace root and the mount `/var/www/html/html/custom_apps/<app-id>`. Do not encode a personal home directory in the workflow.

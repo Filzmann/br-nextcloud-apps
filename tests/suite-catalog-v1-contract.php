@@ -24,6 +24,9 @@ namespace {
     use OCP\IL10N;
 
     $workspace = dirname(__DIR__);
+    // OC-CapabilitiesManager-Stub und ProductFamily-Fixtures aus dem orgsuite-Repo.
+    require_once $workspace . '/orgsuite/tests/Support/oc-stubs.php';
+    require_once $workspace . '/orgsuite/tests/Support/ProductFamilyFixtures.php';
     $prefixes = [
         'OCA\\OrgSuite\\' => $workspace . '/orgsuite/lib/',
     ];
@@ -72,7 +75,9 @@ namespace {
         }
     }
 
-    $targets = new SuiteTargetCatalog($catalog, $l10n);
+    // Menüziele kommen aus den ProductFamily-V1-Capabilities (ProductFamilyReader),
+    // nicht mehr aus einem app-lokalen Katalog in OrgSuite.
+    $targets = new SuiteTargetCatalog(\OCA\OrgSuite\Tests\Support\fakeProductFamilyReader(), $l10n);
 
     // BR-Suite: feste BR-Ziele mit app/route/label.
     $br = $targets->forSuite('br');
