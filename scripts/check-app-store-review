@@ -79,6 +79,14 @@ OC_PASS="$admin_password" php occ maintenance:install \
     --data-dir="$work/data" \
     --no-interaction >"$work/install.log" 2>&1 || { cat "$work/install.log" >&2; fail "maintenance:install schlug fehl"; }
 php occ config:system:set trusted_domains 1 --value='review-ci.invalid' >/dev/null
+# Frisch installierte Instanz kennt nur das read-only apps-Verzeichnis; custom_apps
+# als writable App-Quelle registrieren (sonst: "not found on the appstore").
+php occ config:system:set apps_paths 0 path --value="$nc/apps" --type=string >/dev/null
+php occ config:system:set apps_paths 0 url --value='/apps' --type=string >/dev/null
+php occ config:system:set apps_paths 0 writable --value=false --type=boolean >/dev/null
+php occ config:system:set apps_paths 1 path --value="$nc/custom_apps" --type=string >/dev/null
+php occ config:system:set apps_paths 1 url --value='/custom_apps' --type=string >/dev/null
+php occ config:system:set apps_paths 1 writable --value=true --type=boolean >/dev/null
 # Debug-Logging wie WP_DEBUG: loglevel 0 zeichnet auch WARN/ERROR auf.
 php occ config:system:set debug --type=bool --value=true >/dev/null
 php occ config:system:set loglevel --type=int --value=0 >/dev/null
@@ -118,7 +126,7 @@ fi
 
 php occ app:list --output=json | php -r '
     $data = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
-    in_array($argv[1], $data["enabled"] ?? [], true) || { fwrite(STDERR, "App ist nicht aktiviert\n"); exit(1); }
+    if (!in_array($argv[1], $data["enabled"] ?? [], true)) { fwrite(STDERR, "App ist nicht aktiviert\n"); exit(1); }
 ' "$app_id" || fail "$app_id ist nach app:enable nicht aktiv"
 
 echo "=== Stufe 4: occ app:check-code (Store-Review-Checker) ==="
