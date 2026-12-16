@@ -49,6 +49,10 @@ jobs:
           coverage: none
           extensions: mbstring, ctype, curl, dom, gd, intl, libxml, openssl, pdo_sqlite, sqlite3, xml, zip, zlib
           tools: none
+      - name: Handbuch-Render-Werkzeuge installieren (pandoc + lualatex)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc texlive-luatex texlive-latex-base texlive-latex-recommended
       - name: Gepinnte CI-Tools installieren (SHA-256-verifiziert)
         run: ./scripts/install-pinned-ci-tools
       - name: Kanonischer Coding-Standard (PHPCS)
