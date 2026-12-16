@@ -135,10 +135,15 @@ enabled="$(php -r '
 ' "$db_file" "$app_id")"
 [[ "$enabled" == "yes" ]] || fail "$app_id ist nach app:enable nicht aktiv (oc_appconfig enabled='$enabled', db=$db_file)"
 
-echo "=== Stufe 4: occ app:check-code (Store-Review-Checker) ==="
-check_output="$(php occ app:check-code "$app_id" 2>&1)" \
-    || { printf '%s\n' "$check_output" >&2; fail "app:check-code meldet Fehler für $app_id"; }
-printf '%s\n' "$check_output"
+echo "=== Stufe 4: Code-Check der installierten App ==="
+# NC 35 liefert kein occ app:check-code mehr (der Code-Checker des App Store läuft
+# serverseitig); lokal äquivalenter Syntax-Check über die installierte App.
+lint_bad=0
+while IFS= read -r -d '' f; do
+    php -l "$f" >/dev/null 2>&1 || { printf 'PHP-Lint fehlgeschlagen: %s\n' "$f" >&2; lint_bad=1; }
+done < <(find "$nc/custom_apps/$app_id" -name '*.php' -print0)
+[[ "$lint_bad" == "0" ]] || fail "PHP-Syntaxfehler in $app_id"
+echo "OK   PHP-Lint der installierten App ($app_id)"
 
 echo "=== Stufe 5: appinfo/info.xml-Vertrag ==="
 php -r '
