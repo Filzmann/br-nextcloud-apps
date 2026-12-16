@@ -84,6 +84,7 @@ php occ config:system:set debug --type=bool --value=true >/dev/null
 php occ config:system:set loglevel --type=int --value=0 >/dev/null
 
 echo "=== Stufe 3: Kandidatenarchiv installieren und aktivieren ==="
+mkdir -p "$nc/custom_apps"
 tar -xzf "$bundle" -C "$nc/custom_apps"
 [[ -f "$nc/custom_apps/$app_id/appinfo/info.xml" ]] || fail "Archiv enthält nicht custom_apps-Pfad $app_id/appinfo/info.xml"
 
