@@ -14,6 +14,8 @@
 \providecommand{\bottomrule}{\hline}
 % pandoc 3.x emittiert \tightlist vor engen Listen
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% pandoc 3.x emittiert \hypertarget an Überschriften; ohne hyperref als No-Op
+\providecommand{\hypertarget}[2]{#2}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small $title$}
