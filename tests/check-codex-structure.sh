@@ -650,6 +650,10 @@ if config.get('sandbox_mode') != 'workspace-write':
     fail('.codex/config.toml muss Parent-Standardzugriff workspace-write setzen')
 if config.get('approval_policy') != 'on-request':
     fail('.codex/config.toml muss approval_policy on-request setzen')
+coordinator_model = require_string(config.get('model'), '.codex/config.toml: Coordinator model')
+require_current_codex_generation(coordinator_model, 'Codex Coordinator')
+if config.get('model_reasoning_effort') != 'medium':
+    fail('Codex Coordinator braucht explizites medium reasoning')
 if 'sandbox_workspace_write' in config:
     fail('.codex/config.toml darf keine zusätzlichen Workspace-Schreibpfade konfigurieren')
 agents_config = config.get('agents')
@@ -673,7 +677,7 @@ expected_agents = {route[0] for route in execution_routing.values()}
 support_agents = {'reviewer'}
 if declared != expected_agents | support_agents:
     fail(f'Erwartete Klassenrollen fehlen oder Parallelrollen existieren: {sorted(declared)}')
-configured_models: list[tuple[str, Path]] = []
+configured_models: list[tuple[str, Path]] = [(coordinator_model, config_path)]
 for execution_class, (name, sandbox_mode, reasoning_effort) in execution_routing.items():
     declaration = agents_config.get(name)
     if not isinstance(declaration, dict):
@@ -743,14 +747,15 @@ if vibe_config.get('enable_subagents') is not True:
     fail('.vibe/config.toml muss enable_subagents=true setzen')
 if vibe_config.get('max_concurrent_subagents') != 3:
     fail('.vibe/config.toml muss max_concurrent_subagents=3 setzen (gleiche Parallelitätsgrenze wie bei Codex)')
-for forbidden_key in ('active_model', 'default_agent', 'providers'):
+for forbidden_key in ('default_agent', 'providers'):
     if forbidden_key in vibe_config:
         fail(f'.vibe/config.toml darf {forbidden_key} nicht setzen')
 
 vibe_model_presets = vibe_config.get('models')
 if not isinstance(vibe_model_presets, list) or len(vibe_model_presets) != 3:
-    fail('.vibe/config.toml muss genau drei zentrale Mistral-Modellpresets definieren')
+    fail('.vibe/config.toml muss drei zentrale Modellpresets für Coordinator und Worker definieren')
 vibe_model_aliases: dict[str, str] = {}
+vibe_model_settings: dict[str, dict] = {}
 for model_preset in vibe_model_presets:
     if not isinstance(model_preset, dict):
         fail('.vibe/config.toml: Jeder [[models]]-Eintrag muss eine Tabelle sein')
@@ -760,7 +765,27 @@ for model_preset in vibe_model_presets:
         fail(f'.vibe/config.toml: Modellalias ist doppelt: {alias}')
     if model_preset.get('provider') != 'mistral':
         fail(f'.vibe/config.toml: Modellalias {alias} muss den Mistral-Provider verwenden')
+    if model_name.endswith('-latest') or not re.search(r'-\d', model_name):
+        fail(f'.vibe/config.toml: Modellalias {alias} braucht eine versionierte Modell-ID')
+    levels = model_preset.get('thinking_levels')
+    if not isinstance(levels, list) or not levels or not all(isinstance(level, str) for level in levels) or len(set(levels)) != len(levels):
+        fail(f'.vibe/config.toml: {alias} braucht explizite, eindeutige thinking_levels')
+    if re.fullmatch(r'mistral-large-4-\d+', model_name):
+        supported_levels = ['low', 'medium', 'high']
+    elif re.fullmatch(r'mistral-small-26(?:0[1-9]|1[0-2])', model_name):
+        supported_levels = ['off', 'high']
+    else:
+        fail(f'.vibe/config.toml: Modellfamilie für {alias} braucht einen geprüften Denkstufenvertrag')
+    if levels != supported_levels:
+        fail(f'.vibe/config.toml: {alias} braucht die modellabhängigen unterstützten thinking_levels')
+    if model_preset.get('thinking') not in levels:
+        fail(f'.vibe/config.toml: {alias} braucht explizites thinking aus thinking_levels')
     vibe_model_aliases[alias] = model_name
+    vibe_model_settings[alias] = model_preset
+
+coordinator_alias = require_string(vibe_config.get('active_model'), 'Vibe Coordinator active_model')
+if coordinator_alias not in vibe_model_settings or vibe_model_settings[coordinator_alias]['thinking'] != 'medium':
+    fail('Vibe Coordinator braucht ein explizites medium-Preset')
 
 vibe_agents_dir = workspace / '.vibe' / 'agents'
 mistral_model_pattern = re.compile(r'(mistral|ministral|devstral|magistral|codestral|pixtral|voxtral|timestral)-[a-z0-9.-]+')
@@ -784,6 +809,9 @@ for execution_class, (name, read_only) in vibe_execution_routing.items():
     model_alias = require_string(role.get('active_model'), f'{role_path.relative_to(workspace)}: active_model')
     if model_alias not in vibe_model_aliases:
         fail(f'{role_path.relative_to(workspace)}: active_model muss einen Alias aus .vibe/config.toml verwenden')
+    expected_thinking = {'ROUTINE': 'off', 'STANDARD': 'medium'}.get(execution_class, 'high')
+    if vibe_model_settings[model_alias]['thinking'] != expected_thinking:
+        fail(f'{role_path.relative_to(workspace)}: thinking muss {expected_thinking} sein')
     model = vibe_model_aliases[model_alias]
     if not mistral_model_pattern.fullmatch(model):
         fail(f'{role_path.relative_to(workspace)}: ungültiger Mistral-Modellbezeichner')
@@ -820,6 +848,8 @@ if 'approval-review support role only' not in require_string(vibe_reviewer_role.
 vibe_reviewer_model_alias = require_string(vibe_reviewer_role.get('active_model'), '.vibe/agents/reviewer.toml: active_model')
 if vibe_reviewer_model_alias not in vibe_model_aliases:
     fail('.vibe/agents/reviewer.toml: active_model muss einen Alias aus .vibe/config.toml verwenden')
+if vibe_model_settings[vibe_reviewer_model_alias]['thinking'] != 'high':
+    fail('.vibe/agents/reviewer.toml: Freigabeprüfung braucht high thinking')
 vibe_reviewer_model = vibe_model_aliases[vibe_reviewer_model_alias]
 if not mistral_model_pattern.fullmatch(vibe_reviewer_model):
     fail('.vibe/agents/reviewer.toml: ungültiger Mistral-Modellbezeichner')
@@ -832,10 +862,14 @@ for required_phrase in ('Read the applicable AGENTS.md', 'Do not execute ROUTINE
 vibe_reviewer_disabled = {str(tool) for tool in (vibe_reviewer_role.get('disabled_tools') or [])}
 if not {'edit', 'write_file'}.issubset(vibe_reviewer_disabled):
     fail('.vibe/agents/reviewer.toml: read-only Rolle muss edit und write_file deaktivieren')
-if len(set(vibe_models)) < 3:
-    fail('Vibe-Rollen brauchen mindestens drei verschiedene Mistral-Modelle unterschiedlicher Stärke')
+if len(set(vibe_models)) < 2:
+    fail('Vibe-Rollen brauchen getrennte Modelle für mechanische und anspruchsvolle Arbeit')
 if vibe_models[0] == vibe_models[2]:
     fail('ROUTINE- und COMPLEX-Vibe-Rolle müssen unterschiedliche Modelle nutzen')
+if vibe_models[1] != vibe_models[2]:
+    fail('STANDARD und COMPLEX müssen dasselbe aktuelle große Modell mit abgestuften Denkstufen nutzen')
+if vibe_model_aliases[coordinator_alias] != vibe_models[1]:
+    fail('Vibe Coordinator und STANDARD müssen dasselbe aktuelle große Modell nutzen')
 
 for required_phrase in (
     '## KI-Ausführungsrouting',

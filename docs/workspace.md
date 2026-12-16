@@ -500,7 +500,8 @@ Aktivierung in Nextcloud braucht eine gesonderte Freigabe.
 - Vollständige technische Repository-Liste: `config/workspace-repositories.tsv`
 - Projektbezogene Sandbox- und Subagent-Grenzen: `.codex/config.toml` und
   `.codex/agents/` (Codex) sowie `.vibe/config.toml` und `.vibe/agents/`
-  (Mistral Vibe); konkrete Codex-Modellnamen stehen in `.codex/agents/`,
+  (Mistral Vibe); konkrete Codex-Modellnamen stehen in `.codex/config.toml`
+  und `.codex/agents/`,
   Mistral-Modellnamen einmalig als Alias-Presets in `.vibe/config.toml`
 - Strukturprüfung aller Repository-Roots und lokalen Skill-Ketten: `scripts/check-workspace-structure`
 - Schneller Parent-Check: `scripts/check-fast`
@@ -510,6 +511,55 @@ Aktivierung in Nextcloud braucht eine gesonderte Freigabe.
 - Vollständiger Workspace-Check aus Parent plus allen Apps: `scripts/check-full`
 - Echtes sauberes Filzmann-Full-Suite-Delivery-Gate: `scripts/check-flz-full-suite-delivery`
 - Automatisches RC-Deployment auf Teamcloud: `docs/staging-deployment.md`
+
+### Modellwahl und Kontingentübergabe
+
+Die Neubewertung vom 2026-12-12 gewichtet Aufgabeneignung, Verfügbarkeit,
+Rechenaufwand und Lebenszyklus. Codex erhält für normale Entwicklung einen
+aktuellen Coding-Worker und für komplexe Aufgaben sowie kritische Reviews
+das leistungsfähigste verfügbare Modell. Bei Vibe teilen normale Entwicklung,
+Koordination und komplexe Arbeit das aktuelle große Modell mit angepasstem
+Denkaufwand. Der zuvor verwendete mittlere Modellzweig ist laut Hersteller
+deprecated. Beide Anbieter behalten ein kleines Modell für rein mechanische
+Arbeit. Die konkreten Versionen und Denkstufen bleiben ausschließlich in
+den oben verlinkten Konfigurationen.
+
+| Aufgabe | Geeigneter Einsatz unter Codex-Koordination |
+| --- | --- |
+| Mechanische, klar vorgegebene Änderungen und Inventararbeit | ROUTINE in Codex oder Vibe bei deterministischer Abnahme |
+| Implementierung innerhalb bestehender Verträge mit lokalen Tests | STANDARD in Codex als allgemeiner Einstieg, Vibe bei ausdrücklich delegiertem abgegrenztem Auftrag |
+| Architektur, Schutzgrenzen, Migrationen, schwierige Fehleranalyse | COMPLEX mit geprüftem Rollenstart |
+| Unabhängige Prüfung eines risikoreichen Diffs | CRITICAL_REVIEW, Vibe kann bei ausdrücklichem Auftrag eine zusätzliche Anbieterperspektive liefern |
+| Planung, Aufgabenverteilung und Abnahme | Codex, solange sein Kontingent verfügbar ist, anschließend geordnete Übergabe an Vibe |
+
+Ein bestätigtes Limit des Codex-Coordinators löst die in `AGENTS.md` geregelte
+Übergabe aus. Ist nur ein Codex-Worker erschöpft, kann ein noch verfügbarer
+Codex-Coordinator weiter erlaubte Vibe-Aufträge beaufsichtigen.
+Der ACP-Kanal benötigt während seiner Laufzeit einen verfügbaren Coordinator.
+Bei erschöpftem Codex-Coordinator-Kontingent kann ein verfügbarer Vibe-Coordinator
+den Auftrag mit der dokumentierten Übergabe fortsetzen, sofern die ausdrückliche
+Freigabe zur Übermittlung an Mistral vorliegt. Ein bereits begonnener Auftrag
+wird anhand des aktuellen Git-Status fortgesetzt. Fehlende Quoteninformationen
+werden als unbekannt ausgewiesen. Eine vollautomatische Umschaltung ist
+nicht implementiert. Die ausdrückliche Freigabe zur Übermittlung gilt für jeden
+externen Vibe-Auftrag, auch nach einem Codex-Limit.
+
+Die Auswahl ist eine begründete Startkonfiguration anhand des verfügbaren
+Codex-Modellkatalogs, der Herstellerempfehlungen und der installierten
+Vibe-Version. Ein vergleichender Qualitätsbenchmark mit Projektaufgaben
+liegt dafür nicht vor. Höchste Denkstufen werden erst bei einer konkreten
+anspruchsvolleren Aufgabe gesondert geprüft und konfiguriert. Weder ein
+Kontingentfehler noch ein roter Test rechtfertigt einen stillen Modellwechsel.
+
+Die [Codex-Dokumentation zu Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+begründet die Rollenwahl. Für Mistral wurden der
+[Modellkatalog](https://docs.mistral.ai/models), die
+[modellabhängigen Denkstufen](https://docs.mistral.ai/inference/conversations/reasoning)
+und die [Vibe-Konfigurationsreferenz](https://docs.mistral.ai/vibe/code/cli/configuration-reference)
+geprüft. `thinking` wird in den Modellpresets gesetzt. Die zulässigen
+Stufen werden je Modellfamilie angegeben. Der Projektcheck prüft diese
+deklarativen Verträge, jedoch weder den Kontozugriff noch die tatsächliche
+Antwortqualität eines externen Modellaufrufs.
 
 ### Verhaltensnachweis für JavaScript-Änderungen
 
@@ -650,6 +700,28 @@ FLZ_BROWSER_USER=... FLZ_BROWSER_PASSWORD=... \
 FLZ_BROWSER_APP=<app-id> FLZ_BROWSER_FLOW="$PWD/tests/js/browser-ddev-smoke.mjs" \
 ../br-nextcloud-apps/scripts/browser-ddev-smoke.sh
 ```
+
+## Store-Review-Dry-Run (CI)
+
+App-übergreifende CI-Stufen, die Store-Review-Ablehnungen vor dem Einreichen
+abfangen (analog zur WordPress.org-Pipeline im tagore-Workspace):
+
+- `config/ci-pinned-tools.tsv` + `scripts/install-pinned-ci-tools`: gepinnte
+  CI-Werkzeuge (Nextcloud-Server, PHPCS) mit SHA-256-Verifikation.
+- `config/phpcs-nextcloud-apps.xml` + `scripts/check-app-coding-standard`:
+  kanonischer PHPCS-Lint gegen `lib/` und `appinfo/` (Fehler failen, Warnungen
+  nicht). Aufruf: `--app <app-id-oder-pfad>` oder `--all`.
+- `scripts/check-app-store-review --app <app-id-oder-pfad>`: baut das offizielle
+  Store-Kandidatenarchiv (`build-app-store-candidate.sh`), installiert es in
+  eine frische gepinnte Nextcloud (SQLite), aktiviert die App mit Debug-Logging
+  (keine WARN/ERROR/FATAL-Einträge im `nextcloud.log`, keine Fehler-Ausgabe
+  bei `app:enable`), führt `occ app:check-code` aus und prüft den
+  `appinfo/info.xml`-Vertrag. Benötigt PHP-CLI mit `sqlite3`/`pdo_sqlite`.
+- `.github/workflows/app-store-review.yml`: wiederverwendbarer Workflow; ein
+  App-Repository verdrahtet ihn per
+  `uses: Filzmann/br-nextcloud-apps/.github/workflows/app-store-review.yml@main`
+  mit den Inputs `app-id` und `app-path`.
+- Vertragstest: `tests/check-app-store-review-contract.sh` (in `check-fast`).
 
 ## Git-Regeln
 

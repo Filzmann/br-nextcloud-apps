@@ -1,0 +1,3 @@
+tool	version	platform	url	sha256	archive
+nextcloud-server	35.0.4	any	https://download.nextcloud.com/server/releases/nextcloud-35.0.4.zip	d36c6fb0675e3acdba645ef866a669d218d9717ee643832db8878c8d93dff3f2	zip
+phpcs	4.0.4	any	https://github.com/PHPCSStandards/PHP_CodeSniffer/releases/download/4.0.4/phpcs.phar	4b010cd21d8bc8a17e2504792e3c77ef8259126f24caf7eafe7eddef1fa871e9	none

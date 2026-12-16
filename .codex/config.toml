@@ -1,5 +1,13 @@
 sandbox_mode = "workspace-write"
 approval_policy = "on-request"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+
+# Neubewertung 2026-12-12 anhand des verfügbaren Laufzeitkatalogs und
+# https://learn.chatgpt.com/docs/agent-configuration/subagents
+# Coordinator plant, delegiert und prüft. Fachentscheidungen bleiben beim
+# zuständigen Worker. Der Sitzungsdefault kann vom bereits aktiven Modell
+# abweichen; bei neu gestarteten Rollen ist die tatsächlich geladene Wahl zu prüfen.
 
 [agents]
 enabled = true

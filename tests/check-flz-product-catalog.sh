@@ -17,8 +17,13 @@ expected_products=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbq
 
 # Navigation: alle menüfähigen Produkte der Suite flz (flz_organization ist admin-only und menü-frei, MKT-SUITE-02)
 mapfile -t navigation < <(php "$reader" menu-products flz)
-expected_navigation=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut flz_permission_matrix flz_data_protection)
+expected_navigation=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut)
 [[ "${navigation[*]}" == "${expected_navigation[*]}" ]] || { echo 'FLZ-Navigationsproduktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
+
+# Datenschutz-Suite (ds): Governance-Apps sind eigene Suite, nicht Teil der FLZ-Navigation.
+mapfile -t ds_navigation < <(php "$reader" menu-products ds)
+expected_ds_navigation=(flz_permission_matrix flz_data_protection)
+[[ "${ds_navigation[*]}" == "${expected_ds_navigation[*]}" ]] || { echo 'DS-Navigationsproduktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
 
 mapfile -t full_suite < <(php "$reader" full-suite)
 expected_full=(orgsuite flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flz_akut flz_organization flz_permission_matrix flz_data_protection)

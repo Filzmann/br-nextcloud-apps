@@ -79,6 +79,25 @@ App-ID darin aber fehlt, damit Menüziele nach Umbenennungen oder Kataloglücken
 nicht still verschwinden. Vertrag und Consumer-Regel sind in
 `orgsuite/docs/architecture.md` festgelegt; umgesetzt beginnend mit `flzrooms`.
 
+**ProductFamily V1 (verbindlich ab 2026-12-13):** Jede Fachapp deklariert ihre
+Produktfamilie app-lokal in `lib/ProductFamily/ProductFamily.php`
+(`FAMILY`, `NAVIGATION_LABEL`, `ORDER`, `ROUTE`, `MENU`) und veröffentlicht sie
+über `lib/Capability/ProductFamilyCapability.php` (registriert via
+`registerCapability()` in `lib/AppInfo/Application.php`) als öffentliche
+Capability mit dem Payload
+`['<appId>' => ['product_family' => ['family' => string, 'navigationLabel' => string, 'order' => int, 'route' => string, 'menu' => bool]]]`.
+Der Top-Level-Key ist die App-ID, weil Nextcloud Capabilities via
+`array_replace_recursive` pro App-Key mergt. Bekannte Familien sind `flz`, `br`
+und `ds`; `menu = true` bedeutet Aufnahme in das Suite-Menü der Familie.
+OrgSuite liest die Deklarationen ausschließlich über den `ProductFamilyReader`
+aus den Capabilities aus und pflegt keine eigene App-Liste für Menüs; der
+Katalog `orgsuite/resources/flz-product-catalog.json` bleibt nur Quelle für
+Bundles, Release und Website. Der StandaloneNavigationListener der Apps
+reicht `ProductFamily::FAMILY` an den Vendor-Listener. Der Vertrag wird parentseitig durch `tests/product-family-v1-contract.php`
+(angeschlossen an `scripts/check-apps`) geprüft: Deklaration und Capability-Payload
+müssen übereinstimmen, der Katalog driftet nicht gegen die Deklarationen, und
+die OrgSuite-Projektion (`SuiteTargetCatalog`) folgt dem Reader.
+
 `flzbqplanung` konsumiert den öffentlichen flz_shared-Jahreskalender Version 1
 über einen app-eigenen Port. Fachliche Planungsregeln und das Verhalten bei
 eingeschränkter Kalenderverfügbarkeit stehen in `flzbqplanung/AGENTS.md`.
@@ -162,6 +181,15 @@ Jeder relevante Controller, API-Endpunkt, Servicepfad sowie jede Datei- und
 Datenoperation prüft Akteur, Scope und konkrete Berechtigung serverseitig.
 Nextcloud-Admin, App-Admin, Gruppenmitglied, normale Nutzer*innen,
 Read-only-/Bearbeitungsrollen und Hintergrundjobs werden nicht gleichgesetzt.
+
+Berechtigungen werden ausschließlich positiv formuliert: Jede Fachberechtigung
+(Capability, PermissionProvider-Regel, Admin-Matrix-Zeile und alle zugehörigen
+UI-Texte) nennt eine konkrete Befugnis („sehen“, „bearbeiten“, „exportieren“),
+nie einen Mangel oder eine Ausnahme („ohne dieses Recht nur …“).
+Negativformulierungen sind unzulässig, weil sie den Regelfall verschleiern und
+beim Entzug eines Rechts falsch wirken. Bestehende Rechte werden nach dem Prinzip
+„on touch“ umgestellt: Wer eine Berechtigung, deren Beschreibung, Zuordnung oder
+Prüfung berührt, formuliert sie im selben Änderungsumfang positiv um.
 
 Der öffentliche flz_organization-Organisationsvertrag (PublicApi V1) trennt `finance`
 und `payroll` unter derselben `finance_lead`. Fachapps lesen Rollen und

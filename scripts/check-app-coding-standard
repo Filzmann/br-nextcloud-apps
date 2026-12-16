@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Kanonischer Lint-Check für BR-Nextcloud-Apps (Punkt 3 der Store-Review-CI):
+# führt das gepinnte PHPCS (config/ci-pinned-tools.tsv, SHA-256-verifiziert)
+# mit dem kanonischen Ruleset config/phpcs-nextcloud-apps.xml gegen lib/ und
+# appinfo/ einer App oder aller Apps aus. Fehler failen den Lauf; Warnungen
+# werden berichtet, failen aber nicht (Bestandsschutz, siehe Ruleset).
+set -euo pipefail
+
+workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+inventory="$workspace/config/workspace-repositories.tsv"
+ruleset="$workspace/config/phpcs-nextcloud-apps.xml"
+
+fail() {
+    echo "FEHLER: $*" >&2
+    exit 1
+}
+
+usage() {
+    echo 'Verwendung: check-app-coding-standard (--app <app-id-oder-pfad> | --all)' >&2
+    exit 2
+}
+
+mode=""
+app=""
+while (( $# > 0 )); do
+    case "$1" in
+        --app) mode="single"; app="${2:?--app braucht einen Wert}"; shift 2 ;;
+        --all) mode="all"; shift ;;
+        *) usage ;;
+    esac
+done
+[[ -n "$mode" ]] || usage
+
+resolve_app() {
+    # App-ID oder Repository-Pfad in (Pfad, App-ID) auflösen.
+    local wanted="$1" path kind app_id
+    while IFS=$'\t' read -r path kind app_id _; do
+        [[ "$kind" == "app" ]] || continue
+        if [[ "$app_id" == "$wanted" || "$path" == "$wanted" ]]; then
+            printf '%s\t%s\n' "$path" "$app_id"
+            return 0
+        fi
+    done < "$inventory"
+    return 1
+}
+
+run_phpcs() {
+    local app_path="$1" app_id="$2"
+    local targets=()
+    [[ -d "$workspace/$app_path/lib" ]] && targets+=("$workspace/$app_path/lib")
+    [[ -d "$workspace/$app_path/appinfo" ]] && targets+=("$workspace/$app_path/appinfo")
+    (( ${#targets[@]} > 0 )) || { echo "--- $app_id: keine lib/- oder appinfo/-Verzeichnisse, übersprungen ---"; return 0; }
+    echo "--- $app_id ---"
+    php "$phpcs_phar" --standard="$ruleset" --extensions=php --warning-severity=0 \
+        --report=full "${targets[@]}"
+}
+
+[[ -f "$ruleset" ]] || fail "Kanonisches Ruleset fehlt: $ruleset"
+command -v php >/dev/null || fail 'php fehlt.'
+
+phpcs_phar="$("$workspace/scripts/install-pinned-ci-tools" phpcs)"
+
+failures=0
+if [[ "$mode" == "all" ]]; then
+    while IFS=$'\t' read -r app_path app_id; do
+        if ! run_phpcs "$app_path" "$app_id"; then
+            failures=$((failures + 1))
+        fi
+    done < <(awk -F '\t' 'NR > 1 && $2 == "app" { print $1 "\t" $3 }' "$inventory")
+else
+    row="$(resolve_app "$app")" || fail "App nicht im Inventar: $app (config/workspace-repositories.tsv)"
+    IFS=$'\t' read -r app_path app_id <<<"$row"
+    run_phpcs "$app_path" "$app_id" || failures=1
+fi
+
+if (( failures > 0 )); then
+    fail "Coding-Standard-Prüfung mit Fehlern in $failures App(s)."
+fi
+echo "OK: Kanonischer Coding-Standard (PHPCS, gepinnt) bestanden."
