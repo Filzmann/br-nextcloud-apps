@@ -66,7 +66,7 @@ bundle="$work/dist/$app_id-store-ci-review.tar.gz"
 
 echo "=== Stufe 2: Gepinnte frische Nextcloud aufsetzen ==="
 server_zip="$("$workspace/scripts/install-pinned-ci-tools" nextcloud-server)"
-mkdir -p "$work/server"
+mkdir -p "$work/server" "$work/data"
 unzip -q "$server_zip" -d "$work/server"
 nc="$work/server/nextcloud"
 [[ -f "$nc/occ" ]] || fail "Nextcloud-Server im Archiv nicht gefunden: $nc"
@@ -74,7 +74,7 @@ cd "$nc"
 
 OC_PASS="$admin_password" php occ maintenance:install \
     --database=sqlite \
-    --database-name="$work/review.db" \
+    --database-name="review" \
     --admin-user="$admin_user" --admin-pass="$admin_password" \
     --data-dir="$work/data" \
     --no-interaction >"$work/install.log" 2>&1 || { cat "$work/install.log" >&2; fail "maintenance:install schlug fehl"; }
