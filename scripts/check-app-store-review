@@ -93,6 +93,8 @@ php occ config:system:set loglevel --type=int --value=0 >/dev/null
 
 echo "=== Stufe 3: Kandidatenarchiv installieren und aktivieren ==="
 echo "DEBUG apps_paths: $(php occ config:system:get apps_paths 2>&1 || true)"
+echo "DEBUG config.php apps_paths: $(grep -A8 'apps_paths' "$nc/config/config.php" 2>&1 || true)"
+echo "DEBUG ls nc: $(ls "$nc" 2>&1 | tr '\n' ' ')"
 mkdir -p "$nc/custom_apps"
 tar -xzf "$bundle" -C "$nc/custom_apps"
 [[ -f "$nc/custom_apps/$app_id/appinfo/info.xml" ]] || fail "Archiv enthält nicht custom_apps-Pfad $app_id/appinfo/info.xml"
@@ -126,7 +128,7 @@ if [[ -n "$new_log_entries" ]]; then
 fi
 
 # SQLite-Datei liegt im data-dir (<dbname>db, siehe OC\Setup\Sqlite).
-db_file="$work/data/reviewdb"
+db_file="$work/data/review.db"
 enabled="$(php -r '
     $db = new PDO("sqlite:" . $argv[1]);
     $stmt = $db->prepare("SELECT configvalue FROM oc_appconfig WHERE appid = :app AND configkey = 'enabled'");
