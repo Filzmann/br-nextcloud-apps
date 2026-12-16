@@ -81,12 +81,9 @@ OC_PASS="$admin_password" php occ maintenance:install \
 php occ config:system:set trusted_domains 1 --value='review-ci.invalid' >/dev/null
 # Frisch installierte Instanz kennt nur das read-only apps-Verzeichnis; custom_apps
 # als writable App-Quelle registrieren (sonst: "not found on the appstore").
-php occ config:system:set apps_paths 0 path --value="$nc/apps" --type=string >/dev/null
-php occ config:system:set apps_paths 0 url --value='/apps' --type=string >/dev/null
-php occ config:system:set apps_paths 0 writable --value=false --type=boolean >/dev/null
-php occ config:system:set apps_paths 1 path --value="$nc/custom_apps" --type=string >/dev/null
-php occ config:system:set apps_paths 1 url --value='/custom_apps' --type=string >/dev/null
-php occ config:system:set apps_paths 1 writable --value=true --type=boolean >/dev/null
+# Ein einzelnes JSON-Set: geschachtelte Einzel-Sets über IS_ARRAY-Argumente haben
+# in NC 35 nicht zuverlässig persistiert.
+php occ config:system:set apps_paths --type=json --value="[{\"path\":\"$nc/apps\",\"url\":\"/apps\",\"writable\":false},{\"path\":\"$nc/custom_apps\",\"url\":\"/custom_apps\",\"writable\":true}]" >/dev/null
 # Debug-Logging wie WP_DEBUG: loglevel 0 zeichnet auch WARN/ERROR auf.
 php occ config:system:set debug --type=bool --value=true >/dev/null
 php occ config:system:set loglevel --type=int --value=0 >/dev/null
@@ -127,12 +124,12 @@ if [[ -n "$new_log_entries" ]]; then
     fi
 fi
 
-# SQLite-Datei liegt im data-dir (<dbname>db, siehe OC\Setup\Sqlite).
+# SQLite-Datei liegt im data-dir (<dbname>.db, siehe OC\DB\ConnectionFactory).
 db_file="$work/data/review.db"
 enabled="$(php -r '
     $db = new PDO("sqlite:" . $argv[1]);
-    $stmt = $db->prepare("SELECT configvalue FROM oc_appconfig WHERE appid = :app AND configkey = 'enabled'");
-    $stmt->execute([":app" => $argv[2]]);
+    $stmt = $db->prepare("SELECT configvalue FROM oc_appconfig WHERE appid = :app AND configkey = :key");
+    $stmt->execute([":app" => $argv[2], ":key" => "enabled"]);
     $row = $stmt->fetch(PDO::FETCH_NUM);
     echo $row === false ? "" : (string)$row[0];
 ' "$db_file" "$app_id")"
