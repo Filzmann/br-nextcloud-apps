@@ -182,6 +182,15 @@ Datenoperation prüft Akteur, Scope und konkrete Berechtigung serverseitig.
 Nextcloud-Admin, App-Admin, Gruppenmitglied, normale Nutzer*innen,
 Read-only-/Bearbeitungsrollen und Hintergrundjobs werden nicht gleichgesetzt.
 
+Berechtigungen werden ausschließlich positiv formuliert: Jede Fachberechtigung
+(Capability, PermissionProvider-Regel, Admin-Matrix-Zeile und alle zugehörigen
+UI-Texte) nennt eine konkrete Befugnis („sehen“, „bearbeiten“, „exportieren“),
+nie einen Mangel oder eine Ausnahme („ohne dieses Recht nur …“).
+Negativformulierungen sind unzulässig, weil sie den Regelfall verschleiern und
+beim Entzug eines Rechts falsch wirken. Bestehende Rechte werden nach dem Prinzip
+„on touch“ umgestellt: Wer eine Berechtigung, deren Beschreibung, Zuordnung oder
+Prüfung berührt, formuliert sie im selben Änderungsumfang positiv um.
+
 Der öffentliche flz_organization-Organisationsvertrag (PublicApi V1) trennt `finance`
 und `payroll` unter derselben `finance_lead`. Fachapps lesen Rollen und
 Bürobereiche über den datensparsamen `FlzOrganizationSnapshot`; ein fehlender,
