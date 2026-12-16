@@ -701,6 +701,28 @@ FLZ_BROWSER_APP=<app-id> FLZ_BROWSER_FLOW="$PWD/tests/js/browser-ddev-smoke.mjs"
 ../br-nextcloud-apps/scripts/browser-ddev-smoke.sh
 ```
 
+## Store-Review-Dry-Run (CI)
+
+App-übergreifende CI-Stufen, die Store-Review-Ablehnungen vor dem Einreichen
+abfangen (analog zur WordPress.org-Pipeline im tagore-Workspace):
+
+- `config/ci-pinned-tools.tsv` + `scripts/install-pinned-ci-tools`: gepinnte
+  CI-Werkzeuge (Nextcloud-Server, PHPCS) mit SHA-256-Verifikation.
+- `config/phpcs-nextcloud-apps.xml` + `scripts/check-app-coding-standard`:
+  kanonischer PHPCS-Lint gegen `lib/` und `appinfo/` (Fehler failen, Warnungen
+  nicht). Aufruf: `--app <app-id-oder-pfad>` oder `--all`.
+- `scripts/check-app-store-review --app <app-id-oder-pfad>`: baut das offizielle
+  Store-Kandidatenarchiv (`build-app-store-candidate.sh`), installiert es in
+  eine frische gepinnte Nextcloud (SQLite), aktiviert die App mit Debug-Logging
+  (keine WARN/ERROR/FATAL-Einträge im `nextcloud.log`, keine Fehler-Ausgabe
+  bei `app:enable`), führt `occ app:check-code` aus und prüft den
+  `appinfo/info.xml`-Vertrag. Benötigt PHP-CLI mit `sqlite3`/`pdo_sqlite`.
+- `.github/workflows/app-store-review.yml`: wiederverwendbarer Workflow; ein
+  App-Repository verdrahtet ihn per
+  `uses: Filzmann/br-nextcloud-apps/.github/workflows/app-store-review.yml@main`
+  mit den Inputs `app-id` und `app-path`.
+- Vertragstest: `tests/check-app-store-review-contract.sh` (in `check-fast`).
+
 ## Git-Regeln
 
 Keine Commits, kein Push und kein Deployment ohne ausdrueckliche Freigabe durch Simon.

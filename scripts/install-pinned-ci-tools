@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Installiert die in config/ci-pinned-tools.tsv gepinnten CI-Werkzeuge
+# (Nextcloud-Server, PHPCS) mit SHA-256-Verifikation. Analogon zum
+# tagore-Workspace (scripts/install-wordpress-org-tools): reproduzierbare,
+# supply-chain-gesicherte Tool-Versionen für die Store-Review-Dry-Run-CI.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+tools_tsv="$root/config/ci-pinned-tools.tsv"
+cache_dir="${CI_PINNED_TOOLS_CACHE_DIR:-$root/.cache/pinned-ci-tools}"
+platform='linux-amd64'
+mkdir -p "$cache_dir/bin"
+
+[[ -f "$tools_tsv" ]] || { echo "Tool-Pins fehlen: $tools_tsv" >&2; exit 1; }
+
+install_tool() {
+    local tool="$1" version url hash archive target artifact
+    IFS=$'\t' read -r _ version _ url hash archive < <(awk -F '\t' -v tool="$tool" -v platform="$platform" 'NR > 1 && $1 == tool && ($3 == platform || $3 == "any") { print; exit }' "$tools_tsv")
+    [[ -n "${version:-}" ]] || { echo "Tool-Pin fehlt: $tool" >&2; exit 1; }
+    if [[ "$archive" == 'zip' ]]; then
+        target="$cache_dir/$tool-$version.zip"
+    else
+        target="$cache_dir/bin/$tool-$version"
+    fi
+    [[ -f "$target" ]] && { printf '%s\n' "$target"; return; }
+    artifact="$cache_dir/$tool-$version.$archive"
+    curl --fail --location --silent --show-error --output "$artifact" "$url"
+    printf '%s  %s\n' "$hash" "$artifact" | sha256sum --check --status || { rm -f "$artifact"; echo "SHA-256-Prüfung fehlgeschlagen: $tool-$version" >&2; exit 1; }
+    if [[ "$archive" == 'none' ]]; then
+        install -m 755 "$artifact" "$target"
+    elif [[ "$artifact" != "$target" ]]; then
+        mv "$artifact" "$target"
+    fi
+    printf '%s\n' "$target"
+}
+
+for tool in "$@"; do
+    install_tool "$tool"
+done
+
+if (( $# == 0 )); then
+    while IFS=$'\t' read -r tool _; do
+        [[ "$tool" == "tool" ]] && continue
+        install_tool "$tool" >/dev/null
+    done < "$tools_tsv"
+fi
+
+# Summary auf stderr, damit Aufrufer wie check-app-coding-standard die
+# reinen Tool-Pfade per Command-Substitution aus stdout lesen können.
+echo "Gepinnte CI-Tools installiert: $cache_dir" >&2
