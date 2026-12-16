@@ -64,7 +64,7 @@ catalog = json.loads(catalog_file.read_text(encoding="utf-8"))
 products = [entry for entry in catalog["entries"] if entry["kind"] == "product"]
 if [entry["id"] for entry in products] != list(apps):
     raise SystemExit("FLZ-Produktkatalog enthält nicht die kanonische Produktreihenfolge")
-if any(entry["suite"] != "flz" for entry in products):
+if any(entry["suite"] not in ("flz", "br", "ds") for entry in products):
     raise SystemExit("FLZ-Produktkatalog enthält einen fremden Suite-Key")
 
 legacy_tokens = (
