@@ -1,6 +1,6 @@
 # Systemweiter Zukunftsplan
 
-Stand: 4. Oktober 2026
+Stand: 01. Dezember 2026
 
 Diese Datei ist die einzige aktive systemweite Planungsquelle des Workspaces.
 Sie enthält ausschließlich offene, blockierte oder vor einer Umsetzung noch zu
@@ -33,21 +33,19 @@ für jedes betroffene Repository bleibt erforderlich.
 
 | ID | Priorität | Grenze | Nächster Schritt / Gate |
 | --- | --- | --- | --- |
-| FR-01 | P0 | `localbase` und heutige Consumer | Die Kategorie-A/B/C-Migration aus ADR 0001 je eindeutigem Vertrag fortsetzen. Für jeden Pilot und Consumer sind Owner, Installations-, Update-, Deinstallations- und Rückbauverhalten sowie Provider-/Consumer-Contracts nachzuweisen. |
+| FR-01 | P0 | `localbase` und heutige Consumer | **Erledigt 28.11.2026:** Kategorie-A/B/C-Migration abgeschlossen, alle Consumer migriert, LocalBase-Pilotcode zurückgebaut, Test-Harness in den Parent (`test-harness/`) verschoben, GitHub-Repo archiviert (Decision Simon: Harness in Parent, Repo archivieren). Siehe datierter Änderungsbericht 2026-11-28. |
 | FR-02 | P0 | Öffentliche Organisations-, Kalender-, Capability- und Katalogverträge | Für jeden Vertrag kleinste öffentliche V1-Grenze, Aktivierungs-/Versionshandshake, Fehlersemantik und additive Kompatibilität entscheiden und testbar machen. Keine zweite Datenquelle einführen. |
-| FR-06 | P1 | Groupfolders-Ausnahme der Berechtigungsmatrix | Die private 22.x-Ausnahme nur mit dem in ADR 0003 vorgesehenen Quellkompatibilitäts- und Negativgate fortführen. Unbekannte Versionen bleiben `UNKNOWN`. |
-| FR-09 | P2 | künftige externe oder Inter-App-HTTP-APIs | Vor Veröffentlichung prüfen, ob ein Nextcloud-Standard genügt; andernfalls versionierten OCS-/OpenAPI-Vertrag mit Autorisierung, Fehlersemantik und Kombinations-Contracts freigeben. |
+| FR-06 | P1 | Groupfolders-Ausnahme der Berechtigungsmatrix | **Erledigt 28.11.2026 (Decision Simon):** 22.x-Ausnahme endgültig entfernt, ADR-0003-konform; unbekannte Versionen bleiben sichtbar `UNKNOWN`. |
+| FR-09 | P2 | künftige externe oder Inter-App-HTTP-APIs | **Policy entschieden 28.11.2026 (Simon):** Nextcloud-Standard zuerst; nur wenn keiner genügt, versionierter OCS-/OpenAPI-Vertrag mit Autorisierung, Fehlersemantik und Kombinations-Contracts. |
 
 ## Datenschutz, Berechtigungen und Adminzugriff
 
 | ID | Priorität | Systemweite Aufgabe | Gate |
 | --- | --- | --- | --- |
-| DP-06 | P1 | Native Files-, Share-, Groupfolders- und Calendar-Rechte zuerst über öffentliche Verträge vervollständigen; Fremd-App-Abdeckung danach ausschließlich read-only inventarisieren. | Fehlende Details bleiben sichtbar `UNKNOWN`, `UNSUPPORTED`, `partial` oder `missing`. |
-| DP-07 | P0 | Den implementierten öffentlichen V2-DELETE-Piloten mit technischer Operatoraktivierung für die empfohlenen `flzroom`- und Adminhistorien-Policies auf der unterstützten realen Nextcloud-/Datenbankmatrix abnehmen. | Standard bleibt deaktiviert. Migration, Job-Wiederanlauf, Providerkompatibilität, Policy-/Kandidatenintegrität, Holds, Atomarität, Nebenläufigkeit, Backup-/Restore-Prüfstatus und Restore-Quarantäne müssen fail-closed nachgewiesen werden. Rechtsgrundlage, BV, DPO-/BR-Bestätigung und Kundenevidenz bleiben Betreiber-Governance außerhalb des Pakets und sind keine technischen Aktivierungsfelder. Ein globaler Beschäftigten-Lifecycle bleibt davon getrennt. |
-| DP-08 | P1 | Die noch fehlenden app-lokalen Processing-Kataloge und die systemweite Coverage-Prüfung in einzelnen, freigegebenen App-Aufträgen vervollständigen. | Fachliche Lücken bleiben `PRIVACY-DECISION-REQUIRED`; Root-Schema und app-lokaler Katalog bleiben die einzige Wertquelle. |
-| DP-09 | P1 | Weitere app-eigene Retention-Policies nur mit eindeutigem Trigger, Datenowner, versioniertem V2-Provider, Holds und Wiederherstellungsvertrag ergänzen. | Der auslieferbare Processing-Katalog führt Datenklassen, technische Fristen und offene lokale Entscheidungen. Kundenspezifische Rechtsgrundlagen, Vereinbarungen, Rollenbezeichnungen und Evidenz werden weder hardcodiert noch zum technischen DELETE-Gate gemacht. |
-| DP-10 | P1 | Eine mögliche schreibende Matrix-Bedienoberfläche erst nach Erweiterung von [ADR 0003](architecture-decisions/0003-permission-matrix-ikt-privacy-portfolio.md) (`docs/architecture-decisions/0003-permission-matrix-ikt-privacy-portfolio.md`) und einer Owner-/Source-of-Truth-Matrix bewerten. | Öffentlicher opt-in Verwaltungsvertrag, Audit, CSRF sowie Allow-/Deny-/Manipulations- und Lifecycle-Tests sind vor jeder Umsetzung erforderlich. |
-| DP-11 | P1 | Die bereits app-lokalen Funktionen für temporären Admin-Vollzugriff jeweils in einem zusammengehörigen, zugänglichen Overlay-/Klappbereich der Fachapp bündeln. | Die UI-Bündelung verändert weder app-lokale Daten- und Auditquellen noch Rollen, Höchstdauer oder serverseitige Prüfungen aus ADR 0004. Jede betroffene App benötigt Tastatur-, Fokus-, Allow-/Deny-, CSRF- und Manipulationsnachweise; die Umstellung erfolgt nur in einzeln beauftragten App-Läufen. |
+| DP-06 | P1 | Native Files-, Share-, Groupfolders- und Calendar-Rechte zuerst über öffentliche Verträge vervollständigen; Fremd-App-Abdeckung danach ausschließlich read-only inventarisieren. | **Freigegeben 28.11.2026 (Simon):** Fremd-App-Abdeckung read-only inventarisieren. Fehlende Details bleiben sichtbar `UNKNOWN`, `UNSUPPORTED`, `partial` oder `missing`. |
+| DP-08 | P1 | **Erledigt 11.12.2026:** Alle app-lokalen Processing-Kataloge vervollständigt; fachliche PDRs systemweit entschieden und aufgelöst (205 → 92 Marker, davon 0 fachliche; siehe `docs/change-report-2026-12-11.md`, 16 App-PRs). Verbleibende 92 Marker sind ausschließlich kundenlokale Entscheidungen (legal_basis 39, backup.relevance 47, business_owner 6) und bleiben laut Gate sichtbar `PRIVACY-DECISION-REQUIRED`. | Fachliche Lücken bleiben `PRIVACY-DECISION-REQUIRED`; Root-Schema und app-lokaler Katalog bleiben die einzige Wertquelle. |
+| DP-09 | P1 | **Beauftragt 28.11.2026 (Simon), als Nächstes:** Retention-V2-Provider mit Holds und Wiederherstellung bauen; weitere app-eigene Retention-Policies nur mit eindeutigem Trigger, Datenowner, versioniertem V2-Provider, Holds und Wiederherstellungsvertrag ergänzen. | Der auslieferbare Processing-Katalog führt Datenklassen, technische Fristen und offene lokale Entscheidungen. Kundenspezifische Rechtsgrundlagen, Vereinbarungen, Rollenbezeichnungen und Evidenz werden weder hardcodiert noch zum technischen DELETE-Gate gemacht. |
+| DP-10 | P1 | Schreibende Matrix-Bedienoberfläche nach Erweiterung von [ADR 0003](architecture-decisions/0003-permission-matrix-ikt-privacy-portfolio.md) (`docs/architecture-decisions/0003-permission-matrix-ikt-privacy-portfolio.md`) und einer Owner-/Source-of-Truth-Matrix umsetzen (freigegeben 27.11.2026, siehe `docs/change-report-2026-11-27.md`). | Öffentlicher opt-in Verwaltungsvertrag, Audit, CSRF sowie Allow-/Deny-/Manipulations- und Lifecycle-Tests sind vor jeder Umsetzung erforderlich. |
 
 ## Vorgemerkte Suite-Module
 
@@ -56,14 +54,25 @@ Daten, Rechte, Datenschutz, Runtimegrenze und Releaseweg zu entscheiden.
 
 | ID | Vorhaben | Nächste Entscheidung |
 | --- | --- | --- |
-| ZM-01 | Schichtvermittlung | Bedarf, Rollen, Zustände, Eskalation und kleinster optionaler Vertrag |
-| ZM-02 | DPA-Fallsteuerung | Fachowner, Rechtsgrundlage, Datenklassen, Audit- und Retentionvertrag |
-| ZM-03 | Personalbedarfsprognose | Kennzahlen, Quelle, Zeitbezug, Mindestmengen und Fehlinterpretationsschutz |
-| ZM-04 | Kapazitäts-/Fallbackplanung | Lokale Erweiterung, gebundelte Bibliothek oder Laufzeit-App gemäß ADR 0001 |
-| ZM-05 | Aggregierte Berichte | Empfänger, Granularität, Export, Aufbewahrung und Reidentifikationsrisiko |
-| ZM-06 | Suiteweite Lokalisierung | Nach erneuter Freigabe: Pilot-App, Locales, Sprachquelle, Fallback und Rohtext-Gate |
-| ZM-07 | Recruitment–BQ-Integration | Minimaler Datenumfang, Zustände, Autorisierung, Wiederholung und Rückbau |
+| ZM-03 | Personalbedarfsprognose (flz_prognose) | **Beauftragt 28.11.2026 (Simon), als Nächstes nach DP-09:** Kennzahlen, Quelle, Zeitbezug, Mindestmengen und Fehlinterpretationsschutz festlegen. |
+| ZM-04 | Kapazitäts-/Fallbackplanung (flz_kapazitaet) | **Entschieden 28.11.2026 (Simon):** Kategorie-B-eigene App gemäß ADR 0001 (Vorschlag freigegeben); Kopplung zu anderen Apps ausschließlich über öffentliche V1-Verträge. |
+| ZM-05 | Aggregierte Berichte (flz_berichte) | **Datenschutzkonzept verbindlich entschieden 28.11.2026 (Simon):** Empfänger = Gruppen mit Berichtspflicht; k≥5-Mindestschwelle pro Aggregationszelle; Export nur PDF/CSV direkt im Browser (kein Massenexport/E-Mail); keine Persistenz (pro Aufruf neu berechnet); Audit-Log nur Berichtstyp + Empfängergruppe. |
+| ZM-07 | Recruitment–BQ-Integration | **Entschieden 28.11.2026 (Simon):** minimaler einseitiger Vertrag beibehalten — recruitment schreibt in `bq_hiring_event_inbox` (flzbqplanung), read-only, kein Rückkanal. |
+| ZM-08 | BR-Sprechstundenbuch | **Umgesetzt bis v0.1.0-dev.9 (28.11.2026):** Datenmodell, 7 konfigurierbare Bereiche, fail-closed BR-Rechtevertrag, Art. 6 Abs. 1 lit. c + Retention (Amtszeitende + 1 Jahr, RetentionJob) plus manuelles Löschrecht (dev.9), Sprechstundenbericht an brtop (V1); Store-Release manuell durch Simon. |
+
+ZM-02 (DPA-Fallsteuerung) ist als erster Pilot freigegeben (27.11.2026) und wird
+im zuständigen App-Repository `flz_dpa` geführt; ZM-06 (Suiteweite
+Lokalisierung) ist entschieden — siehe `docs/change-report-2026-11-27.md`.
+ZM-08 (BR-Sprechstundenbuch) wurde am 28.11.2026 beauftragt und wird im eigenen
+App-Repository `brsprechstundenbuch` geführt (Scaffold auf main, fachliche
+Funktionen nach `brsprechstundenbuch/ROADMAP.md`).
 
 Für alle personalbezogenen Zukunftsmodule gelten vor einer Produktentscheidung:
 keine Leistungs- oder Vermittlungsscores, Rankings, Blacklists, Diagnosen,
 individuellen Ausfallprognosen oder automatischen Personalentscheidungen.
+
+## Release-Rollouts
+
+| ID | Priorität | Systemweite Aufgabe | Gate |
+| --- | --- | --- | --- |
+| RR-01 | P1 | **Beauftragt 01.12.2026 (Simon):** Jede registrierte App exportiert beim Release ein PDF-Handbuch (einfache Erklärungen für Nutzer und Admins) gemäß [`docs/contracts/app-manual-v1.md`](contracts/app-manual-v1.md). Nächster Schritt: `scripts/check-app-manuals` ausführen und pro App die gemeldeten Handbuch-Abschnitte plus Screenshots (ausschließlich synthetische Demo-Daten) in `<app>/docs/manual/` liefern; app-spezifische Restaufgaben gehören in das jeweilige App-`ROADMAP.md`. | Release-Gates (`scripts/build-flz-full-suite-release.sh`, `scripts/build-app-store-candidate.sh`, `scripts/verify-flz-full-suite-delivery.sh`) blockieren, bis `scripts/check-app-manuals` für jede App grün ist; das PDF liegt als `<app>/docs/manual/HANDBUCH.pdf` im App-Archiv und als `manuals/<app>-handbuch.pdf` im Suite-Release. |

@@ -18,6 +18,12 @@ required_parent_files=(
     .codex/agents/complex_worker.toml
     .codex/agents/critical_reviewer.toml
     .codex/agents/reviewer.toml
+    .vibe/config.toml
+    .vibe/agents/routine_worker.toml
+    .vibe/agents/standard_worker.toml
+    .vibe/agents/complex_worker.toml
+    .vibe/agents/critical_reviewer.toml
+    .vibe/agents/reviewer.toml
     .agents/skills/create-nextcloud-app/SKILL.md
     .agents/skills/classify-shared-code/SKILL.md
     "$canonical_skill"
@@ -95,6 +101,25 @@ def fail(message: str) -> None:
     raise SystemExit(f'Codex-Struktur ungültig: {message}')
 
 
+def declares_standalone_repository_control(agents_text: str) -> bool:
+    normalized = re.sub(r'\s+', ' ', agents_text)
+    return re.search(
+        r'\bvollständige(?:, ohne Parent-Checkout arbeitsfähige)? Repository-Steuerung\b',
+        normalized,
+    ) is not None
+
+
+if not declares_standalone_repository_control(
+    'Die Skills bilden die vollständige,\n'
+    'ohne Parent-Checkout arbeitsfähige Repository-Steuerung.',
+):
+    fail('Interner Standalone-Vertrag akzeptiert den kanonischen Zeilenumbruch nicht')
+if declares_standalone_repository_control(
+    'Die App verweist für ihre Repository-Steuerung auf den Parent-Checkout.',
+):
+    fail('Interner Standalone-Vertrag akzeptiert eine Parent-Laufzeitabhängigkeit')
+
+
 def parse_manifest() -> list[dict[str, str]]:
     lines = manifest.read_text(encoding='utf-8').splitlines()
     if not lines or lines[0] != 'path\tkind\tapp_id\trequired_skills':
@@ -110,7 +135,7 @@ def parse_manifest() -> list[dict[str, str]]:
             fail(f'Repository-Pfad ist doppelt: {path}')
         if path != '.' and (Path(path).is_absolute() or len(Path(path).parts) != 1):
             fail(f'Repository muss direkt unter dem Parent liegen: {path}')
-        if kind not in {'parent', 'app', 'product-docs', 'tool', 'evidence'}:
+        if kind not in {'parent', 'app', 'library', 'product-docs', 'tool', 'evidence'}:
             fail(f'Unbekannter Repository-Typ für {path}: {kind}')
         required_skills = required_skills_value.split(',')
         if kind == 'app' and (app_id == '-' or required_skills_value == '-'):
@@ -296,7 +321,7 @@ for row in rows:
             canonical = workspace / '.agents' / 'skills' / required / 'SKILL.md'
             if local_skill.read_bytes() != canonical.read_bytes():
                 fail(f'Lokale Skill-Kopie weicht von der kanonischen Fassung ab: {row["path"]}/{required}')
-        if 'vollständige Repository-Steuerung' not in agents_text:
+        if not declares_standalone_repository_control(agents_text):
             fail(f'Direkte Standalone-Steuerung ist nicht erklärt: {row["path"]}/AGENTS.md')
         if '## Dokumentenverantwortung' not in agents_text:
             fail(f'Dokumentenverantwortung fehlt: {row["path"]}/AGENTS.md')
@@ -612,6 +637,12 @@ def require_string(value: object, label: str) -> str:
     return value
 
 
+def require_current_codex_generation(model: str, label: str) -> None:
+    match = re.fullmatch(r'gpt-(\d+)(?:[.-].+)', model)
+    if match is None or int(match.group(1)) < 6:
+        fail(f'{label}: Codex-Modell muss mindestens der aktuellen GPT-6-Generation entsprechen')
+
+
 config_path = workspace / '.codex/config.toml'
 with config_path.open('rb') as handle:
     config = tomllib.load(handle)
@@ -619,6 +650,10 @@ if config.get('sandbox_mode') != 'workspace-write':
     fail('.codex/config.toml muss Parent-Standardzugriff workspace-write setzen')
 if config.get('approval_policy') != 'on-request':
     fail('.codex/config.toml muss approval_policy on-request setzen')
+coordinator_model = require_string(config.get('model'), '.codex/config.toml: Coordinator model')
+require_current_codex_generation(coordinator_model, 'Codex Coordinator')
+if config.get('model_reasoning_effort') != 'medium':
+    fail('Codex Coordinator braucht explizites medium reasoning')
 if 'sandbox_workspace_write' in config:
     fail('.codex/config.toml darf keine zusätzlichen Workspace-Schreibpfade konfigurieren')
 agents_config = config.get('agents')
@@ -642,7 +677,7 @@ expected_agents = {route[0] for route in execution_routing.values()}
 support_agents = {'reviewer'}
 if declared != expected_agents | support_agents:
     fail(f'Erwartete Klassenrollen fehlen oder Parallelrollen existieren: {sorted(declared)}')
-configured_models: list[tuple[str, Path]] = []
+configured_models: list[tuple[str, Path]] = [(coordinator_model, config_path)]
 for execution_class, (name, sandbox_mode, reasoning_effort) in execution_routing.items():
     declaration = agents_config.get(name)
     if not isinstance(declaration, dict):
@@ -663,6 +698,7 @@ for execution_class, (name, sandbox_mode, reasoning_effort) in execution_routing
     model = require_string(role.get('model'), f'{role_path}: model')
     if not re.fullmatch(r'gpt-[a-z0-9.-]+', model):
         fail(f'{role_path.relative_to(workspace)}: ungültiger Modellbezeichner')
+    require_current_codex_generation(model, str(role_path.relative_to(workspace)))
     configured_models.append((model, role_path))
     if role.get('model_reasoning_effort') != reasoning_effort:
         fail(f'{role_path.relative_to(workspace)}: reasoning muss {reasoning_effort} sein')
@@ -696,11 +732,144 @@ if reviewer_role.get('name') != 'reviewer' or reviewer_role.get('sandbox_mode') 
 reviewer_model = require_string(reviewer_role.get('model'), f'{reviewer_path}: model')
 if not re.fullmatch(r'gpt-[a-z0-9.-]+', reviewer_model) or reviewer_role.get('model_reasoning_effort') != 'high':
     fail('reviewer braucht ein explizites Modell und high reasoning')
+require_current_codex_generation(reviewer_model, str(reviewer_path.relative_to(workspace)))
 reviewer_instructions = require_string(reviewer_role.get('developer_instructions'), f'{reviewer_path}: developer_instructions')
 for required_phrase in ('Read the applicable AGENTS.md', 'Do not execute ROUTINE', 'Do not edit files', 'spawn subagents'):
     if required_phrase not in reviewer_instructions:
         fail(f'{reviewer_path.relative_to(workspace)}: Freigabegrenze fehlt: {required_phrase}')
 configured_models.append((reviewer_model, reviewer_path))
+
+# Mistral Vibe: projektlokale Subagenten-Steuerung als zweite Laufzeit des Dual-Runtime-Routings
+vibe_config_path = workspace / '.vibe' / 'config.toml'
+with vibe_config_path.open('rb') as handle:
+    vibe_config = tomllib.load(handle)
+if vibe_config.get('enable_subagents') is not True:
+    fail('.vibe/config.toml muss enable_subagents=true setzen')
+if vibe_config.get('max_concurrent_subagents') != 3:
+    fail('.vibe/config.toml muss max_concurrent_subagents=3 setzen (gleiche Parallelitätsgrenze wie bei Codex)')
+for forbidden_key in ('default_agent', 'providers'):
+    if forbidden_key in vibe_config:
+        fail(f'.vibe/config.toml darf {forbidden_key} nicht setzen')
+
+vibe_model_presets = vibe_config.get('models')
+if not isinstance(vibe_model_presets, list) or len(vibe_model_presets) != 3:
+    fail('.vibe/config.toml muss drei zentrale Modellpresets für Coordinator und Worker definieren')
+vibe_model_aliases: dict[str, str] = {}
+vibe_model_settings: dict[str, dict] = {}
+for model_preset in vibe_model_presets:
+    if not isinstance(model_preset, dict):
+        fail('.vibe/config.toml: Jeder [[models]]-Eintrag muss eine Tabelle sein')
+    alias = require_string(model_preset.get('alias'), '.vibe/config.toml: models.alias')
+    model_name = require_string(model_preset.get('name'), f'.vibe/config.toml: models[{alias}].name')
+    if alias in vibe_model_aliases:
+        fail(f'.vibe/config.toml: Modellalias ist doppelt: {alias}')
+    if model_preset.get('provider') != 'mistral':
+        fail(f'.vibe/config.toml: Modellalias {alias} muss den Mistral-Provider verwenden')
+    if model_name.endswith('-latest') or not re.search(r'-\d', model_name):
+        fail(f'.vibe/config.toml: Modellalias {alias} braucht eine versionierte Modell-ID')
+    levels = model_preset.get('thinking_levels')
+    if not isinstance(levels, list) or not levels or not all(isinstance(level, str) for level in levels) or len(set(levels)) != len(levels):
+        fail(f'.vibe/config.toml: {alias} braucht explizite, eindeutige thinking_levels')
+    if re.fullmatch(r'mistral-large-4-\d+', model_name):
+        supported_levels = ['low', 'medium', 'high']
+    elif re.fullmatch(r'mistral-small-26(?:0[1-9]|1[0-2])', model_name):
+        supported_levels = ['off', 'high']
+    else:
+        fail(f'.vibe/config.toml: Modellfamilie für {alias} braucht einen geprüften Denkstufenvertrag')
+    if levels != supported_levels:
+        fail(f'.vibe/config.toml: {alias} braucht die modellabhängigen unterstützten thinking_levels')
+    if model_preset.get('thinking') not in levels:
+        fail(f'.vibe/config.toml: {alias} braucht explizites thinking aus thinking_levels')
+    vibe_model_aliases[alias] = model_name
+    vibe_model_settings[alias] = model_preset
+
+coordinator_alias = require_string(vibe_config.get('active_model'), 'Vibe Coordinator active_model')
+if coordinator_alias not in vibe_model_settings or vibe_model_settings[coordinator_alias]['thinking'] != 'medium':
+    fail('Vibe Coordinator braucht ein explizites medium-Preset')
+
+vibe_agents_dir = workspace / '.vibe' / 'agents'
+mistral_model_pattern = re.compile(r'(mistral|ministral|devstral|magistral|codestral|pixtral|voxtral|timestral)-[a-z0-9.-]+')
+vibe_execution_routing = {
+    'ROUTINE': ('routine_worker', False),
+    'STANDARD': ('standard_worker', False),
+    'COMPLEX': ('complex_worker', False),
+    'CRITICAL_REVIEW': ('critical_reviewer', True),
+}
+vibe_models = []
+for execution_class, (name, read_only) in vibe_execution_routing.items():
+    role_path = vibe_agents_dir / f'{name}.toml'
+    with role_path.open('rb') as handle:
+        role = tomllib.load(handle)
+    if role.get('agent_type') != 'subagent':
+        fail(f'{role_path.relative_to(workspace)}: agent_type muss subagent sein')
+    require_string(role.get('display_name'), f'{role_path.relative_to(workspace)}: display_name')
+    description = require_string(role.get('description'), f'{role_path.relative_to(workspace)}: description')
+    if execution_class not in description:
+        fail(f'{role_path.relative_to(workspace)}: description muss die Ausführungsklasse {execution_class} abbilden')
+    model_alias = require_string(role.get('active_model'), f'{role_path.relative_to(workspace)}: active_model')
+    if model_alias not in vibe_model_aliases:
+        fail(f'{role_path.relative_to(workspace)}: active_model muss einen Alias aus .vibe/config.toml verwenden')
+    expected_thinking = {'ROUTINE': 'off', 'STANDARD': 'medium'}.get(execution_class, 'high')
+    if vibe_model_settings[model_alias]['thinking'] != expected_thinking:
+        fail(f'{role_path.relative_to(workspace)}: thinking muss {expected_thinking} sein')
+    model = vibe_model_aliases[model_alias]
+    if not mistral_model_pattern.fullmatch(model):
+        fail(f'{role_path.relative_to(workspace)}: ungültiger Mistral-Modellbezeichner')
+    configured_models.append((model, vibe_config_path))
+    vibe_models.append(model)
+    instructions = require_string(role.get('instructions'), f'{role_path.relative_to(workspace)}: instructions')
+    for required_phrase in ('Read the applicable AGENTS.md', 'Do not spawn subagents'):
+        if required_phrase not in instructions:
+            fail(f'{role_path.relative_to(workspace)}: Rollenverbot fehlt: {required_phrase}')
+    if execution_class != 'CRITICAL_REVIEW':
+        for required_phrase in ('ESCALATION_REQUIRED', 'Security', 'permissions', 'privacy', 'migration', 'shared contract'):
+            if required_phrase not in instructions:
+                fail(f'{role_path.relative_to(workspace)}: Eskalationsvertrag fehlt: {required_phrase}')
+    elif 'Do not edit files' not in instructions:
+        fail(f'{role_path.relative_to(workspace)}: Critical Review muss Änderungen verbieten')
+    disabled_tools = {str(tool) for tool in (role.get('disabled_tools') or [])}
+    tools_config = role.get('tools') if isinstance(role.get('tools'), dict) else {}
+    bash_block = tools_config.get('bash') if isinstance(tools_config.get('bash'), dict) else {}
+    if read_only:
+        if not {'edit', 'write_file'}.issubset(disabled_tools):
+            fail(f'{role_path.relative_to(workspace)}: read-only Rolle muss edit und write_file deaktivieren')
+        if bash_block.get('permission') != 'ask':
+            fail(f'{role_path.relative_to(workspace)}: read-only Rolle muss bash auf permission=ask begrenzen')
+    elif disabled_tools:
+        fail(f'{role_path.relative_to(workspace)}: Schreibrolle darf keine Tools deaktivieren (erbt die Session-Sandbox)')
+
+vibe_reviewer_path = vibe_agents_dir / 'reviewer.toml'
+with vibe_reviewer_path.open('rb') as handle:
+    vibe_reviewer_role = tomllib.load(handle)
+if vibe_reviewer_role.get('agent_type') != 'subagent':
+    fail('.vibe/agents/reviewer.toml: agent_type muss subagent sein')
+if 'approval-review support role only' not in require_string(vibe_reviewer_role.get('description'), '.vibe/agents/reviewer.toml: description'):
+    fail('Vibe-reviewer muss auf die Freigabeprüfungs-Rolle begrenzt sein')
+vibe_reviewer_model_alias = require_string(vibe_reviewer_role.get('active_model'), '.vibe/agents/reviewer.toml: active_model')
+if vibe_reviewer_model_alias not in vibe_model_aliases:
+    fail('.vibe/agents/reviewer.toml: active_model muss einen Alias aus .vibe/config.toml verwenden')
+if vibe_model_settings[vibe_reviewer_model_alias]['thinking'] != 'high':
+    fail('.vibe/agents/reviewer.toml: Freigabeprüfung braucht high thinking')
+vibe_reviewer_model = vibe_model_aliases[vibe_reviewer_model_alias]
+if not mistral_model_pattern.fullmatch(vibe_reviewer_model):
+    fail('.vibe/agents/reviewer.toml: ungültiger Mistral-Modellbezeichner')
+configured_models.append((vibe_reviewer_model, vibe_config_path))
+vibe_models.append(vibe_reviewer_model)
+vibe_reviewer_instructions = require_string(vibe_reviewer_role.get('instructions'), '.vibe/agents/reviewer.toml: instructions')
+for required_phrase in ('Read the applicable AGENTS.md', 'Do not execute ROUTINE', 'Do not edit files', 'spawn subagents'):
+    if required_phrase not in vibe_reviewer_instructions:
+        fail(f'.vibe/agents/reviewer.toml: Freigabegrenze fehlt: {required_phrase}')
+vibe_reviewer_disabled = {str(tool) for tool in (vibe_reviewer_role.get('disabled_tools') or [])}
+if not {'edit', 'write_file'}.issubset(vibe_reviewer_disabled):
+    fail('.vibe/agents/reviewer.toml: read-only Rolle muss edit und write_file deaktivieren')
+if len(set(vibe_models)) < 2:
+    fail('Vibe-Rollen brauchen getrennte Modelle für mechanische und anspruchsvolle Arbeit')
+if vibe_models[0] == vibe_models[2]:
+    fail('ROUTINE- und COMPLEX-Vibe-Rolle müssen unterschiedliche Modelle nutzen')
+if vibe_models[1] != vibe_models[2]:
+    fail('STANDARD und COMPLEX müssen dasselbe aktuelle große Modell mit abgestuften Denkstufen nutzen')
+if vibe_model_aliases[coordinator_alias] != vibe_models[1]:
+    fail('Vibe Coordinator und STANDARD müssen dasselbe aktuelle große Modell nutzen')
 
 for required_phrase in (
     '## KI-Ausführungsrouting',
@@ -713,6 +882,9 @@ for required_phrase in (
     'ESCALATION_REQUIRED',
     'nicht selbst ausführen',
     'bereits gültig klassifiziert',
+    'Mistral Vibe',
+    '`.vibe/config.toml`',
+    '`.vibe/agents/`',
 ):
     if required_phrase not in parent_text:
         fail(f'Root-AGENTS.md: Routingvertrag fehlt: {required_phrase}')
@@ -769,6 +941,8 @@ while IFS=$'\t' read -r path kind app_id required_skills; do
         for required_skill in "${skills[@]}"; do
             control_files+=(".agents/skills/$required_skill/SKILL.md")
         done
+    elif [[ "$kind" == 'library' ]]; then
+        control_files+=(README.md CHANGELOG.md LICENSE .gitignore)
     elif [[ "$kind" == 'product-docs' ]]; then
         control_files+=("docs/DELIVERY-GATE.md")
     elif [[ "$kind" == 'tool' || "$kind" == 'evidence' ]]; then

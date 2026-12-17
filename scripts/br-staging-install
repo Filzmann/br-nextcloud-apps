@@ -13,7 +13,7 @@ active_reader='betriebsrat_acceptance'
 app_mode() {
     case "$1" in
         brstunden|brtop) printf '%s\n' candidate ;;
-        localbase|orgsuite) printf '%s\n' runtime-mirror ;;
+        orgsuite) printf '%s\n' runtime-mirror ;;
         *) echo "Nicht freigegebene App-ID: $1" >&2; exit 2 ;;
     esac
 }

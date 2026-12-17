@@ -2,28 +2,42 @@
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/.." && pwd)"
-catalog="$workspace/localbase/resources/flz-product-catalog.json"
+catalog="$workspace/orgsuite/resources/flz-product-catalog.json"
 reader="$workspace/scripts/read-flz-product-catalog.php"
 
 [[ -f "$catalog" ]] || { echo 'Kanonischer FLZ-Produktkatalog fehlt.' >&2; exit 1; }
 [[ -f "$reader" ]] || { echo 'Maschinenlesbarer FLZ-Produktkatalog-Reader fehlt.' >&2; exit 1; }
 
+# Kanonische Katalogquelle ist ausschließlich OrgSuite; LocalBase ist kein Bundle-Bestandteil mehr.
+
 php "$reader" validate >/dev/null
 mapfile -t products < <(php "$reader" products)
-expected=(flzcalendar flzplaner flzurlaub flzroom flzrecruitment flzbqplanung)
-[[ "${products[*]}" == "${expected[*]}" ]] || { echo 'FLZ-Produktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
+expected_products=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut flz_organization flz_permission_matrix flz_data_protection)
+[[ "${products[*]}" == "${expected_products[*]}" ]] || { echo 'FLZ-Produktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
+
+# Navigation: alle menüfähigen Produkte der Suite flz (flz_organization ist admin-only und menü-frei, MKT-SUITE-02)
+mapfile -t navigation < <(php "$reader" menu-products flz)
+expected_navigation=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut)
+[[ "${navigation[*]}" == "${expected_navigation[*]}" ]] || { echo 'FLZ-Navigationsproduktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
+
+# Datenschutz-Suite (ds): Governance-Apps sind eigene Suite, nicht Teil der FLZ-Navigation.
+mapfile -t ds_navigation < <(php "$reader" menu-products ds)
+expected_ds_navigation=(flz_permission_matrix flz_data_protection)
+[[ "${ds_navigation[*]}" == "${expected_ds_navigation[*]}" ]] || { echo 'DS-Navigationsproduktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
 
 mapfile -t full_suite < <(php "$reader" full-suite)
-expected_full=(localbase orgsuite flzcalendar flzplaner flzurlaub flzroom flzrecruitment)
+expected_full=(orgsuite flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flz_akut flz_organization flz_permission_matrix flz_data_protection)
 [[ "${full_suite[*]}" == "${expected_full[*]}" ]] || { echo 'Vollständige Suite enthält nicht alle katalogisierten Apps.' >&2; exit 1; }
 
 mapfile -t bundle_products < <(php "$reader" bundle-products)
-[[ "${bundle_products[*]}" == 'flzcalendar flzplaner flzurlaub flzroom flzrecruitment' ]] || { echo 'Nicht freigegebene Produkte gelangen in Produktbundles.' >&2; exit 1; }
+[[ "${bundle_products[*]}" == 'flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flz_akut flz_organization' ]] || { echo 'Freigegebene und ausgeschlossene Produktbundles weichen vom Katalogvertrag ab.' >&2; exit 1; }
 
 mapfile -t recruitment_bundle < <(php "$reader" product-bundle flzrecruitment)
-[[ "${recruitment_bundle[*]}" == 'localbase orgsuite flzrecruitment' ]] || { echo 'Recruitment-Produktbundle ist falsch zusammengesetzt.' >&2; exit 1; }
+[[ "${recruitment_bundle[*]}" == 'orgsuite flzrecruitment' ]] || { echo 'Recruitment-Produktbundle ist falsch zusammengesetzt.' >&2; exit 1; }
+mapfile -t acute_bundle < <(php "$reader" product-bundle flz_akut)
+[[ "${acute_bundle[*]}" == 'orgsuite flz_akut' ]] || { echo 'Akut-Produktbundle ist falsch zusammengesetzt.' >&2; exit 1; }
 if php "$reader" product-bundle flzbqplanung >/dev/null 2>&1; then
-    echo 'BQ-Planer besitzt vor seiner Releasefreigabe unerwartet ein Produktbundle.' >&2
+    echo 'flzbqplanung besitzt vor seiner Releasefreigabe unerwartet ein Produktbundle.' >&2
     exit 1
 fi
 
@@ -31,8 +45,17 @@ for product in "${products[@]}"; do
     route="$(php "$reader" field "$product" route)"
     route_suffix="${route#"$product".}"
     route_name="${route_suffix/./#}"
-    if ! grep -Fq "'name' => '$route_name'" "$workspace/$product/appinfo/routes.php"; then
+    # Rebrand 29.11.2026: App-ID flzrooms liegt im Repo-Pfad flzroom
+    repo_dir="$product"; [[ "$product" == flzrooms ]] && repo_dir=flzroom
+    if ! rg -q -- "'name'[[:space:]]*=>[[:space:]]*'$route_name'" "$workspace/$repo_dir/appinfo/routes.php"; then
         echo "Katalogroute ist in $product nicht vorhanden: $route" >&2
+        exit 1
+    fi
+done
+
+for product in "${navigation[@]}"; do
+    if [[ "$(php "$reader" field "$product" menu)" != 'true' ]]; then
+        echo "Katalogisiertes FLZ-Navigationsprodukt ist nicht menüfähig: $product" >&2
         exit 1
     fi
 done
@@ -49,7 +72,7 @@ for consumer in \
 done
 
 for document in flz-full-suite/README.md flz-full-suite/docs/ARCHITECTURE.md flz-full-suite/docs/INSTALLATION.md; do
-    for product in "${products[@]}"; do
+    for product in "${bundle_products[@]}"; do
         if ! grep -Fq "$product" "$workspace/$document"; then
             echo "Katalogisiertes Produkt fehlt in öffentlicher Dokumentation: $document -> $product" >&2
             exit 1

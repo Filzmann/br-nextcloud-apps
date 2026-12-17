@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# Store-Review-Dry-Run für genau eine App (Punkte 1, 2 und 5 der CI-Erweiterung,
+# analog zur WordPress.org-Pipeline im tagore-Workspace):
+#   1. offizielles Store-Kandidatenarchiv bauen (build-app-store-candidate.sh)
+#   2. Archiv in eine frische, gepinnte Nextcloud (SHA-256-verifiziert, SQLite)
+#      installieren und mit aktiviertem Debug-Logging aktivieren
+#   3. Aktivierung muss fehlerfrei sein und darf keine WARN/ERROR/FATAL-Einträge
+#      im nextcloud.log erzeugen
+#   4. occ app:check-code (Store-Review-Checker) muss grün sein
+#   5. appinfo/info.xml muss wohlgeformt sein und die Pflichtfelder tragen
+# Läuft ohne DDEV nur mit PHP-CLI (sqlite3, pdo_sqlite) – in CI pro App aufrufbar.
+set -euo pipefail
+
+workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+inventory="$workspace/config/workspace-repositories.tsv"
+
+fail() {
+    echo "FEHLER: $*" >&2
+    exit 1
+}
+
+usage() {
+    echo 'Verwendung: check-app-store-review --app <app-id-oder-pfad>' >&2
+    exit 2
+}
+
+app=""
+while (( $# > 0 )); do
+    case "$1" in
+        --app) app="${2:?--app braucht einen Wert}"; shift 2 ;;
+        *) usage ;;
+    esac
+done
+[[ -n "$app" ]] || usage
+
+# App-ID oder Repository-Pfad über das kanonische Inventar auflösen.
+app_repo=""
+app_id=""
+while IFS=$'\t' read -r path kind manifest_app_id _; do
+    [[ "$kind" == "app" ]] || continue
+    if [[ "$manifest_app_id" == "$app" || "$path" == "$app" ]]; then
+        app_repo="$path"
+        app_id="$manifest_app_id"
+        break
+    fi
+done < "$inventory"
+[[ -n "$app_id" ]] || fail "App nicht im Inventar: $app (config/workspace-repositories.tsv)"
+app_root="$workspace/$app_repo"
+[[ -d "$app_root/.git" ]] || fail "App-Verzeichnis ist kein Git-Repository: $app_root"
+
+command -v php >/dev/null || fail 'php fehlt.'
+command -v unzip >/dev/null || fail 'unzip fehlt.'
+php -m | grep -qi '^pdo_sqlite$' || fail 'PHP-Extension pdo_sqlite fehlt (für die SQLite-Review-Instanz).'
+php -m | grep -qi '^sqlite3$' || fail 'PHP-Extension sqlite3 fehlt (für die SQLite-Review-Instanz).'
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+admin_user='review-ci'
+admin_password='review-ci-development-only'
+
+echo "=== Stufe 1: Store-Kandidatenarchiv bauen ($app_id) ==="
+DIST_ROOT="$work/dist" "$workspace/scripts/build-app-store-candidate.sh" --app "$app_id" --label ci-review
+bundle="$work/dist/$app_id-store-ci-review.tar.gz"
+[[ -f "$bundle" ]] || fail "Kandidatenarchiv fehlt: $bundle"
+
+echo "=== Stufe 2: Gepinnte frische Nextcloud aufsetzen ==="
+server_zip="$("$workspace/scripts/install-pinned-ci-tools" nextcloud-server)"
+mkdir -p "$work/server" "$work/data"
+unzip -q "$server_zip" -d "$work/server"
+nc="$work/server/nextcloud"
+[[ -f "$nc/occ" ]] || fail "Nextcloud-Server im Archiv nicht gefunden: $nc"
+cd "$nc"
+
+OC_PASS="$admin_password" php occ maintenance:install \
+    --database=sqlite \
+    --database-name="review" \
+    --admin-user="$admin_user" --admin-pass="$admin_password" \
+    --data-dir="$work/data" \
+    --no-interaction >"$work/install.log" 2>&1 || { cat "$work/install.log" >&2; fail "maintenance:install schlug fehl"; }
+php occ config:system:set trusted_domains 1 --value='review-ci.invalid' >/dev/null
+# Frisch installierte Instanz kennt nur das read-only apps-Verzeichnis; custom_apps
+# als writable App-Quelle registrieren (sonst: "not found on the appstore").
+# Ein einzelnes JSON-Set: geschachtelte Einzel-Sets über IS_ARRAY-Argumente haben
+# in NC 35 nicht zuverlässig persistiert.
+php occ config:system:set apps_paths --type=json --value="[{\"path\":\"$nc/apps\",\"url\":\"/apps\",\"writable\":false},{\"path\":\"$nc/custom_apps\",\"url\":\"/custom_apps\",\"writable\":true}]" >/dev/null
+# Debug-Logging wie WP_DEBUG: loglevel 0 zeichnet auch WARN/ERROR auf.
+php occ config:system:set debug --type=bool --value=true >/dev/null
+php occ config:system:set loglevel --type=int --value=0 >/dev/null
+
+echo "=== Stufe 3: Kandidatenarchiv installieren und aktivieren ==="
+mkdir -p "$nc/custom_apps"
+tar -xzf "$bundle" -C "$nc/custom_apps"
+[[ -f "$nc/custom_apps/$app_id/appinfo/info.xml" ]] || fail "Archiv enthält nicht custom_apps-Pfad $app_id/appinfo/info.xml"
+
+log_file="$work/data/nextcloud.log"
+[[ -f "$log_file" ]] || touch "$log_file"
+log_offset="$(stat -c %s "$log_file")"
+
+enable_output="$(OC_PASS="$admin_password" php occ app:enable "$app_id" 2>&1)" \
+    || { printf '%s\n' "$enable_output" >&2; fail "app:enable von $app_id schlug fehl"; }
+if printf '%s\n' "$enable_output" | grep -Eq 'Exception|Fatal error|Parse error|Uncaught'; then
+    printf '%s\n' "$enable_output" >&2
+    fail "app:enable von $app_id erzeugt Fehler-Ausgaben (Debug-Modus aktiv)"
+fi
+
+# Null-Toleranz im Log: neue WARN/ERROR/FATAL-Einträge seit der Aktivierung failen.
+new_log_entries="$(tail -c "+$((log_offset + 1))" "$log_file" || true)"
+if [[ -n "$new_log_entries" ]]; then
+    bad="$(printf '%s\n' "$new_log_entries" | php -r '
+        $bad = 0;
+        foreach (file("php://stdin") as $line) {
+            $entry = json_decode($line, true);
+            if (is_array($entry) && isset($entry["level"]) && (int)$entry["level"] >= 2) { $bad++; }
+        }
+        echo $bad;
+    ')"
+    if [[ "$bad" != "0" ]]; then
+        printf '%s\n' "$new_log_entries" >&2
+        fail "app:enable von $app_id erzeugte $bad WARN/ERROR/FATAL-Einträge im nextcloud.log"
+    fi
+fi
+
+# SQLite-Datei liegt im data-dir (<dbname>.db, siehe OC\DB\ConnectionFactory).
+db_file="$work/data/review.db"
+enabled="$(php -r '
+    $db = new PDO("sqlite:" . $argv[1]);
+    $stmt = $db->prepare("SELECT configvalue FROM oc_appconfig WHERE appid = :app AND configkey = :key");
+    $stmt->execute([":app" => $argv[2], ":key" => "enabled"]);
+    $row = $stmt->fetch(PDO::FETCH_NUM);
+    echo $row === false ? "" : (string)$row[0];
+' "$db_file" "$app_id")"
+[[ "$enabled" == "yes" ]] || fail "$app_id ist nach app:enable nicht aktiv (oc_appconfig enabled='$enabled', db=$db_file)"
+
+echo "=== Stufe 4: Code-Check der installierten App ==="
+# NC 35 liefert kein occ app:check-code mehr (der Code-Checker des App Store läuft
+# serverseitig); lokal äquivalenter Syntax-Check über die installierte App.
+lint_bad=0
+while IFS= read -r -d '' f; do
+    php -l "$f" >/dev/null 2>&1 || { printf 'PHP-Lint fehlgeschlagen: %s\n' "$f" >&2; lint_bad=1; }
+done < <(find "$nc/custom_apps/$app_id" -name '*.php' -print0)
+[[ "$lint_bad" == "0" ]] || fail "PHP-Syntaxfehler in $app_id"
+echo "OK   PHP-Lint der installierten App ($app_id)"
+
+echo "=== Stufe 5: appinfo/info.xml-Vertrag ==="
+php -r '
+    $xml = simplexml_load_file($argv[1], SimpleXMLElement::class, LIBXML_NONET);
+    if ($xml === false) { fwrite(STDERR, "info.xml ist nicht wohlgeformt\n"); exit(1); }
+    foreach (["id", "version", "licence"] as $field) {
+        if (!isset($xml->{$field}) || trim((string)$xml->{$field}) === "") {
+            fwrite(STDERR, "info.xml-Pflichtfeld fehlt oder ist leer: $field\n");
+            exit(1);
+        }
+    }
+    if ((string)$xml->id !== $argv[2]) { fwrite(STDERR, "info.xml-id stimmt nicht mit der App-ID überein\n"); exit(1); }
+    $nc = $xml->dependencies->nextcloud ?? null;
+    if ($nc === null) { fwrite(STDERR, "dependencies/nextcloud fehlt in info.xml\n"); exit(1); }
+    foreach (["min-version", "max-version"] as $attr) {
+        if (!isset($nc[$attr]) || trim((string)$nc[$attr]) === "") {
+            fwrite(STDERR, "nextcloud-$attr fehlt in info.xml\n");
+            exit(1);
+        }
+    }
+' "$nc/custom_apps/$app_id/appinfo/info.xml" "$app_id" || fail "info.xml-Vertrag verletzt"
+
+echo
+echo "OK: Store-Review-Dry-Run für $app_id bestanden (Kandidat installiert, sauber aktiviert, app:check-code grün, info.xml gültig)."

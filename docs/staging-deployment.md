@@ -4,13 +4,13 @@
 
 Jeder neue Work Order, Candidate, aktive Deployment-Marker und jede
 Acceptance-Evidence bindet genau eine Ziel-ID. `teamcloud` ist das
-autoritative Staging-Ziel für `localbase`, `orgsuite` und alle `flz_*`-
+autoritative Staging-Ziel für `orgsuite` und alle `flz_*`-
 beziehungsweise `flz...`-Apps. `br-staging` bezeichnet
 `https://staging.betriebsrat-ad.de` und ist das autoritative Ziel für
 `brstunden` und `brtop`. Eine Abnahme oder Integrationsfreigabe von einem
 anderen Ziel wird auch bei identischem Commit und Build-Digest verworfen.
 
-`localbase` und `orgsuite` dürfen für die Laufzeitabhängigkeiten der BR-Apps
+`orgsuite` darf für die Laufzeitabhängigkeiten der BR-Apps
 zusätzlich als exakt gepinnter Mirror nach `br-staging` installiert werden.
 Der Workflow verlangt dafür den vollständigen, autoritativ auf `teamcloud`
 ausgestellten Candidate mit dessen unveränderlichem Source-Commit,
@@ -22,6 +22,17 @@ Der zentrale Candidate-Workflow startet den BR-Mirror erst, nachdem dasselbe
 Candidate-Artefakt erfolgreich auf dem autoritativen Teamcloud-Ziel
 bereitgestellt wurde; manuell angegebene Branch- oder Tag-Refs sind kein
 zulässiger Mirror-Ersatz.
+
+Der Candidate-Workflow löst Intake-Origin und autoritative Ziel-ID gemeinsam
+aus dem exakt registrierten Repository-/App-ID-Paar auf. `brstunden` und
+`brtop` verwenden
+`https://acceptance.staging.betriebsrat-ad.de/api/candidate-intake` mit
+`br-staging`; alle Teamcloud-Apps verwenden
+`https://teamcloud.simonbeyer.de/api/candidate-intake` mit `teamcloud`.
+Unbekannte oder gekreuzte Repository-/App-ID-Paare werden vor Checkout und
+Paketbau verworfen. Die vom jeweiligen Acceptance-Service zurückgegebene
+Ziel-ID muss exakt der vorab aufgelösten Ziel-ID entsprechen; auch ein anderes
+grundsätzlich registriertes Ziel darf kein Deployment auslösen.
 
 Nur die lokale Workflow-Prüfung erhält diese Candidate-Bindung. Das
 BR-Server-Gate wird im Modus `runtime-mirror` ausdrücklich ohne
@@ -39,7 +50,7 @@ Variablen `STAGING_SSH_USER` und `STAGING_GATE_COMMAND` eingerichtet werden.
 Das eigene Forced-Command-Gate `br-staging` ruft den generischen Installer
 ausschließlich mit `--staging-target br-staging` auf. BRStunden und BRTop
 benötigen dabei immer die vollständige Candidate-Bindung und erzeugen einen
-zielgebundenen v2-Marker. LocalBase und OrgSuite passieren dasselbe Gate nur
+zielgebundenen v2-Marker. OrgSuite passiert dasselbe Gate nur
 ohne Candidate-, Deployment- und Build-ID; Gate und Wrapper lehnen eine
 solche Bindung für Runtime-Mirror vor dem Installationsaufruf ab. Der
 vorhandene Teamcloud-Acceptance-Service bleibt auf `--staging-target
@@ -124,10 +135,27 @@ automatische Prüfungen → READY → Candidate → Staging-Deployment
 
 Die wiederverwendbaren Workflows liegen im Parent-Repository unter
 `.github/workflows/candidate-staging.yml` und
-`.github/workflows/deploy-staging.yml`. Die zwölf App-Repositories starten den
+`.github/workflows/deploy-staging.yml`. Die vierzehn App-Repositories starten den
 ersten nur über ihren erfolgreichen Candidate-`workflow_run`. Paketierung,
 OIDC-Intake, Prüfsummenprüfung, Installation und Rollbacklogik bleiben dadurch
 zentral gepflegt.
+
+`flz_organization` und `flz_akut` sind mit ihren kanonischen Repositorynamen
+als autoritative Teamcloud-Apps registriert. Resolver, Deploymentparameter,
+Teamcloud-SSH-Gate und Installationswrapper prüfen diese Zuordnung; keine
+der beiden Apps ist als BR-Runtime-Mirror freigegeben. Vor ihrem ersten
+Deployment müssen die geprüften Gate- und Wrapperdateien administrativ auf
+dem Server installiert und die entsprechenden Caller im Harness registriert
+sein.
+
+Die Paketierung übernimmt für `flzurlaub` zusätzlich dessen gesperrtes,
+namespace-isoliertes Kategorie-A-PHP-Runtimebundle unter
+`vendor/flz-shared`. Der Paketvertrag verlangt die vollständige freigegebene
+Dateimenge sowie den app-lokalen Lock- und Composer-Namespace. Zusätzliche
+Dateien, Entwicklungsverzeichnisse und Symlinks im Bundle verhindern den
+Paketbau. Andere Vendorbestände bleiben ausgeschlossen. Diese Prüfung
+begrenzt den ausgelieferten Bestand; die reproduzierbare Erzeugung und die
+fachliche Consumerprüfung erfolgen weiterhin in den App-/Bibliothekstests.
 
 ## Sicherheits- und Betriebsvertrag
 
@@ -159,7 +187,7 @@ Zuvor werden die externen GitHub-Repositories auf ihre bereits in Metadaten
 und CI verwendeten kanonischen Slugs umbenannt: `nextcloud-adcalendar` nach
 `nextcloud-flzcalendar`, `nextcloud-adplaner` nach `nextcloud-flzplaner`,
 `nextcloud-adurlaub` nach `nextcloud-flzurlaub`, `nextcloud-adroom` nach
-`nextcloud-flzroom`, `nextcloud-recruitment` nach
+`nextcloud-flzrooms`, `nextcloud-recruitment` nach
 `nextcloud-flzrecruitment`, `nextcloud-filzmann-permission-matrix` nach
 `nextcloud-flz-permission-matrix` und `ad-suite` nach `flz-full-suite`.
 Für `flzbqplanung` und `flz_data_protection`, deren lokale Repositories noch
@@ -184,13 +212,13 @@ Apps vollständig deaktiviert und entfernt:
 - `filzmann_data_protection` → `flz_data_protection`
 - `filzmann_permission_matrix` → `flz_permission_matrix`
 
-Weil auch gemeinsame LocalBase-Verträge, AppConfig-Schlüssel und Schemaquellen
-technisch umbenannt wurden, umfasst der Clean Install außerdem `localbase` und
-`orgsuite`. Bevor neue Apps installiert werden, muss belegt sein, dass keine
+Weil auch gemeinsame Verträge, AppConfig-Schlüssel und Schemaquellen
+technisch umbenannt wurden, umfasst der Clean Install außerdem `orgsuite`.
+Bevor neue Apps installiert werden, muss belegt sein, dass keine
 alte App-ID, kein alter App-Code und kein altes App-Schema beziehungsweise
 AppConfig-Fragment mehr als aktive Quelle verwendet wird. Der bevorzugte Weg
 ist deshalb ein frischer Staging-Baseline-Stand von Nextcloud statt einer
-unvollständigen Einzelbereinigung. Erst danach werden `localbase`,
+unvollständigen Einzelbereinigung. Erst danach werden
 `flz_data_protection`, `flz_permission_matrix`, die neuen FLZ-Fachapps
 einschließlich des weiterhin nur für Staging vorgesehenen `flzbqplanung` und
 – ab zwei aktiven FLZ-Produkten – `orgsuite` frisch installiert. Beide
@@ -204,12 +232,11 @@ Nach dem belegten Entfernen aller Altquellen werden die neuen Apps in dieser
 Reihenfolge installiert und jeweils vollständig geprüft, bevor der nächste
 Schritt freigegeben wird:
 
-1. `localbase`
-2. `flz_data_protection`
-3. `flz_permission_matrix`
-4. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`
-5. `flzbqplanung` ausschließlich als nicht releasefähiges Staging-Produkt
-6. `orgsuite`, sobald mindestens zwei FLZ-Fachprodukte aktiv sind
+1. `flz_data_protection`
+2. `flz_permission_matrix`
+3. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`
+4. `flzbqplanung` ausschließlich als nicht releasefähiges Staging-Produkt
+5. `orgsuite`, sobald mindestens zwei FLZ-Fachprodukte aktiv sind
 
 Die Reihenfolge ist ein Deploymentvertrag, keine neue Laufzeitabhängigkeit:
 optionale Provider bleiben optional und fehlende Fachapps bleiben ein gültiger
@@ -610,8 +637,8 @@ Allowlist. So verweist kein App-Workflow zwischenzeitlich auf einen noch nicht
 vorhandenen wiederverwendbaren Workflow und ein anderer Branch erhält keine
 OIDC-Berechtigung.
 
-Der erste kontrollierte BR-Lauf spiegelt zunächst die bereits auf Teamcloud
-autoritativen LocalBase- und OrgSuite-Candidates ohne BR-Marker. Danach wird
+Der erste kontrollierte BR-Lauf spiegelt zunächst den bereits auf Teamcloud
+autoritativen OrgSuite-Candidate ohne BR-Marker. Danach wird
 `brstunden` als erster autoritativer BR-Candidate installiert und abgenommen;
 `brtop` folgt erst nach diesem Nachweis. Der erste autoritative Lauf erfolgt
 mit genau einer BR-App und muss folgende Nachweise liefern:

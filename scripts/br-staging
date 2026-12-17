@@ -60,7 +60,7 @@ require_acl_tools() {
 app_mode() {
     case "$1" in
         brstunden|brtop) printf '%s\n' candidate ;;
-        localbase|orgsuite) printf '%s\n' runtime-mirror ;;
+        orgsuite) printf '%s\n' runtime-mirror ;;
         *) fail "Nicht freigegebene App-ID: $1" ;;
     esac
 }

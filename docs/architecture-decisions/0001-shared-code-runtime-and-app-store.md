@@ -8,17 +8,27 @@
 - Ergänzung erster Kategorie-B-Pilot: 2026-09-06
 - Ergänzung Provider-Lifecycle des ersten Piloten: 2026-09-07
 - Ergänzung Veröffentlichungs- und LocalBase-Zielrichtung: 2026-09-26
+- Ergänzung eigenständiger Organisationsprovider: 2026-11-14
 - Geltungsbereich: Parent-Workspace, alle neu angelegten Apps sowie alle
   künftigen Shared-Code-, Cross-App- und Veröffentlichungsentscheidungen
-- Teilweise umgesetzt: der öffentliche LocalBase-Organisationsvertrag V1 mit
-  `flz_permission_matrix` als erstem Consumer einschließlich
-  In-place-Update, Provider-Deaktivierung, -Entfernung, -Wiederinstallation
-  und Rückbau auf einen Stand ohne V1; die übrige LocalBase-Migration bleibt
-  offen
+- Umsetzungsstand 2026-11-28: Die Kategorie-A/B/C-Migration und der
+  LocalBase-Runtime-Rückbau sind abgeschlossen. `flz_organization`,
+  `flz_permission_matrix` und `flz_data_protection` besitzen die jeweiligen
+  Kategorie-B-Verträge; `flz_shared` wird app-lokal gebündelt. Der
+  Produktkatalog gehört OrgSuite, Testwerkzeuge liegen im Parent unter
+  `test-harness/`. Der vollständige Installations-/Lifecycle- und
+  Delivery-Nachweis bleibt ein gesondertes Gate; der Code-Rückbau allein
+  belegt keine Auslieferungsfreigabe. Siehe
+  [Änderungsbericht 2026-11-28](../change-report-2026-11-28.md).
 
 ## Kontext und Belegstatus
 
-`localbase` ist im aktuellen Arbeitsbaum weder nur Bibliothek noch nur
+Die folgende Bestandsaufnahme und die spätere Komponentenmatrix beschreiben
+den historischen Ausgangsstand vom August 2026. Ihre damaligen offenen
+Migrationspunkte sind durch den oben datierten Umsetzungsstand abgelöst;
+die verbindlichen Kategorie-A/B/C- und App-Store-Regeln gelten weiterhin.
+
+`localbase` war im damaligen Arbeitsbaum weder nur Bibliothek noch nur
 Laufzeitdienst. Die App mischt technische Hilfen, Browser-Basisklassen,
 test-only Werkzeuge, öffentliche Cross-App-Events, organisationsweite
 Konfiguration, Cache, Hintergrundjob, Administration, Navigation und
@@ -40,20 +50,20 @@ versioniert. Die Statusangaben bedeuten:
 
 ## Verifizierter Ist-Zustand
 
-### Eigener LocalBase-Lebenszyklus
+### Eigener LocalBase-Lebenszyklus (historisch — Ist-Zustand bei der Inventarisierung, vor dem Rückbau am 28. November 2026; die genannten LocalBase-Pfade existieren danach nicht mehr)
 
-| Eigenschaft | Befund | Status und Beleg |
+| Eigenschaft | Befund (Stand bei Inventarisierung) | Status und Beleg |
 | --- | --- | --- |
-| Nextcloud-App | Eigene App-ID `localbase`, Version, Repository, Namespace und Nextcloud-Kompatibilitätsbereich | verifiziert: `localbase/appinfo/info.xml` |
-| Datenbanktabellen | Keine eigene Fach- oder Cachetabelle gefunden | verifiziert: `localbase/lib/Migration/Version000001Date202607220001.php` registriert nur einen Job; Suche in `localbase/lib` findet kein `createTable` |
-| Migration | Eine Migration registriert den Kalenderjob additiv | verifiziert: `localbase/lib/Migration/Version000001Date202607220001.php` |
-| Hintergrundjob | Tägliche Aktualisierung des laufenden und der zwei folgenden Kalenderjahre | verifiziert: `localbase/appinfo/info.xml`, `localbase/lib/BackgroundJob/RefreshHolidayCalendarJob.php` |
-| Gemeinsam gespeicherte Daten | Kalenderkontext, Feiertagsjahre, Organisationsdefinition, Peerfreigaben und Demo-Kontoregister liegen in `IAppConfig`; persönliche Adminanordnung liegt in `IUserConfig` | verifiziert: `localbase/lib/Calendar/CalendarContextSettingsService.php`, `HolidayCalendarCacheStore.php`, `localbase/lib/Organization/FlzOrganizationSettingsService.php`, `FlzSuiteAdminSettingsService.php`, `localbase/lib/Service/DemoAccountProvisioningService.php`, `FlzSuiteAdminLayoutService.php` |
-| Öffentliche Laufzeitdienste | PHP-Klassen unter `OCA\LocalBase`, Event-/Capability-Verträge und per DI konsumierte Services | verifiziert: `localbase/docs/architecture.md` sowie Consumerstellen unten |
-| Capabilities | Keine Nextcloud-`ICapability` in `info.xml`; vorhanden ist ein eigener öffentlicher Eventvertrag für Integrationsfähigkeiten | verifiziert: `localbase/lib/Integration/IntegrationCapabilityQueryEvent.php`, `FlzIntegrationCapabilities.php`, `IntegrationCapabilityService.php` |
-| Benutzeroberfläche | Organisationseditor mit CSS, JavaScript, Template und Settings-Adaptern | verifiziert: `localbase/templates/organization-admin.php`, `localbase/js/admin/organization-admin.js`, `localbase/css/organization-admin.css`, `localbase/lib/Settings/StandaloneOrganizationAdmin.php` |
-| Routen und API | Fünf geschützte Adminrouten für Lesen, Kalenderkontext, Organisation, Freigaben und persönliches Layout | verifiziert: `localbase/appinfo/routes.php`, `localbase/lib/Controller/FlzSuiteAdminApiController.php` |
-| Externer Dienst | OpenHolidays-Adapter ohne Schlüssel, mit LocalBase-Cache und Fehlerzuständen | verifiziert: `localbase/lib/Calendar/OpenHolidaysClient.php`, `HolidayCalendarService.php` |
+| Nextcloud-App | Eigene App-ID `localbase`, Version, Repository, Namespace und Nextcloud-Kompatibilitätsbereich | verifiziert in `localbase/appinfo/info.xml` (heute registrierungsfreie Hülle 0.13.0) |
+| Datenbanktabellen | Keine eigene Fach- oder Cachetabelle gefunden | verifiziert: damalige Migration registrierte nur einen Job; kein `createTable` im damaligen LocalBase-lib-Verzeichnis |
+| Migration | Eine Migration registrierte den Kalenderjob additiv | historisch: damalige Migration `Version000001Date202607220001` |
+| Hintergrundjob | Tägliche Aktualisierung des laufenden und der zwei folgenden Kalenderjahre | historisch: damaliger `RefreshHolidayCalendarJob` |
+| Gemeinsam gespeicherte Daten | Kalenderkontext, Feiertagsjahre, Organisationsdefinition, Peerfreigaben und Demo-Kontoregister lagen in `IAppConfig`; persönliche Adminanordnung in `IUserConfig` | historisch: damalige Calendar-/Organization-/Service-Klassen im damaligen LocalBase-lib-Verzeichnis |
+| Öffentliche Laufzeitdienste | PHP-Klassen unter `OCA\LocalBase`, Event-/Capability-Verträge und per DI konsumierte Services | historisch: damalige LocalBase-Architekturdokumentation sowie Consumerstellen unten; heute liegen die Verträge in `flz_organization`/`flz_permission_matrix`/`flz_data_protection` |
+| Capabilities | Keine Nextcloud-`ICapability` in `info.xml`; eigener öffentlicher Eventvertrag für Integrationsfähigkeiten | historisch: damalige Integration-Event-Klassen im damaligen LocalBase-lib-Verzeichnis |
+| Benutzeroberfläche | Organisationseditor mit CSS, JavaScript, Template und Settings-Adaptern | historisch: damalige Template-/JS-/CSS-/Settings-Dateien in LocalBase |
+| Routen und API | Fünf geschützte Adminrouten für Lesen, Kalenderkontext, Organisation, Freigaben und persönliches Layout | historisch: damalige Routen-Datei und Admin-Controller in LocalBase |
+| Externer Dienst | OpenHolidays-Adapter ohne Schlüssel, mit LocalBase-Cache und Fehlerzuständen | historisch: damalige OpenHolidays-/Holiday-Klassen im damaligen LocalBase-lib-Verzeichnis |
 
 Es gibt damit keine LocalBase-eigenen Tabellen, aber sehr wohl zentralen
 persistenten Zustand und einen eigenständigen Laufzeit- und Update-Lebenszyklus.
@@ -66,7 +76,7 @@ persistenten Zustand und einen eigenständigen Laufzeit- und Update-Lebenszyklus
 | `brtop` | API-Responder, Modelltrait, Logger, Gruppenservice sowie LocalBase-JavaScript | `brtop/lib/Controller/ApiController.php`, `lib/Model/Meeting.php`, `lib/Service/BrtopLogger.php`, `lib/Service/BrGroupsService.php`, `templates/index.php` |
 | `flzplaner` | technische PHP-/JS-Bausteine, Organisationsdefinition/-persistenz, Demokonten, Navigation und Capability-Event | `flzplaner/lib/Controller/ApiController.php`, `lib/Store/TeamSettingsStore.php`, `lib/Service/PlanerDemoPackService.php`, `lib/Listener/StandaloneNavigationListener.php`, `templates/index.php` |
 | `brstunden` | API-Responder, Modelltrait, Logger, Gruppenservice und LocalBase-JavaScript | `brstunden/lib/Controller/ApiController.php`, `lib/Model/HourEntry.php`, `lib/Service/BrStundenLogger.php`, `lib/Service/BrGroupsService.php`, `templates/index.php` |
-| `flz_permission_matrix` | optionaler Organisationssnapshot über `OCA\\LocalBase\\PublicApi\\V1`; eigenständiger Test-Runner und Nextcloud-Navigation | `flz_permission_matrix/lib/Service/OrganizationSnapshotService.php`, `flz_permission_matrix/tests/run.php`, `flz_permission_matrix/lib/Listener/StandaloneNavigationListener.php` |
+| `flz_permission_matrix` | optionaler Organisationssnapshot über `OCA\\FlzOrganization\\PublicApi\\V1`; eigenständiger Test-Runner und Nextcloud-Navigation | `flz_permission_matrix/lib/Service/OrganizationSnapshotService.php`, `flz_permission_matrix/tests/run.php`, `flz_permission_matrix/lib/Listener/StandaloneNavigationListener.php` |
 | `flzcalendar` | Organisations-/Rechteverträge, Kalender-/Abwesenheits-/Konflikt-Events, Feiertage, Demo-/Navigation-/Capability-Dienste und LocalBase-JavaScript | `flzcalendar/lib/Service/CalendarAccessService.php`, `lib/Service/AbsenceService.php`, `lib/Listener/ScheduleConflictQueryListener.php`, `lib/Controller/ApiController.php`, `templates/index.php` |
 | `flzurlaub` | Organisations-/Rechteverträge, Abwesenheitsprovider, Konflikt-Consumer, Feiertage, Demo-/Navigation-/Capability-Dienste und LocalBase-JavaScript | `flzurlaub/lib/Service/VacationAccessService.php`, `lib/Listener/AbsenceQueryListener.php`, `lib/Service/VacationService.php`, `lib/Service/HolidayCalendarService.php`, `templates/index.php` |
 | `orgsuite` | Produktkatalog, LocalBase-Template/Assets, LocalBase-Admin-API | `orgsuite/lib/Controller/EntryController.php`, `lib/Listener/NavigationListener.php`, `lib/Settings/Admin.php`, `orgsuite/tests/http-smoke.sh` |
@@ -79,11 +89,14 @@ LocalBase-Repository, beispielsweise `flzcalendar/tests/run.php`,
 `orgsuite/tests/EntryControllerTest.php`. Das ist eine Entwicklungs- und
 Testkopplung, keine auslieferbare Produktionsabhängigkeit.
 
-Der Parent-Releasecode liest LocalBase-Interna direkt:
-`scripts/read-flz-product-catalog.php` lädt
-`localbase/lib/Catalog/FlzProductCatalog.php`, und
+Der Parent-Releasecode liest den FLZ-Produktkatalog ausschließlich aus
+OrgSuite: `scripts/read-flz-product-catalog.php` lädt
+`orgsuite/lib/Catalog/FlzProductCatalog.php` und
 `scripts/build-flz-full-suite-release.sh` liest
-`localbase/resources/flz-product-catalog.json`. Diese Quellbaumkopplung ist für
+`orgsuite/resources/flz-product-catalog.json`. (Datierte Änderung 28. November
+2026: Zuvor lud der Reader die damalige LocalBase-Katalogklasse; mit
+dem LocalBase-Retirement aus den Bundles ist OrgSuite die alleinige
+Katalogquelle.) Diese Quellbaumkopplung ist für
 den internen Suite-Build belegt, aber kein zulässiges Modell für ein
 eigenständiges App-Store-Archiv.
 
@@ -101,7 +114,7 @@ LocalBase-Template, LocalBase-Routen und die interne Produktkatalogdatei.
 Die fünf im Produktkatalog als `product` und `standalone` geführten Apps
 `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment` sind die
 verifizierten Kandidaten für getrennte Produktveröffentlichungen
-(`localbase/resources/flz-product-catalog.json`,
+(`orgsuite/resources/flz-product-catalog.json`,
 `flz-full-suite/docs/ARCHITECTURE.md`). Die BR-Apps besitzen derzeit ebenso wie die
 übrigen Workspace-Apps kein freigegebenes öffentliches Store-Ziel. Eine
 spätere Veröffentlichung bleibt eine gesonderte Entscheidung je App;
@@ -117,7 +130,8 @@ App-Store-Kandidaten. Diese Aufnahme verschiebt weder BQ-Fachcode nach
 LocalBase noch ersetzt sie die ausstehenden Datenschutz-, Rechte- und
 Integrationsnachweise der Fachapp.
 
-Die aktuelle FLZ-Lieferung ist ein privates Multi-App-Produktbundle: jedes
+Historischer Lieferstand vor dem Rückbau vom 2026-11-28: Die FLZ-Lieferung
+war ein privates Multi-App-Produktbundle: jedes
 Fachproduktbundle enthält LocalBase, OrgSuite und das Fachprodukt
 (`flz-full-suite/docs/INSTALLATION.md`, `scripts/build-flz-full-suite-release.sh`). Das ist
 kein einzelnes offizielles App-Store-Paket. Die Fachapps importieren zur
@@ -137,6 +151,23 @@ Deinstallation von LocalBase würde außerdem gemeinsam gespeicherte AppConfig,
 Adminoberfläche, Cache und Job betreffen. Update- und Rollbackfähigkeit sind
 deshalb erst nach expliziter Vertragsversionierung und sauber getesteten
 Installationskombinationen belegbar.
+
+Geltender Stand vom 2026-11-28: LocalBase wurde vollständig aus der Runtime
+und den Bundles entfernt. Produktbundles enthalten das gewählte Fachprodukt
+und OrgSuite; weitere fachlich benötigte Kategorie-B-Provider sind vor
+Auslieferung über den geprüften Installationsvertrag nachzuweisen. Der
+kanonische FLZ-Produktkatalog liegt nun in
+`orgsuite/resources/flz-product-catalog.json` mit app-lokaler
+Reader-Klasse `OCA\OrgSuite\Catalog\FlzProductCatalog`; die Parent-Skripte
+lesen ausschließlich diese Quelle (ggf. per `FLZ_PRODUCT_CATALOG_FILE`
+übersteuerbar). `flz_organization` hostet die öffentliche
+`PublicApi\V1`-Schnittstelle (OrganisationSnapshot, CalendarContext,
+HolidayCalendar, AbsenceQuery, ScheduleConflict, IntegrationCapabilities),
+über die ehemalige LocalBase-Events konsumieren; `flz_shared` ist die
+gebundelte Kategorie-A-Bibliothek (`OCA\<App>\Vendor\Filzmann\Shared`).
+Standalone-Navigation, Berechtigungsmatrix und Demo-Packs sind app-lokal.
+Sobald kein Consumer mehr `OCA\LocalBase` in lib/appinfo/templates/js
+referenziert, wird der LocalBase-Retirement-Schritt (Phase 8) ausgelöst.
 
 ## Entscheidung
 
@@ -334,6 +365,12 @@ Für jede App mit Ziel „offizieller Nextcloud App Store“ gilt:
 7. Der private App-Signaturschlüssel ist weder Codex noch dem normalen
    Entwicklungsworkflow zugänglich. Signierung und endgültige Veröffentlichung
    sind getrennte, ausdrücklich menschlich freizugebende Delivery-Ereignisse.
+8. Vor der Veröffentlichung im offiziellen Nextcloud App Store ist der Rebrand
+   der betroffenen App abgeschlossen: App-ID, öffentlicher Name und die in der
+   app-eigenen Umbenennungsmatrix festgelegten technischen Identifier sind
+   umgestellt, das Paket enthält keine gemischte alte/neue Produktidentität.
+   (Entschieden durch Simon, 29. November 2026; Beleg ROOM-STORE-02/04 in
+   `flzroom/docs/store-readiness.md`.)
 
 Der Releaseworkflow unterscheidet ausdrücklich:
 
@@ -479,18 +516,16 @@ Store-Release hängt nie von einer halb abgeschlossenen Entkopplung ab.
 
 Umgesetzt und verbindlich ist das Entscheidungs- und Releasemodell. Ebenfalls
 verbindlich ist, dass neue Apps nicht automatisch von LocalBase abhängen.
-Der erste Kategorie-B-Schritt ist technisch umgesetzt: LocalBase projiziert
-seine kanonische Organisationskonfiguration über
-`OCA\\LocalBase\\PublicApi\\V1` Version `1.0`; die Berechtigungsmatrix prüft
-Aktivierung und Version vor der Klassenauflösung und bleibt bei fehlendem,
-älterem oder fehlerhaftem Provider fail-closed funktionsfähig. Der reale
-Contract, Fresh Installs mit und ohne LocalBase sowie Deaktivierung, Entfernung
-und Wiederinstallation des aktuellen V1- und eines älteren Providers ohne V1
-sind auf Nextcloud 34 nachgewiesen. Zusätzlich ist das In-place-Update von
-LocalBase `0.12.0-dev.1` auf `0.12.0-dev.2` mit unverändertem synthetischem
-Organisationszustand und weiterhin funktionsfähiger Matrix grün. Offen bleiben
-die Paketextraktion, Namespace-Isolierung, die übrigen öffentlichen API-Grenzen
-sowie die Lifecycle-Nachweise der weiteren Consumer.
+Der erste Kategorie-B-Pilot über LocalBase ist technisch einschließlich seines
+Nextcloud-34-Lifecycle-Nachweises abgeschlossen. Im aktuellen Arbeitsbaum
+stellt die eigenständige Laufzeit-App `flz_organization` den öffentlichen
+Vertrag `OCA\\FlzOrganization\\PublicApi\\V1` Version `1.0` bereit. Die
+Berechtigungsmatrix prüft Aktivierung und Version vor der Klassenauflösung und
+bleibt bei fehlendem, älterem oder fehlerhaftem Provider fail-closed. Die
+app-lokalen Provider- und Consumer-Contract-Tests sind grün; der reale
+Installations-, Deaktivierungs-, Entfernungs- und Wiederinstallationsnachweis
+für `flz_organization` ist noch offen. Offen bleiben außerdem die weiteren
+Kategorie-A-/B-Migrationen und die Lifecycle-Nachweise der übrigen Consumer.
 
 Öffentliche App-Store-Veröffentlichungen sind derzeit nicht freigegeben und
 werden später je App einzeln entschieden. Das strategische LocalBase-Ziel ist
@@ -515,3 +550,71 @@ Quellcodekopien in Consumer-Repositories, Submodule, Composer-Path-Repositories
 als Produktion, direkte Fremdtabellenzugriffe, zyklische App-Abhängigkeiten,
 eine Basis-App nur für Hilfsfunktionen und oberflächliche Grep-Gates mit
 irreführendem Grünurteil.
+
+## ZM-04: Klassifikation Kapazitäts-/Fallbackplanung (2026-11-28, entschieden durch Simon: Kategorie B)
+
+Die Kapazitäts-/Fallbackplanung (`flz_kapazitaet`, heute als explizites
+Navigationsziel in der OrgSuite geführt, noch ohne eigenes Repository im
+Inventar) wird nach diesem Vertrag wie folgt vorgeschlagen:
+
+- **Kategorie B: eigenständige Nextcloud-Laufzeit-App.** Kapazitätsplanung
+  besitzt fachliche Persistenz (Schicht- und Verfügbarkeitsdaten mit
+  Personenbezug), eigene Berechtigungslogik und mindestens einen
+  Background-/Konsistenzpfad. Sie ist damit kein Kandidat für eine gebündelte
+  Bibliothek (Kategorie A) und kein bewusst lokaler Code (Kategorie C).
+- **Kein Kategorie-A-Anteil in flz_shared ohne zweiten Consumer.** Reine
+  Value-Objects (z. B. Belegungsintervalle) dürfen erst extrahiert werden, wenn
+  mindestens zwei Apps sie semantisch gleich benötigen und der Vertrag
+  app-übergreifend testbar ist.
+- **Optionale Kopplung an bestehende Fachapps ausschließlich über öffentliche
+  Verträge:** Abwesenheits-/Konfliktdaten über `OCA\FlzOrganization\PublicApi\V1`
+  (AbsenceQuery/ScheduleConflict), Organisations- und BR-Rollen über die
+  V1-Snapshots; ein fehlender Provider ist ein gültiger Standalone-Zustand.
+- **Kein direkter Zugriff** auf Tabellen, Controller oder Assets anderer
+  Fachapps; keine still voraussgesetzte private App in einem Store-Paket.
+
+**Entscheidung 28.11.2026 (Simon):** Der Vorschlag ist freigegeben —
+`flz_kapazitaet` bleibt eigenständige Kategorie-B-Laufzeit-App; die Kopplung
+erfolgt ausschließlich über öffentliche V1-Verträge.
+
+## Datierte Änderung 28. November 2026 — FR-09 als verbindliche Regel geschlossen
+
+Externe oder Inter-App-HTTP-APIs folgen ab sofort verbindlich dieser Regel
+(Entscheidung Simon, 28. November 2026): Vor Veröffentlichung einer solchen
+API ist zu prüfen, ob ein Nextcloud-Standard (Events, Capabilities, OCS)
+genügt. Nur wenn nachweislich keiner genügt, wird ein versionierter
+OCS-/OpenAPI-Vertrag mit Autorisierung, Fehlersemantik und
+Kombinations-Contract-Tests freigegeben. App-lokale Events (z. B. ZM-07
+`ApplicationHiredEvent`) sind der bevorzugte Mechanismus und bleiben ohne
+HTTP-Vertrag.
+
+## Datierte Änderung 28. November 2026 — LocalBase vollständig zurückgebaut
+
+Nach Abschluss der Kategorie-A/B/C-Migration (alle Consumer auf
+`OCA\FlzOrganization\PublicApi\V1\*`, `OCA\FlzPermissionMatrix\PublicApi\V1\*`,
+`OCA\FlzDataProtection\PublicApi\V1\*` bzw. app-lokale Komponenten und
+`vendor/flz-shared` umgestellt; Freigabe Simon, 28. November 2026) wurde die
+Kategorie-B-Laufzeitapp `localbase` vollständig zurückgebaut: kein `lib/`, keine
+Registrierungen in `appinfo/info.xml`, keine Templates/JS/CSS/l10n/resources mehr
+(Version 0.13.0, PR nextcloud-localbase#12). LocalBase bleibt als Test-Harness
+(`tests/`, inkl. PhpTestRunner, js-runner, fake-dom, Coverage-Tooling) und leere
+Compat-Stage-App bestehen; der Workspace-Inventar-Eintrag wechselt auf `tool`.
+Damit ist die in diesem ADR verankerte Kategorie-B-Pilotrolle von `localbase`
+erledigt; künftige gemeinsame Bausteine entstehen nur noch als Kategorie-A-Bibliothek
+(`flz_shared`, gebündelt pro App) oder in einer fachlich zuständigen Kategorie-B-App.
+
+## Datierte Änderung 29. November 2026 — Rebrand vor Store-Veröffentlichung verbindlich
+
+Entschieden durch Simon am 29. November 2026: Vor der Veröffentlichung einer
+App im offiziellen Nextcloud App Store muss deren Rebrand abgeschlossen sein.
+Konkret heißt das: App-ID, öffentlicher Produktname und die in der
+app-eigenen Umbenennungsmatrix (ROOM-STORE-02) festgelegten technischen
+Identifier (Namespace, l10n-Domain, Routen, AppConfig-Keys, occ-Kommandos) sind
+umgestellt; das Releasepaket enthält keine gemischte alte/neue
+Produktidentität. Verbleibende Alt-Bezüge (z. B. Repository-URL vor dem
+Repo-Rename, öffentliche Vertrags-IDs wie Risk-Scopes) müssen dokumentiert
+und über ihre eigenen Cross-App-Freigaben umgestellt sein.
+
+Beleg: Rebranding `flzroom` → `flzrooms` (ROOM-STORE-04, PR nextcloud-flzrooms#23,
+29. November 2026). Gilt systemweit für jede App mit Store-Ziel; app-spezifische
+Store-Meilensteine liegen im jeweiligen App-`ROADMAP.md`.

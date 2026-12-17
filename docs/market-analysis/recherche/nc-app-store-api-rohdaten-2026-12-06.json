@@ -1,0 +1,1192 @@
+{
+ "meta": {
+  "abgerufenAm": "2026-12-06",
+  "quelle": "https://apps.nextcloud.com/api/v1/apps.json (Redirect zu garm2.nextcloud.com), Gesamtdatensatz",
+  "anzahlAppsImDatensatz": 1050,
+  "kategorienImDatensatz": [
+   "ai",
+   "customization",
+   "dashboard",
+   "files",
+   "games",
+   "integration",
+   "monitoring",
+   "multimedia",
+   "office",
+   "organization",
+   "search",
+   "security",
+   "social",
+   "tools",
+   "workflow"
+  ],
+  "hinweis": "API v1 exponiert keine Download-/Installationszahlen. Felder pro App: id, categories, translations, releases (version, licenses, platformVersionSpec, created, download), ratingOverall, ratingNumOverall, ratingRecent, ratingNumRecent, isFeatured, authors, website, issueTracker, userDocs, adminDocs, lastModified.",
+  "storeSeitenSchema": "https://apps.nextcloud.com/apps/<app-id>"
+ },
+ "shortlist": {
+  "absence": {
+   "id": "absence",
+   "name_en": "Absence",
+   "summary_en": "Vacation and sick-leave management for your whole company",
+   "desc_en": "Absence is a self-service leave-management app: employees apply for vacation, line managers approve or decline, and HR gets a company-wide overview with statistics and exports. Everything stays on your own server: who is off, who is sick and why they asked is never replicated to a third party, and there is no per-seat licence. There is also no second org chart to maintain: employees are your Nextcloud users, HR is a Nextcloud group, and line managers come from the `manager` account property your LDAP or Active Directory already fills in. **For employees** * 🌴 Apply for annual, sick, unpaid or special leave — or any leave type you define, with your own colours and rules * ⚖️ Full balance tracking: entitlement, used, pending, remaining and carry-over * 🗓️ The working-day count is prefilled from your availability and your country's public holidays — and stays editable * 👥 See which colleagues are already off while you are still choosing the dates * ⏳ A \"next break\" countdown, animated balance rings and monthly charts on a single screen **For line managers** * ✅ Approve in one click straight from the notification, without opening the app * 🔍 Coverage warnings when approving would l",
+   "categories": [
+    "organization",
+    "tools"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://github.com/nextcloud/absence",
+   "issueTracker": "https://github.com/nextcloud/absence/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Frank Karlitschek",
+   "created": "2026-11-13T14:56:20.966104Z",
+   "lastModified": "2026-12-04T21:39:47.228310Z",
+   "numReleases": 1,
+   "numStable": 1,
+   "latestStable": {
+    "version": "1.0.0-beta.11",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=34.0.0 <37.0.0",
+    "php": "*",
+    "created": "2026-12-04T21:39:47.204143Z",
+    "download": "https://github.com/nextcloud-releases/absence/releases/download/v1.0.0-beta.11/absence-v1.0.0-beta.11.tar.gz"
+   },
+   "supportedNC": [
+    ">=34.0.0 <37.0.0"
+   ],
+   "allVersions": [
+    "1.0.0-beta.11 (>=34.0.0 <37.0.0, 2026-12-04)"
+   ],
+   "screenshots": 8
+  },
+  "pto": {
+   "id": "pto",
+   "name_en": "PTO Tracker",
+   "summary_en": "Comprehensive PTO and vacation tracking for teams",
+   "desc_en": "Track and manage paid time off (PTO) with flexible policies, approval workflows, notifications, and calendar integration. Features: - Flexible PTO policies (unlimited, accrual-based, fixed annual) - Request submission and manager approval workflow - Full notification system (in-app bell notifications for all events) - Automatic calendar event creation when PTO is approved - Admin UI for policy assignment per user - Access control (users without policies can't access app) - Approval history view for managers - Permission-based navigation (approvals tab only for managers) - Dark mode compatible - Multiple leave types (vacation, sick, personal) - Request cancellation before approval - Secure (SQL injection, XSS, CSRF protection)",
+   "categories": [
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "",
+   "issueTracker": "https://github.com/SR-Coder/nextcloud-pto/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "JCR Labs",
+   "created": "2026-03-24T15:16:05.049717Z",
+   "lastModified": "2026-03-26T19:01:20.027833Z",
+   "numReleases": 3,
+   "numStable": 3,
+   "latestStable": {
+    "version": "1.1.0",
+    "licenses": [
+     "MIT"
+    ],
+    "platform": ">=32.0.0 <34.0.0",
+    "php": ">=8.2.0",
+    "created": "2026-03-26T19:01:20.023113Z",
+    "download": "https://github.com/SR-Coder/nextcloud-pto/releases/download/v1.1.0/pto-v1.1.0.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <34.0.0",
+    ">=33.0.0 <34.0.0",
+    ">=25.0.0 <29.0.0"
+   ],
+   "allVersions": [
+    "1.1.0 (>=32.0.0 <34.0.0, 2026-03-26)",
+    "1.0.0 (>=33.0.0 <34.0.0, 2026-03-25)",
+    "0.5.6 (>=25.0.0 <29.0.0, 2026-03-24)"
+   ],
+   "screenshots": 5
+  },
+  "empleados": {
+   "id": "empleados",
+   "name_en": "Empleados",
+   "summary_en": "Employee ERP for HR, documents, vacations, savings and time reports.",
+   "desc_en": "# Empleados — ERP and Human Resources Module for Nextcloud Empleados is an ERP-style Human Resources module built for Nextcloud. It allows organizations to manage employee information, departments, positions, teams, documents, vacations, absences, savings and time reports directly inside their private Nextcloud environment. The module is designed for companies that want more control over their internal processes, better data ownership and a customizable alternative to external HR SaaS platforms. ## Main Features ### Human Capital Management - Employee profiles with general, job, banking and personal information. - Support for RFC, IMSS and CURP fields. - Department, position and team assignment. - Partner, manager and employee structure. - Internal notes and employee history. - Centralized employee records. ### Documents - Employee document management inside Nextcloud Files. - Automatic employee folder creation. - Centralized storage under an `EMPLEADOS` folder. - Useful for records, memos, identification files and internal documentation. ### Vacations and Absences - Vacation and absence calendar. - Employee vacation history. - Anniversary-based vacation period management. - Vacati",
+   "categories": [
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://github.com/Destripador/empleados",
+   "issueTracker": "https://github.com/Destripador/empleados/issues",
+   "userDocs": "https://github.com/Destripador/empleados/wiki",
+   "adminDocs": "https://github.com/Destripador/empleados/blob/main/README.md",
+   "authors": "Luis Angel Alvarado Hernandez",
+   "created": "2025-05-09T07:43:29.147065Z",
+   "lastModified": "2026-08-11T01:39:12.791172Z",
+   "numReleases": 4,
+   "numStable": 4,
+   "latestStable": {
+    "version": "2.5.22",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=27.0.0 <35.0.0",
+    "php": "*",
+    "created": "2026-08-11T01:39:12.677950Z",
+    "download": "https://github.com/Destripador/empleados/releases/download/v2.5.22/empleados-v2.5.22.tar.gz"
+   },
+   "supportedNC": [
+    ">=27.0.0 <35.0.0",
+    ">=27.0.0 <34.0.0",
+    ">=27.0.0 <32.0.0",
+    ">=27.0.0 <31.0.0"
+   ],
+   "allVersions": [
+    "2.5.22 (>=27.0.0 <35.0.0, 2026-08-11)",
+    "2.4.4 (>=27.0.0 <34.0.0, 2026-07-15)",
+    "1.1.5 (>=27.0.0 <32.0.0, 2025-10-09)",
+    "1.0.1 (>=27.0.0 <31.0.0, 2025-05-09)"
+   ],
+   "screenshots": 2
+  },
+  "arbeitszeitcheck": {
+   "id": "arbeitszeitcheck",
+   "name_en": "WorkTimeCheck",
+   "name_de": "ArbeitszeitCheck",
+   "summary_en": "Working time tracking with configurable country profiles: clock-in, breaks, absences and reports on your Nextcloud",
+   "summary_de": "Arbeitszeit erfassen mit DACH-Profilen: ArbZG / AZG / ArG in Ihrer Nextcloud",
+   "desc_en": "# Clock in. Stay within the rules you set. ArbeitszeitCheck records clock-in, clock-out and breaks on the Nextcloud you already host. Pick a country profile for Germany (ArbZG), Austria (AZG/ARG) or Switzerland (ArG), match holiday regions, approve absences, run reports (including DATEV) and keep an audit log. Also listed as **WorkTimeCheck** in some Nextcloud App Store searches. **Free web app** (AGPL-3.0-or-later). Companion apps: https://nextcloud.software-by-design.de/ ## Why teams install it - **Start and stop work cleanly**: pauses, resume, manual entries with a reason - **Match your country**: DE / AT / CH profiles with Länder, Bundesländer or cantons - **See break and rest issues early**: technical checks against the profile you configured - **Run absences properly**: vacation, illness, special and unpaid leave with approval; entitlement modes and CSV import via `occ` - **Report what happened**: employee, team and manager views; overtime and absence reports; DATEV export - **Lock a month when you need to**: optional finalization with snapshot, hash and PDF; admin reopen with a reason - **Control access**: open to all users or allow-lists; Nextcloud admins keep access ## Cle",
+   "categories": [
+    "organization",
+    "tools"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "http://nextcloud.software-by-design.de",
+   "issueTracker": "https://github.com/aSoftwareByDesignRepository/nextcloud-arbeitszeitcheck/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Software by Design GbR",
+   "created": "2026-03-10T22:09:04.280040Z",
+   "lastModified": "2026-12-03T10:44:05.481544Z",
+   "numReleases": 5,
+   "numStable": 5,
+   "latestStable": {
+    "version": "1.13.1",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=32.0.0 <36.0.0",
+    "php": ">=8.1.0 <8.6.0",
+    "created": "2026-12-03T10:44:05.462683Z",
+    "download": "https://github.com/aSoftwareByDesignRepository/nextcloud-arbeitszeitcheck/releases/download/v1.13.1/arbeitszeitcheck-1.13.1.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <36.0.0",
+    ">=32.0.0 <35.0.0",
+    ">=32.0.0 <34.0.0",
+    ">=32.0.0 <37.0.0"
+   ],
+   "allVersions": [
+    "1.13.1 (>=32.0.0 <36.0.0, 2026-12-03)",
+    "1.6.14 (>=32.0.0 <35.0.0, 2026-08-24)",
+    "1.3.24 (>=32.0.0 <34.0.0, 2026-06-04)",
+    "1.2.6 (>=32.0.0 <37.0.0, 2026-04-24)",
+    "1.1.1 (>=32.0.0 <37.0.0, 2026-03-10)"
+   ],
+   "screenshots": 6
+  },
+  "attendance": {
+   "id": "attendance",
+   "name_en": "Attendance",
+   "name_de": "Anwesenheit",
+   "summary_en": "Collect RSVPs, check people in and see attendance by group – for rehearsals, trainings and meetings, all on your own server",
+   "summary_de": "Zu- und Absagen einsammeln, Anwesenheit abhaken, nach Gruppen auswerten – für Proben, Trainings und Sitzungen auf deinem Server",
+   "desc_en": "Know who is coming – to every rehearsal, training session and meeting. Attendance collects RSVPs up front, records who actually turned up at check-in, and breaks every response down by your Nextcloud groups. Made for choirs, orchestras, sports clubs, volunteer crews, congregations and every other group that needs to know not just how many are coming, but who. Free, open source, and every reply, attendance list and comment stays on your own server. ## Collecting replies - **One click:** Yes, No or Maybe, with an optional comment – drop \"Maybe\" for appointments that need a clear answer - **Attendance limit with a waitlist:** cap an appointment at a number of spots, extra yes-repliers queue up and move in when a spot frees - **Vacation:** members enter their absences, new appointments warn about people on vacation, and existing ones can be answered with \"No\" automatically – optionally written to a calendar - **Changed plans:** update or withdraw a reply any time before the appointment - **Quick-reply links:** answer straight from the notification email, no login needed - **Dashboard widget:** reply from the Nextcloud dashboard without opening the app - **Guests without an account:** i",
+   "categories": [
+    "dashboard",
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://anwesenheit.app",
+   "issueTracker": "https://github.com/luflow/attendance/issues",
+   "userDocs": "https://anwesenheit.app/docs",
+   "adminDocs": "",
+   "authors": "Florian Ludwig",
+   "created": "2025-08-26T13:10:45.673227Z",
+   "lastModified": "2026-11-27T18:01:40.880773Z",
+   "numReleases": 7,
+   "numStable": 7,
+   "latestStable": {
+    "version": "1.61.0",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=32.0.0 <36.0.0",
+    "php": ">=8.1.0",
+    "created": "2026-11-27T18:01:40.866519Z",
+    "download": "https://github.com/luflow/attendance/releases/download/v1.61.0/attendance.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <36.0.0",
+    ">=32.0.0 <35.0.0",
+    ">=31.0.0 <35.0.0",
+    ">=31.0.0 <34.0.0",
+    ">=31.0.0 <33.0.0",
+    ">=29.0.0 <32.0.0"
+   ],
+   "allVersions": [
+    "1.61.0 (>=32.0.0 <36.0.0, 2026-11-27)",
+    "1.57.0 (>=32.0.0 <35.0.0, 2026-10-18)",
+    "1.42.0 (>=31.0.0 <35.0.0, 2026-07-28)",
+    "1.39.1 (>=31.0.0 <34.0.0, 2026-05-16)",
+    "1.28.1 (>=31.0.0 <33.0.0, 2026-02-20)",
+    "1.7.0 (>=31.0.0 <33.0.0, 2025-11-29)",
+    "1.3.0 (>=29.0.0 <32.0.0, 2025-09-01)"
+   ],
+   "screenshots": 6
+  },
+  "worktime": {
+   "id": "worktime",
+   "name_en": "WorkTime",
+   "summary_en": "Arbeitszeiterfassung für Nextcloud",
+   "desc_en": "# WorkTime - Arbeitszeiterfassung für Nextcloud Gesetzeskonforme Arbeitszeiterfassung für kleine Unternehmen in Deutschland. ## Erfassung & Berechnung - **Zeiterfassung** mit Start, Ende und Pause - **Automatische Pausenberechnung** nach §4 ArbZG - **Überstundenkonto** mit Soll/Ist-Vergleich und Eintrittsdatum-Berücksichtigung - **Projektbezogene Erfassung** für bessere Auswertung - **Deutsche Feiertage** automatisch nach Bundesland ## Urlaub & Abwesenheiten - **Urlaubsverwaltung** mit Quoten-Validierung und Resturlaub-Anzeige - **Abwesenheiten**: Urlaub, Krankheit, Sonderurlaub, Freizeitausgleich - **Jahresübertrag** für Überstunden und Resturlaub vom Vorjahr — automatisch und manuell korrigierbar ## Reporting & Team - **Monatsübersicht** mit PDF-Export - **Team-Übersicht** für Vorgesetzte und HR-Manager - **Jahresübersicht** mit allen Mitarbeitern und Übertragswerten - **Audit-Log** für vollständiges Änderungsprotokoll (Admin/HR) ## Workflow & Genehmigung - **Rollenbasierte Berechtigungen** (Admin, HR-Manager, Supervisor, Employee) - **Genehmigungsworkflow** für Abwesenheiten mit eingebetteter Zeitanzeige - **Kontextuelle Hilfe** mit Info-Icons an allen relevanten Stellen ## Inte",
+   "categories": [
+    "office",
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "",
+   "issueTracker": "https://github.com/cpcMomentum/worktime/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Axel Deffner",
+   "created": "2026-02-23T20:48:12.071784Z",
+   "lastModified": "2026-12-06T18:11:48.386901Z",
+   "numReleases": 3,
+   "numStable": 3,
+   "latestStable": {
+    "version": "0.28.0",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=33.0.0 <36.0.0",
+    "php": ">=8.2.0",
+    "created": "2026-12-06T18:11:48.366489Z",
+    "download": "https://github.com/cpcMomentum/worktime/releases/download/v0.28.0/worktime-v0.28.0.tar.gz"
+   },
+   "supportedNC": [
+    ">=33.0.0 <36.0.0",
+    ">=32.0.0 <35.0.0",
+    ">=32.0.0 <34.0.0"
+   ],
+   "allVersions": [
+    "0.28.0 (>=33.0.0 <36.0.0, 2026-12-06)",
+    "0.23.0 (>=32.0.0 <35.0.0, 2026-09-21)",
+    "0.12.2 (>=32.0.0 <34.0.0, 2026-06-27)"
+   ],
+   "screenshots": 8
+  },
+  "zeitwerk": {
+   "id": "zeitwerk",
+   "name_en": "Zeitwerk",
+   "summary_en": "Arbeitszeiterfassung für Nextcloud",
+   "desc_en": "# Zeitwerk - Arbeitszeiterfassung für Nextcloud Gesetzeskonforme Arbeitszeiterfassung für kleine Unternehmen in Deutschland und der Schweiz. Eigenständig gepflegter Fork der App WorkTime ([cpcMomentum/worktime](https://github.com/cpcMomentum/worktime), Original von Axel Deffner), erweitert um Aussendienst-Spesen, Extern-Kilometer und persönliche Standard-Vorgaben. ## Erfassung & Berechnung - **Zeiterfassung** mit Start, Ende und Pause - **Automatische Pausenberechnung** nach §4 ArbZG - **Überstundenkonto** mit Soll/Ist-Vergleich und Eintrittsdatum-Berücksichtigung - **Projektbezogene Erfassung** für bessere Auswertung - **Persönliche Standard-Vorgaben**: Standard-Arbeitszeiten sowie — nach Admin-Freigabe — Standard-Projekt und Standard-Beschreibung als Vorbelegung neuer Einträge - **Feiertage** automatisch für 16 deutsche Bundesländer und 26 Schweizer Kantone ## Spesen & Kilometer - **Aussendienst-Spesen**: konfigurierbare Tagespauschale, sobald die Arbeitszeit auf Aussendienst-Projekten eine Stundenschwelle erreicht - **Extern-Kilometer**: tageweise Kilometer-Erfassung an externen Tagen (Extern-Projekt oder externer Abwesenheitstyp) mit konfigurierbarem Satz - **Auswertung inklusi",
+   "categories": [
+    "office",
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "",
+   "issueTracker": "https://github.com/lamanese/worktime/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Ahmad Gilbeau-Hammoud",
+   "created": "2026-07-17T12:22:28.036566Z",
+   "lastModified": "2026-09-24T16:16:21.208146Z",
+   "numReleases": 1,
+   "numStable": 1,
+   "latestStable": {
+    "version": "0.21.0",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=32.0.0 <35.0.0",
+    "php": ">=8.2.0",
+    "created": "2026-09-24T16:16:21.186337Z",
+    "download": "https://github.com/lamanese/worktime/releases/download/v0.21.0/zeitwerk-0.21.0.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <35.0.0"
+   ],
+   "allVersions": [
+    "0.21.0 (>=32.0.0 <35.0.0, 2026-09-24)"
+   ],
+   "screenshots": 8
+  },
+  "timeguardian": {
+   "id": "timeguardian",
+   "name_en": "TimeGuardian",
+   "name_de": "Zeit-Wächter",
+   "summary_en": "Working time tracking by QR code, with German working-time law (ArbZG) checks",
+   "summary_de": "Arbeitszeiterfassung per QR-Code mit Prüfung nach ArbZG",
+   "desc_en": "TimeGuardian records working time natively inside Nextcloud. Employees clock in and out by scanning a rotating QR code shown on a tablet at the entrance (kiosk). The phone is paired once by QR login and then only has a narrow punch-clock permission. * Rotating, HMAC-signed kiosk QR code (screenshots are useless) * Paired devices with revocable tokens (only the SHA-256 hash is stored) * Rules of the German Arbeitszeitgesetz: 10 h per day, 8 h notice, breaks (§ 4), 11 h rest (§ 5), Sundays (§ 9), 48 h per week * Time account with overtime balance, public holidays per federal state, part-time targets * Absence requests (vacation, sick, flex time, business trip) with approval and calendar entry * Correction requests with an append-only change log * Monthly timesheet PDF with employee confirmation and manager approval, ZIP export * Annual vacation account with pro rata entitlement, carry-over and expiry * Optional clocking in without the kiosk (home office, customer, business trip) * Projects and cost centres with project switch and hours per project * Live warnings by Nextcloud notification, weekly report for managers * Team overview for managers, CSV and JSON export, dashboard widget ",
+   "categories": [
+    "organization",
+    "tools"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://github.com/Mikweb2025-design/timeguardian",
+   "issueTracker": "https://github.com/Mikweb2025-design/timeguardian/issues",
+   "userDocs": "https://github.com/Mikweb2025-design/timeguardian#readme",
+   "adminDocs": "https://github.com/Mikweb2025-design/timeguardian/blob/main/docs/ADMIN.md",
+   "authors": "TimeGuardian contributors",
+   "created": "2026-11-23T10:12:48.474952Z",
+   "lastModified": "2026-12-01T19:28:20.618383Z",
+   "numReleases": 1,
+   "numStable": 1,
+   "latestStable": {
+    "version": "0.3.0",
+    "licenses": [
+     "agpl"
+    ],
+    "platform": ">=31.0.0 <36.0.0",
+    "php": ">=8.1.0",
+    "created": "2026-12-01T19:28:20.613824Z",
+    "download": "https://github.com/Mikweb2025-design/timeguardian/releases/download/v0.3.0/timeguardian-0.3.0.tar.gz"
+   },
+   "supportedNC": [
+    ">=31.0.0 <36.0.0"
+   ],
+   "allVersions": [
+    "0.3.0 (>=31.0.0 <36.0.0, 2026-12-01)"
+   ],
+   "screenshots": 6
+  },
+  "timesheet": {
+   "id": "timesheet",
+   "name_en": "Timesheet",
+   "name_de": "Arbeitszeitnachweis (Timesheet)",
+   "summary_en": "Timesheet tracking in Nextcloud with HR dashboard, overtime and export",
+   "summary_de": "Zeiterfassung in Nextcloud mit HR-Dashboard, Überstunden und Export",
+   "desc_en": "# Timesheet: Working time records in Nextcloud Timesheet gives employees a simple way to record their working hours. The app has a modern interface and is designed for small and medium-sized businesses in Germany. ## Recording working time - **Daily entries:** Record start time, end time, total break duration and comments. - **Automatic saving:** Changes are saved when an input field is left or Enter is pressed. ## Balances and timesheets - **Monthly overview:** View recorded working time, daily differences and the monthly balance together. - **Total balance:** Keep track of overtime and existing carryovers. - **Excel export:** Download working time records for a single month or a full calendar year as an XLSX file. ## Overview for HR - **Employee overview:** View balances, last complete entries and warnings in one place. - **HR statistics:** Compare actual and target hours over a chosen period with a bar chart and a detailed table. - **Individual view:** Open, edit and export an employee's working time entries. - **Personal settings:** Set the daily target and public holiday region for each employee. ## Warnings and reminders - **Identify unusual entries:** Receive warnings about ",
+   "categories": [
+    "tools"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "",
+   "issueTracker": "https://github.com/xilleruniversum/Arbeitszeitapp-Xiller/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "David Gun (www.xiller-academy.de)",
+   "created": "2025-11-26T12:15:09.183084Z",
+   "lastModified": "2026-11-30T08:25:20.040590Z",
+   "numReleases": 3,
+   "numStable": 3,
+   "latestStable": {
+    "version": "1.4.8",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=30.0.0 <35.0.0",
+    "php": ">=8.2.0 <8.6.0",
+    "created": "2026-11-30T08:25:20.031062Z",
+    "download": "https://github.com/xilleruniversum/Arbeitszeitapp-Xiller/releases/download/v1.4.8/timesheet-1.4.8-store.tar.gz"
+   },
+   "supportedNC": [
+    ">=30.0.0 <35.0.0",
+    ">=30.0.0 <34.0.0",
+    ">=30.0.0 <33.0.0"
+   ],
+   "allVersions": [
+    "1.4.8 (>=30.0.0 <35.0.0, 2026-11-30)",
+    "1.4.1 (>=30.0.0 <34.0.0, 2026-11-12)",
+    "1.1.6 (>=30.0.0 <33.0.0, 2026-02-13)"
+   ],
+   "screenshots": 3
+  },
+  "timesister": {
+   "id": "timesister",
+   "name_en": "TimeSister",
+   "name_de": "TimeSister",
+   "summary_en": "Master data, teams and permissions for the TimeSister time tracker on macOS",
+   "summary_de": "Stammdaten, Teams und Rechte für die Zeiterfassung TimeSister auf dem Mac",
+   "desc_en": "The server side of TimeSister, a time tracker for macOS: it stores master data such as people, locations, projects and clients as versioned records, checks permissions on the server and keeps calendar backups and the clients' status reports. Each team builds on one existing Nextcloud group, the team group. There are three roles, called Team Admin, Lead and User in every language: Team Admins are the group admins of the team group, the app keeps Lead and leaving the team. Every member names their time calendar once; the server reads it and hands the team's time entries out by role, so nobody shares a calendar. Leads and Team Admins offer Jobs – shares of a project or work package – to people of the team; the server checks volume and overlaps, and notifications tell who has to answer. The app creates no accounts and no calendars of its own; time entries stay in the users' CalDAV calendars. Only the hours of external persons that a Team Admin imports from a list live in the app's database. It requires the TimeSister Mac app, where master data, roles and backups are managed. On its own, the app only adds an admin section for teams and status.",
+   "categories": [
+    "organization",
+    "tools"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://bias.city/timesister",
+   "issueTracker": "https://github.com/bias-city/timesister-nextcloud/issues",
+   "userDocs": "",
+   "adminDocs": "https://bias.city/timesister",
+   "authors": "B/IAS – Basel Institut für angewandte Stadtforschung",
+   "created": "2026-10-02T13:12:30.071951Z",
+   "lastModified": "2026-12-06T11:00:25.602396Z",
+   "numReleases": 1,
+   "numStable": 1,
+   "latestStable": {
+    "version": "0.52.0",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=33.0.0 <36.0.0",
+    "php": ">=8.2.0",
+    "created": "2026-12-06T11:00:25.586285Z",
+    "download": "https://github.com/bias-city/timesister-nextcloud/releases/download/v0.52.0/timesister-0.52.0.tar.gz"
+   },
+   "supportedNC": [
+    ">=33.0.0 <36.0.0"
+   ],
+   "allVersions": [
+    "0.52.0 (>=33.0.0 <36.0.0, 2026-12-06)"
+   ],
+   "screenshots": 3
+  },
+  "worktimepunch": {
+   "id": "worktimepunch",
+   "name_en": "WorkTimePunch",
+   "summary_en": "Top-bar companion controls for the WorkTime app",
+   "desc_en": "Small companion app for WorkTime with guarded activation and Nextcloud top-bar controls.",
+   "categories": [
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://github.com/Bacaloo/WorkTimePunch",
+   "issueTracker": "https://github.com/Bacaloo/WorkTimePunch/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Mark Letford",
+   "created": "2026-07-15T18:32:51.430528Z",
+   "lastModified": "2026-09-12T15:46:58.397655Z",
+   "numReleases": 1,
+   "numStable": 1,
+   "latestStable": {
+    "version": "1.1.6",
+    "licenses": [
+     "AGPL-3.0-only"
+    ],
+    "platform": ">=32.0.0 <35.0.0",
+    "php": ">=8.2.0",
+    "created": "2026-09-12T15:46:58.378830Z",
+    "download": "https://github.com/Bacaloo/WorkTimePunch/releases/download/v1.1.6/worktimepunch-v1.1.6.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <35.0.0"
+   ],
+   "allVersions": [
+    "1.1.6 (>=32.0.0 <35.0.0, 2026-09-12)"
+   ],
+   "screenshots": 0
+  },
+  "done": {
+   "id": "done",
+   "name_en": "Done",
+   "name_de": "Done",
+   "summary_en": "Time tracking, projects and team workload in Nextcloud — see where your team's hours and money go.",
+   "summary_de": "Zeiterfassung, Projekte und Teamauslastung in Nextcloud – sehen Sie, wohin Zeit und Geld Ihres Teams fließen.",
+   "desc_en": "**Stop guessing where your team's time goes.** Done turns everyday time tracking into a clear picture of your projects, people and profitability, right inside your Nextcloud. No new SaaS account, no data leaving your server. Employee profiles are built from your Nextcloud users, so your team can start logging time in minutes. ## Why teams choose Done - 🔒 **Your data stays yours.** Everything lives in your own Nextcloud, not in someone else's cloud. - ⏱️ **Logging time takes seconds.** Quick entry, a fast time picker, repeating entries and remembered recent projects mean people actually keep their timesheets up to date. - 📊 **Reports without spreadsheets.** Look at effort by project, employee or period, and drill down from the big picture to single records. - 💰 **From hours to margin.** Link actual effort to labour cost, client price and extra expenses, so you know which projects really make money. - 🧩 **Pay only for what you use.** Start free and add modules as your processes grow. ## Free: everything you need to start - **Time tracking** by project and task, with comments and personal statistics - **Projects** with team members, roles, stages and custom fields - **Employees** ",
+   "categories": [
+    "integration",
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "",
+   "issueTracker": "https://github.com/the-done/done-nextcloud/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "The Done",
+   "created": "2025-11-06T05:33:43.092319Z",
+   "lastModified": "2026-11-26T07:16:02.368568Z",
+   "numReleases": 3,
+   "numStable": 3,
+   "latestStable": {
+    "version": "1.11.0",
+    "licenses": [
+     "MIT"
+    ],
+    "platform": ">=28.0.0 <36.0.0",
+    "php": ">=8.1.0",
+    "created": "2026-11-26T07:16:02.349857Z",
+    "download": "https://github.com/the-done/done-nextcloud/releases/download/v1.11.0/done.tar.gz"
+   },
+   "supportedNC": [
+    ">=28.0.0 <36.0.0",
+    ">=28.0.0 <34.0.0",
+    ">=28.0.0 <33.0.0"
+   ],
+   "allVersions": [
+    "1.11.0 (>=28.0.0 <36.0.0, 2026-11-26)",
+    "1.7.0 (>=28.0.0 <34.0.0, 2026-04-02)",
+    "1.5.0 (>=28.0.0 <33.0.0, 2026-01-22)"
+   ],
+   "screenshots": 10
+  },
+  "calendar_resource_management": {
+   "id": "calendar_resource_management",
+   "name_en": "Calendar Resource Management",
+   "summary_en": "Manage shared resources and find available meeting rooms in Calendar",
+   "desc_en": "Manage shared resources—including buildings, floors, meeting rooms, general resources, and vehicles—for use with Nextcloud Calendar. Find available rooms for selected time slots and choose an appropriate location when booking events.",
+   "categories": [
+    "office",
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 5,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "",
+   "issueTracker": "https://github.com/nextcloud/calendar_resource_management",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Hamza Mahjoubi; Nextcloud Groupware Team",
+   "created": "2022-09-06T10:59:27.333810Z",
+   "lastModified": "2026-11-30T23:31:55.976024Z",
+   "numReleases": 15,
+   "numStable": 15,
+   "latestStable": {
+    "version": "1.1.0",
+    "licenses": [
+     "agpl"
+    ],
+    "platform": ">=34.0.0 <36.0.0",
+    "php": ">=8.3.0 <8.6.0",
+    "created": "2026-11-30T23:31:55.964907Z",
+    "download": "https://github.com/nextcloud-releases/calendar_resource_management/releases/download/v1.1.0/calendar_resource_management-v1.1.0.tar.gz"
+   },
+   "supportedNC": [
+    ">=34.0.0 <36.0.0",
+    ">=31.0.0 <36.0.0",
+    ">=30.0.0 <34.0.0",
+    ">=28.0.0 <33.0.0",
+    ">=31.0.0 <35.0.0",
+    ">=28.0.0 <32.0.0",
+    ">=28.0.0 <31.0.0",
+    ">=26.0.0 <30.0.0",
+    ">=25.0.0 <29.0.0",
+    ">=25.0.0 <28.0.0"
+   ],
+   "allVersions": [
+    "1.1.0 (>=34.0.0 <36.0.0, 2026-11-30)",
+    "1.0.0-rc.2 (>=34.0.0 <36.0.0, 2026-08-25)",
+    "0.12.2 (>=31.0.0 <36.0.0, 2026-08-19)",
+    "0.11.1 (>=30.0.0 <34.0.0, 2026-05-18)",
+    "0.10.1 (>=28.0.0 <33.0.0, 2026-05-18)",
+    "0.12.1 (>=31.0.0 <35.0.0, 2026-05-15)",
+    "0.9.0 (>=28.0.0 <32.0.0, 2025-02-17)",
+    "0.9.0-beta.2 (>=28.0.0 <32.0.0, 2025-01-09)"
+   ],
+   "screenshots": 0
+  },
+  "roomvox": {
+   "id": "roomvox",
+   "name_en": "RoomVox",
+   "summary_en": "CalDAV-native room booking via any calendar app",
+   "desc_en": "RoomVox makes it easy to book and manage rooms in your organization. Whether it's meeting rooms, lecture halls, studios, or shared spaces — users simply add a room to their calendar event and RoomVox takes care of the rest. No separate booking portal needed. Rooms appear directly in the calendar app your team already uses. **For users:** * Book rooms directly from your calendar — no extra tools * Instant confirmation or automatic approval requests * Email notifications with calendar attachments **For admins:** * Full room management with groups, permissions, and availability rules * Auto-accept or manager approval workflow per room * Role-based access control (Viewer / Booker / Manager) * CSV import/export for easy migration from MS365/Exchange * Public REST API for displays, kiosks, and digital signage * Per-room email and SMTP configuration * Microsoft Exchange bidirectional sync **Compatible calendar clients:** * Nextcloud Calendar * Apple Calendar (iOS/macOS) * Microsoft Outlook * Mozilla Thunderbird * eM Client",
+   "categories": [
+    "office",
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://voxcloud.nl",
+   "issueTracker": "https://github.com/nextcloud/roomvox/issues",
+   "userDocs": "https://github.com/nextcloud/roomvox/blob/main/docs/user/overview.md",
+   "adminDocs": "https://github.com/nextcloud/roomvox/blob/main/docs/admin/guide.md",
+   "authors": "VoxCloud",
+   "created": "2026-02-19T12:28:49.462106Z",
+   "lastModified": "2026-12-03T08:05:50.001891Z",
+   "numReleases": 3,
+   "numStable": 3,
+   "latestStable": {
+    "version": "1.6.2",
+    "licenses": [
+     "agpl"
+    ],
+    "platform": ">=32.0.0 <36.0.0",
+    "php": ">=8.2.0",
+    "created": "2026-12-03T08:05:49.989353Z",
+    "download": "https://github.com/nextcloud/RoomVox/releases/download/v1.6.2/roomvox-1.6.2.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <36.0.0",
+    ">=32.0.0 <35.0.0",
+    ">=32.0.0 <34.0.0"
+   ],
+   "allVersions": [
+    "1.6.2 (>=32.0.0 <36.0.0, 2026-12-03)",
+    "1.4.0 (>=32.0.0 <35.0.0, 2026-08-30)",
+    "1.1.1 (>=32.0.0 <34.0.0, 2026-05-26)"
+   ],
+   "screenshots": 6
+  },
+  "quickbook": {
+   "id": "quickbook",
+   "name_en": "Quick Booking",
+   "name_de": "Quick Booking",
+   "summary_en": "One-page appointment booking for Calendar schedules, without the email confirmation step.",
+   "summary_de": "Terminbuchung auf einer einzigen Seite für die Terminpläne der Kalender-App, ohne den Bestätigungsschritt per E-Mail.",
+   "desc_en": "Quick Booking adds a public booking page for the appointment schedules you already have in the Calendar app. Requires the Calendar app. Visitors pick a date and time, enter their details, review and confirm on the same page. The appointment is booked immediately and the usual booking confirmation email (with .ics) is sent. * Share the usual Calendar booking link (\"Copy link\" in the Calendar app): it opens Quick Booking. * One-time appointment schedules: offer appointments on one or more chosen dates (e.g. parent-teacher conferences) instead of weekly. Create them in the Calendar app under \"One-time appointment schedules\". * Built-in rate limiting of bookings per visitor and per email address. * Self-check: verifies after every Calendar or Nextcloud update that it still works, and lets the booking link show the standard Calendar booking page when something breaks.",
+   "categories": [
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://github.com/jurjurijur/nextcloud-quickbook",
+   "issueTracker": "https://github.com/jurjurijur/nextcloud-quickbook/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "jurien",
+   "created": "2026-11-03T04:22:52.191547Z",
+   "lastModified": "2026-12-02T06:34:33.251962Z",
+   "numReleases": 1,
+   "numStable": 1,
+   "latestStable": {
+    "version": "0.7.0",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=32.0.0 <37.0.0",
+    "php": ">=8.2.0",
+    "created": "2026-12-02T06:34:33.242848Z",
+    "download": "https://github.com/jurjurijur/nextcloud-quickbook/releases/download/v0.7.0/quickbook-0.7.0.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <37.0.0"
+   ],
+   "allVersions": [
+    "0.7.0 (>=32.0.0 <37.0.0, 2026-12-02)"
+   ],
+   "screenshots": 4
+  },
+  "appointments": {
+   "id": "appointments",
+   "name_en": "Appointments",
+   "summary_en": "Book appointments into your calendar via secure online form.",
+   "desc_en": "Book appointments into your calendar via secure online form. Attendees can confirm or cancel their appointments via an email link.",
+   "categories": [
+    "office",
+    "organization",
+    "tools"
+   ],
+   "ratingOverall": 0.9444444444444444,
+   "ratingNumOverall": 9,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://www.srgdev.com/lab/nextcloud-appointments/",
+   "issueTracker": "https://github.com/SergeyMosin/Appointments/issues",
+   "userDocs": "https://github.com/SergeyMosin/Appointments#getting-started",
+   "adminDocs": "https://github.com/SergeyMosin/Appointments",
+   "authors": "Sergey Mosin",
+   "created": "2020-02-25T02:49:56.451297Z",
+   "lastModified": "2026-11-18T19:39:33.471616Z",
+   "numReleases": 24,
+   "numStable": 24,
+   "latestStable": {
+    "version": "2.9.0",
+    "licenses": [
+     "agpl"
+    ],
+    "platform": ">=33.0.0 <36.0.0",
+    "php": "*",
+    "created": "2026-11-18T19:39:33.461835Z",
+    "download": "https://raw.githubusercontent.com/SergeyMosin/Appointments/refs/tags/v2.9.0/build/artifacts/appstore/appointments.tar.gz"
+   },
+   "supportedNC": [
+    ">=33.0.0 <36.0.0",
+    ">=32.0.0 <35.0.0",
+    ">=32.0.0 <34.0.0",
+    ">=31.0.0 <33.0.0",
+    ">=29.0.0 <32.0.0",
+    ">=28.0.0 <31.0.0",
+    ">=28.0.0 <30.0.0",
+    ">=27.0.0 <30.0.0",
+    ">=26.0.0 <29.0.0",
+    ">=25.0.0 <28.0.0"
+   ],
+   "allVersions": [
+    "2.9.0 (>=33.0.0 <36.0.0, 2026-11-18)",
+    "2.7.4 (>=32.0.0 <35.0.0, 2026-06-17)",
+    "2.7.3 (>=32.0.0 <34.0.0, 2026-05-14)",
+    "2.6.2 (>=31.0.0 <33.0.0, 2025-11-20)",
+    "2.4.6 (>=29.0.0 <32.0.0, 2025-09-01)",
+    "2.3.5 (>=28.0.0 <31.0.0, 2024-12-19)",
+    "2.1.10 (>=28.0.0 <30.0.0, 2024-08-21)",
+    "2.1.8 (>=27.0.0 <30.0.0, 2024-07-29)"
+   ],
+   "screenshots": 3
+  },
+  "bookingcheck": {
+   "id": "bookingcheck",
+   "name_en": "BookingCheck",
+   "name_de": "BookingCheck",
+   "summary_en": "Sell seats, courses, timeslots and tickets: guest checkout, real payments, invoicing",
+   "summary_de": "Plätze, Kurse, Zeitfenster und Tickets verkaufen: Gäste-Checkout, echte Zahlungen, Rechnungsstellung",
+   "desc_en": "# Your capacity. Your checkout. Your data. BookingCheck turns Nextcloud into a bookable-capacity commerce system: one-off events, recurring course series and bookable timeslots with atomic seat reservation, guest checkout (no account needed), Mollie/Stripe payments, gapless invoicing with credit notes, QR tickets, and an email-OTP participant portal. Your customers' data stays on your server. No per-ticket commission, , no third-party attendee database. **Free web app** (AGPL-3.0-or-later). The official Android companions (Manager &amp; Scan) are licensed add-ons (seats). ## Why organizers install it - **Sell anything seat-shaped**: single events, recurring course series, bookable timeslots; capacity with atomic reservation, never oversold - **Guest checkout that converts**: buyers book without a Nextcloud account; email-OTP portal to manage their order afterwards - **Real payments**: Mollie and Stripe with webhook-confirmed state, refunds, vouchers and promo codes - **Books that close**: gapless invoice numbering with credit notes, e-invoice output and DATEV-compatible export - **Day-of-event covered**: QR tickets, wallet passes, check-in scan, roster and walk-up sales via the com",
+   "categories": [
+    "integration",
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://nextcloud.software-by-design.de",
+   "issueTracker": "https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Software by Design GbR",
+   "created": "2026-11-23T12:02:41.796619Z",
+   "lastModified": "2026-11-24T19:57:20.333536Z",
+   "numReleases": 1,
+   "numStable": 1,
+   "latestStable": {
+    "version": "0.10.5",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=32.0.0 <36.0.0",
+    "php": ">=8.2.0 <8.6.0",
+    "created": "2026-11-24T19:57:20.326578Z",
+    "download": "https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/releases/download/v0.10.5/bookingcheck-0.10.5.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <36.0.0"
+   ],
+   "allVersions": [
+    "0.10.5 (>=32.0.0 <36.0.0, 2026-11-24)"
+   ],
+   "screenshots": 6
+  },
+  "nextfleet": {
+   "id": "nextfleet",
+   "name_en": "NextFleet",
+   "name_de": "NextFleet",
+   "summary_en": "A logbook for your vehicles",
+   "summary_de": "Fahrtenbuch für Ihre Fahrzeuge",
+   "desc_en": "Keep the paperwork for your vehicles in your own Nextcloud: mileage, fuel and charging, costs, service and inspection dates, a trip log, and who has the car when. - **Odometer that adds up.** Readings are kept as history, not as a running total. Enter a distance and NextFleet derives the reading; enter what the dashboard actually says and that wins. - **Costs and consumption** in cents, millilitres and watt-hours — never rounded floats. The vehicle page shows the cost per 100 km and the total cost of ownership. - **Statistics** for all your vehicles or one, over a year, all time or the days you choose: the costs by category, the cost per 100 km over time, the consumption, a CO₂ estimate, and the distance by trip type and by driver. Trips, fill-ups, maintenance and expenses export as CSV. - **Reminders** for HU/AU, service or anything you name, by date or by distance, as notifications, a mail digest and a dashboard widget. - **Trip log** with the fields a German Fahrtenbuch needs, and the mileage claim for business trips, both printed from the browser. Other countries get a plain logbook. - **Give others access to a vehicle.** Let a user or a group in as viewer, driver or manager, a",
+   "categories": [
+    "organization",
+    "tools"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "",
+   "issueTracker": "https://github.com/typical42/next-fleet/issues",
+   "userDocs": "https://github.com/typical42/next-fleet/blob/main/docs/user/README.md",
+   "adminDocs": "https://github.com/typical42/next-fleet/blob/main/docs/admin/README.md",
+   "authors": "Johannes Kolb",
+   "created": "2026-10-07T17:19:39.341316Z",
+   "lastModified": "2026-11-26T06:26:38.760319Z",
+   "numReleases": 2,
+   "numStable": 2,
+   "latestStable": {
+    "version": "1.0.0",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=31.0.0 <36.0.0",
+    "php": "*",
+    "created": "2026-11-26T06:26:38.746405Z",
+    "download": "https://github.com/typical42/next-fleet/releases/download/v1.0.0/nextfleet-1.0.0.tar.gz"
+   },
+   "supportedNC": [
+    ">=31.0.0 <36.0.0",
+    ">=31.0.0 <35.0.0"
+   ],
+   "allVersions": [
+    "1.0.0 (>=31.0.0 <36.0.0, 2026-11-26)",
+    "0.4.0 (>=31.0.0 <35.0.0, 2026-10-15)"
+   ],
+   "screenshots": 5
+  },
+  "digitalsignage": {
+   "id": "digitalsignage",
+   "name_en": "Digital Signage",
+   "summary_en": "Display selectable calendars, weather and media widgets on public screens",
+   "desc_en": "Transform Nextcloud into a professional digital signage solution Display calendar events with optional descriptions, weather information and media slideshows (images and videos) on public screens without requiring login. Choose the visible widgets independently for each display preset and let the layout adapt automatically. Perfect for offices, schools, shared spaces and reception areas. **Key Features:** - **Calendar Integration** – Display upcoming events from multiple Nextcloud calendars - **Event Descriptions** – Optionally show sanitized calendar descriptions below events, limited to three lines - **Media Slideshows** – Automated playback of images (JPG, PNG, GIF, WebP) and videos (MP4, WebM, MOV, MKV) from Nextcloud folders - **Media Refresh Interval** – Configure how often displays check media folders for changes, in minutes - **Video Support** – Native HTML5 video playback with muted autoplay and automatic transitions - **Weather Information** – Real-time weather data and icons with a location configurable per display - **Display Locations** – Search locations with OpenStreetMap, automatically set weather coordinates and the matching timezone - **Customizable Appearance** –",
+   "categories": [
+    "multimedia",
+    "tools"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://github.com/lmaertin/nextcloud-digitalsignage",
+   "issueTracker": "https://github.com/lmaertin/nextcloud-digitalsignage/issues",
+   "userDocs": "https://github.com/lmaertin/nextcloud-digitalsignage#readme",
+   "adminDocs": "https://github.com/lmaertin/nextcloud-digitalsignage#configuration",
+   "authors": "Lukas Märtin",
+   "created": "2026-01-26T22:02:49.570071Z",
+   "lastModified": "2026-12-04T21:36:59.054261Z",
+   "numReleases": 4,
+   "numStable": 4,
+   "latestStable": {
+    "version": "0.9.6",
+    "licenses": [
+     "agpl"
+    ],
+    "platform": ">=25.0.0 <36.0.0",
+    "php": ">=7.4.0",
+    "created": "2026-12-04T21:36:59.034265Z",
+    "download": "https://github.com/lmaertin/nextcloud-digitalsignage/releases/download/v0.9.6/digitalsignage-0.9.6.tar.gz"
+   },
+   "supportedNC": [
+    ">=25.0.0 <36.0.0",
+    ">=24.0.0 <36.0.0",
+    ">=24.0.0 <35.0.0",
+    ">=24.0.0 <33.0.0"
+   ],
+   "allVersions": [
+    "0.9.6 (>=25.0.0 <36.0.0, 2026-12-04)",
+    "0.9.5 (>=24.0.0 <36.0.0, 2026-11-30)",
+    "0.8.12 (>=24.0.0 <35.0.0, 2026-09-25)",
+    "0.5.8 (>=24.0.0 <33.0.0, 2026-04-20)"
+   ],
+   "screenshots": 4
+  },
+  "shifts": {
+   "id": "shifts",
+   "name_en": "Shiftplan",
+   "summary_en": "App for organising Shifts",
+   "desc_en": "This app is deprecated. Click [here](https://github.com/csoc-de/Shifts/issues/87) for more info. There is an [alternative](https://github.com/csoc-de/shiftsnext) available. * **Interactions with the Nextcloud Calender app!** Easy integration into the existing Calender of Nextcloud. * **Manage and organize your Shifts System!** Customize your Shifts Model with different Shifttypes * **Separation of Users by different Nextcloud user Groups!** Divide your Workforce with different Skill-Levels More to come: * Further maturing of the app * Individualisation If you experience any issues or have any suggestions for improvement, please feel free to use the issue tracker.",
+   "categories": [
+    "office",
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://github.com/csoc-de/Shifts",
+   "issueTracker": "https://github.com/csoc-de/Shifts/-/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "CSOC",
+   "created": "2021-11-10T11:46:19.324769Z",
+   "lastModified": "2025-07-28T11:27:57.438063Z",
+   "numReleases": 5,
+   "numStable": 5,
+   "latestStable": {
+    "version": "1.9.11",
+    "licenses": [
+     "agpl"
+    ],
+    "platform": ">=25.0.0 <31.0.0",
+    "php": "*",
+    "created": "2025-07-28T11:27:57.425463Z",
+    "download": "https://github.com/csoc-de/Shifts/releases/download/v1.9.11/shifts-1.9.11.tar.gz"
+   },
+   "supportedNC": [
+    ">=25.0.0 <31.0.0",
+    ">=25.0.0 <30.0.0",
+    ">=25.0.0 <29.0.0",
+    ">=25.0.0 <28.0.0",
+    ">=25.0.0 <27.0.0"
+   ],
+   "allVersions": [
+    "1.9.11 (>=25.0.0 <31.0.0, 2025-07-28)",
+    "1.9.9 (>=25.0.0 <30.0.0, 2024-08-15)",
+    "1.9.8 (>=25.0.0 <29.0.0, 2024-05-10)",
+    "1.9.4 (>=25.0.0 <28.0.0, 2023-12-22)",
+    "1.9.1 (>=25.0.0 <27.0.0, 2023-07-31)"
+   ],
+   "screenshots": 1
+  },
+  "shiftsnext": {
+   "id": "shiftsnext",
+   "name_en": "Shifts Next",
+   "summary_en": "App for managing shifts",
+   "desc_en": "Manage your shifts and sync them to your calendar",
+   "categories": [
+    "office",
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://github.com/csoc-de/shiftsnext",
+   "issueTracker": "https://github.com/csoc-de/shiftsnext/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "CSOC",
+   "created": "2025-03-26T14:14:36.841236Z",
+   "lastModified": "2026-11-13T13:12:54.143560Z",
+   "numReleases": 7,
+   "numStable": 7,
+   "latestStable": {
+    "version": "2.12.0",
+    "licenses": [
+     "agpl"
+    ],
+    "platform": ">=31.0.0 <37.0.0",
+    "php": ">=8.3.0",
+    "created": "2026-11-13T13:12:54.136989Z",
+    "download": "https://github.com/csoc-de/shiftsnext/releases/download/v2.12.0/shiftsnext.tar.gz"
+   },
+   "supportedNC": [
+    ">=31.0.0 <37.0.0",
+    ">=31.0.0 <36.0.0",
+    ">=31.0.0 <34.0.0",
+    ">=31.0.0 <33.0.0",
+    ">=29.0.0 <33.0.0",
+    ">=29.0.0 <32.0.0"
+   ],
+   "allVersions": [
+    "2.12.0 (>=31.0.0 <37.0.0, 2026-11-13)",
+    "2.11.0 (>=31.0.0 <36.0.0, 2026-06-29)",
+    "2.10.0 (>=31.0.0 <34.0.0, 2026-02-26)",
+    "2.9.0 (>=31.0.0 <33.0.0, 2026-02-05)",
+    "1.1.12 (>=29.0.0 <33.0.0, 2025-10-02)",
+    "1.1.5 (>=29.0.0 <32.0.0, 2025-06-11)",
+    "1.0.0-alpha.1 (>=29.0.0 <32.0.0, 2025-04-23)"
+   ],
+   "screenshots": 1
+  },
+  "dienstplan": {
+   "id": "dienstplan",
+   "name_en": "Dienstplan",
+   "name_de": "Dienstplan",
+   "summary_en": "Fair duty rosters for any team – with swaps, calendar, reminders and an installable app",
+   "summary_de": "Faire Diensteinteilung für beliebige Teams – mit Tausch, Kalender, Erinnerungen und App",
+   "desc_en": "Plan recurring duties for volunteer teams – e.g. sound technicians, musicians, ushers or key holders. - Create duties with their own positions, members (groups and/or individual users), responsible persons and rules - Plan recurring and single events; one event can need several duties - Let the app suggest a fair plan (availability, absences, preferred partners, rhythm per person, priorities) – nobody is assigned twice at the same time - Members swap or hand over duties; responsible persons review and publish - Team calendars in Nextcloud Calendar, reminders and notifications - Print views and an installable web app (PWA) with offline view **Note:** the user interface is currently available in German only.",
+   "categories": [
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://github.com/minichhenoch-sir/dienstplan",
+   "issueTracker": "https://github.com/minichhenoch-sir/dienstplan/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Henoch Minich",
+   "created": "2026-12-02T08:34:14.509835Z",
+   "lastModified": "2026-12-02T08:44:27.255017Z",
+   "numReleases": 1,
+   "numStable": 1,
+   "latestStable": {
+    "version": "1.0.1",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=30.0.0 <36.0.0",
+    "php": ">=8.1.0",
+    "created": "2026-12-02T08:44:27.246044Z",
+    "download": "https://github.com/minichhenoch-sir/dienstplan/releases/download/v1.0.1/dienstplan-1.0.1.tar.gz"
+   },
+   "supportedNC": [
+    ">=30.0.0 <36.0.0"
+   ],
+   "allVersions": [
+    "1.0.1 (>=30.0.0 <36.0.0, 2026-12-02)"
+   ],
+   "screenshots": 6
+  },
+  "dutycheck": {
+   "id": "dutycheck",
+   "name_en": "DutyCheck",
+   "name_de": "DutyCheck",
+   "summary_en": "Publish duty rosters without spreadsheet chaos — conflicts checked on your Nextcloud",
+   "summary_de": "Dienstpläne veröffentlichen ohne Tabellenchaos — Konflikte geprüft in Ihrer Nextcloud",
+   "desc_en": "# Plan shifts. Catch conflicts. Publish with a trail. DutyCheck builds duty rosters inside your self-hosted Nextcloud. Open a planning period, assign people to locations, see hard blocks and soft warnings while you edit — then publish, close and keep a snapshot when someone asks who was on duty. **Free web app** (AGPL-3.0-or-later). ## Why teams install it - **Edit with confidence** — overlaps, understaffing, short breaks and period totals surface before you publish - **A flow everyone understands** — open → published → closed (with reopen); conflict thresholds freeze when the period is created - **Fill faster** — employee×day grid and list, shift templates, bulk fill, printable roster with integrity hash - **Staff self-service** — my roster, absences, acknowledge, claim open shifts, swap requests, per-person iCal feed - **Prove what was planned** — snapshots with hash chain, period audit trail, Activity and Notifications - **Stay scoped** — planner vs employee roles, optional location scope, optional companies/workspaces - **Optional ArbeitszeitCheck** — mirror absences for conflict checks (off until you enable it; DutyCheck never writes back) ## Clear limits - HR CSV exports minu",
+   "categories": [
+    "organization",
+    "tools"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://nextcloud.software-by-design.de",
+   "issueTracker": "https://github.com/aSoftwareByDesignRepository/nextcloud-dutycheck/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Software by Design GbR",
+   "created": "2026-05-21T18:35:22.496377Z",
+   "lastModified": "2026-11-17T16:45:50.369536Z",
+   "numReleases": 3,
+   "numStable": 3,
+   "latestStable": {
+    "version": "0.3.16",
+    "licenses": [
+     "AGPL-3.0-or-later"
+    ],
+    "platform": ">=32.0.0 <36.0.0",
+    "php": ">=8.2.0 <8.6.0",
+    "created": "2026-11-17T16:45:50.361227Z",
+    "download": "https://github.com/aSoftwareByDesignRepository/nextcloud-dutycheck/releases/download/v0.3.16/dutycheck-0.3.16.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <36.0.0",
+    ">=32.0.0 <35.0.0",
+    ">=32.0.0 <34.0.0"
+   ],
+   "allVersions": [
+    "0.3.16 (>=32.0.0 <36.0.0, 2026-11-17)",
+    "0.1.43 (>=32.0.0 <35.0.0, 2026-08-19)",
+    "0.1.16 (>=32.0.0 <34.0.0, 2026-06-04)"
+   ],
+   "screenshots": 6
+  },
+  "volunteer": {
+   "id": "volunteer",
+   "name_en": "Volunteer",
+   "summary_en": "Volunteer sign-up sheets for events, with roles, shifts and per-slot limits",
+   "desc_en": "Create an event, add the roles that need filling, split them into shifts if needed, and share a public link. Volunteers sign up without a Nextcloud account. - Per-role or per-shift limits, with an optional \"people needed\" target - Optional multiple sign-ups per person, with overlap checks between shifts - Name required, email and phone each off, optional or required - Per-event visibility settings: fill counts, full roles, other volunteers' names - Event text in several languages, with a language switcher on the public page - Short, memorable public links (`/apps/volunteer/e/school-fair`) - Several managers per event - Sign-up list with CSV export Volunteer data stays in the Nextcloud database. The app sends no email and contacts no external services.",
+   "categories": [
+    "organization"
+   ],
+   "ratingOverall": 0.5,
+   "ratingNumOverall": 0,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": false,
+   "website": "https://www.jonquass.com/projects/nextcloud-volunteer",
+   "issueTracker": "https://codeberg.org/jonquass/nextcloud-volunteer/issues",
+   "userDocs": "",
+   "adminDocs": "",
+   "authors": "Jon Quass",
+   "created": "2026-12-05T19:40:44.231813Z",
+   "lastModified": "2026-12-06T15:25:43.393705Z",
+   "numReleases": 1,
+   "numStable": 1,
+   "latestStable": {
+    "version": "1.0.0",
+    "licenses": [
+     "agpl"
+    ],
+    "platform": ">=35.0.0 <36.0.0",
+    "php": ">=8.3.0",
+    "created": "2026-12-06T15:25:43.387869Z",
+    "download": "https://codeberg.org/jonquass/nextcloud-volunteer/releases/download/v1.0.0/volunteer-1.0.0.tar.gz"
+   },
+   "supportedNC": [
+    ">=35.0.0 <36.0.0"
+   ],
+   "allVersions": [
+    "1.0.0 (>=35.0.0 <36.0.0, 2026-12-06)"
+   ],
+   "screenshots": 5
+  },
+  "calendar": {
+   "id": "calendar",
+   "name_en": "Calendar",
+   "summary_en": "A Calendar app for Nextcloud",
+   "desc_en": "A Calendar app for Nextcloud. Easily sync events from various devices with your Nextcloud and edit them online. * 🚀 **Integration with other Nextcloud apps!** Like Contacts, Talk, Tasks, Deck and Circles * 🌐 **WebCal Support!** Want to see your favorite team's matchdays in your calendar? No problem! * 🙋 **Attendees!** Invite people to your events * ⌚ **Free/Busy!** See when your attendees are available to meet * ⏰ **Reminders!** Get alarms for events inside your browser and via email * 🔍 **Search!** Find your events at ease * ☑️ **Tasks!** See tasks or Deck cards with a due date directly in the calendar * 🔈 **Talk rooms!** Create an associated Talk room when booking a meeting with just one click * 📆 **Appointment booking** Send people a link so they can book an appointment with you [using this app](https://apps.nextcloud.com/apps/appointments) * 📎 **Attachments!** Add, upload and view event attachments * 🙈 **We’re not reinventing the wheel!** Based on the great [c-dav library](https://github.com/nextcloud/cdav-library), [ical.js](https://github.com/mozilla-comm/ical.js) and [fullcalendar](https://github.com/fullcalendar/fullcalendar) libraries.",
+   "categories": [
+    "office",
+    "organization"
+   ],
+   "ratingOverall": 0.94,
+   "ratingNumOverall": 75,
+   "ratingRecent": 0.5,
+   "ratingNumRecent": 0,
+   "isFeatured": true,
+   "website": "https://github.com/nextcloud/calendar/",
+   "issueTracker": "https://github.com/nextcloud/calendar/issues",
+   "userDocs": "https://docs.nextcloud.com/server/latest/user_manual/en/groupware/calendar.html",
+   "adminDocs": "https://docs.nextcloud.com/server/latest/admin_manual/groupware/calendar.html",
+   "authors": "Grigory Vodyanov; Sebastian Krupinski ; Thomas Citharel",
+   "created": "2016-10-01T12:40:39.060903Z",
+   "lastModified": "2026-11-30T18:22:16.052909Z",
+   "numReleases": 53,
+   "numStable": 52,
+   "latestStable": {
+    "version": "6.6.7",
+    "licenses": [
+     "agpl"
+    ],
+    "platform": ">=32.0.0 <36.0.0",
+    "php": ">=8.1.0 <8.6.0",
+    "created": "2026-11-30T18:22:16.021626Z",
+    "download": "https://github.com/nextcloud-releases/calendar/releases/download/v6.6.7/calendar-v6.6.7.tar.gz"
+   },
+   "supportedNC": [
+    ">=32.0.0 <36.0.0",
+    ">=34.0.0 <36.0.0",
+    ">=30.0.0 <33.0.0",
+    ">=32.0.0 <35.0.0",
+    ">=32.0.0 <34.0.0",
+    ">=32.0.0 <33.0.0",
+    ">=26.0.0 <30.0.0",
+    ">=30.0.0 <32.0.0",
+    ">=30.0.0 <31.0.0",
+    ">=25.0.0 <29.0.0"
+   ],
+   "allVersions": [
+    "6.6.7 (>=32.0.0 <36.0.0, 2026-11-30)",
+    "6.7.1 (>=34.0.0 <36.0.0, 2026-11-30)",
+    "5.5.24 (>=30.0.0 <33.0.0, 2026-10-01)",
+    "6.6.0-rc.2 (>=32.0.0 <36.0.0, 2026-08-31)",
+    "6.5.3 (>=32.0.0 <35.0.0, 2026-08-11)",
+    "6.2.5 (>=32.0.0 <34.0.0, 2026-05-11)",
+    "6.3.2-rc.0 (>=32.0.0 <34.0.0, 2026-05-04)",
+    "6.1.6 (>=32.0.0 <33.0.0, 2026-02-02)"
+   ],
+   "screenshots": 3
+  }
+ }
+}

@@ -5,26 +5,35 @@ workspace="$(cd "$(dirname "$0")/.." && pwd)"
 catalog_reader="$workspace/scripts/read-flz-product-catalog.php"
 php "$catalog_reader" validate >/dev/null
 mapfile -t products < <(php "$catalog_reader" products)
+# Rebrand 29.11.2026: App-ID flzrooms liegt im Repo-Pfad flzroom
+repo_dir() { case "$1" in flzrooms) echo flzroom ;; *) echo "$1" ;; esac; }
 
-for app in localbase orgsuite "${products[@]}"; do
-    info="$workspace/$app/appinfo/info.xml"
+for app in orgsuite "${products[@]}"; do
+    info="$workspace/$(repo_dir "$app")/appinfo/info.xml"
     if grep -Eq '<app([[:space:]>])' "$info"; then
         echo "Nicht unterstützte App-Abhängigkeit in $app/appinfo/info.xml" >&2
         exit 1
     fi
 done
 
-for app in "${products[@]}"; do
-    template="$workspace/$app/templates/index.php"
-    application="$workspace/$app/lib/AppInfo/Application.php"
-    listener="$workspace/$app/lib/Listener/StandaloneNavigationListener.php"
+# Standalone-Navigation brauchen nur menüfähige Produkte; admin-only-Produkte
+# (flz_organization, menu=false) besitzen keine Index-Vorlage (MKT-SUITE-02)
+mapfile -t navigation_products < <(php "$catalog_reader" menu-products flz)
+for app in "${navigation_products[@]}"; do
+    template="$workspace/$(repo_dir "$app")/templates/index.php"
+    application="$workspace/$(repo_dir "$app")/lib/AppInfo/Application.php"
+    listener="$workspace/$(repo_dir "$app")/lib/Listener/StandaloneNavigationListener.php"
 
     if grep -Fq "addScript('orgsuite'" "$template" || grep -Fq "addStyle('orgsuite'" "$template"; then
         echo "Direkte OrgSuite-Assetkopplung in $app/templates/index.php" >&2
         exit 1
     fi
-    if [[ ! -f "$listener" ]] || ! grep -Fq 'StandaloneAppNavigationService' "$listener"; then
-        echo "Standalone-Navigation fehlt in $app" >&2
+    if [[ ! -f "$listener" ]] || ! grep -Fq 'INavigationManager' "$listener" || ! grep -Fq 'LoadAdditionalEntriesEvent' "$listener"; then
+        echo "App-lokale Standalone-Navigation (INavigationManager) fehlt in $app" >&2
+        exit 1
+    fi
+    if grep -Fq 'OCA\\LocalBase\\' "$listener"; then
+        echo "Standalone-Navigation in $app nutzt noch LocalBase" >&2
         exit 1
     fi
     if ! grep -Fq 'LoadAdditionalEntriesEvent::class' "$application"; then

@@ -1,0 +1,61 @@
+name: App-Store-Review Dry-Run
+
+# Wiederverwendbarer Workflow des Parents: App-Repos rufen ihn per
+#   uses: Filzmann/br-nextcloud-apps/.github/workflows/app-store-review.yml@main
+# mit app-id und app-path auf. Er prüft das offizielle Store-Kandidatenarchiv
+# in einer frischen, gepinnten Nextcloud (sauberes Aktivieren mit Debug-Log,
+# occ app:check-code, info.xml-Vertrag) und den kanonischen PHPCS-Lint.
+
+on:
+  workflow_call:
+    inputs:
+      app-id:
+        description: 'App-ID aus appinfo/info.xml (z. B. flzplaner)'
+        required: true
+        type: string
+      app-path:
+        description: 'Checkout-Pfad des App-Repos relativ zum Workspace (z. B. flzplaner)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-review-${{ inputs.app-id }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  store-review:
+    name: Store-Review Dry-Run (${{ inputs.app-id }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Parent (Harness und CI-Skripte) auschecken
+        uses: actions/checkout@v7
+        with:
+          repository: Filzmann/br-nextcloud-apps
+          ref: main
+          path: '.'
+          clean: false
+      - name: App auschecken
+        uses: actions/checkout@v7
+        with:
+          path: ${{ inputs.app-path }}
+      - name: PHP einrichten
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: mbstring, ctype, curl, dom, gd, intl, libxml, openssl, pdo_sqlite, sqlite3, xml, zip, zlib
+          tools: none
+      - name: Handbuch-Render-Werkzeuge installieren (pandoc + lualatex)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc texlive-luatex texlive-latex-base texlive-latex-recommended
+      - name: Gepinnte CI-Tools installieren (SHA-256-verifiziert)
+        run: ./scripts/install-pinned-ci-tools
+      - name: Kanonischer Coding-Standard (PHPCS)
+        run: ./scripts/check-app-coding-standard --app '${{ inputs.app-id }}'
+      - name: Store-Review-Dry-Run (Kandidat, frische Instanz, app:check-code)
+        run: ./scripts/check-app-store-review --app '${{ inputs.app-id }}'

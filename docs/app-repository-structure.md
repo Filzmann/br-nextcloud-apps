@@ -77,6 +77,20 @@ Der Viewer verändert beim Speichern ausschließlich die erkannten Feldspannen.
 Freier mehrzeiliger Text und Pipe-Zeichen in Tabellenfeldern werden abgewiesen,
 damit Tabellenstruktur und übrige Quelldatei bytegenau erhalten bleiben.
 
+## Release-pflichtiges Handbuch (V1)
+
+Jede App liefert beim Release ein PDF-Handbuch gemäß
+[`docs/contracts/app-manual-v1.md`](contracts/app-manual-v1.md) aus:
+`<app>/docs/manual/HANDBUCH.md` (einfache Sprache, Abschnitte für
+Anwenderinnen/Anwender und Administratorinnen/Administratoren),
+`<app>/docs/manual/screenshots/` (nur synthetische Demo-Daten) und das
+Manifest `<app>/docs/manual/screenshots.tsv`. Die Release-Gates rendern daraus
+`<app>/docs/manual/HANDBUCH.pdf` in das App-Archiv und blockieren bei Lücken;
+`scripts/check-app-manuals` meldet vor dem Release die fehlenden Screenshots.
+Diese Pflicht wird vom Delivery-Gate durchgesetzt, nicht von der
+Repository-Strukturprüfung, damit bestehende Apps schrittlich nachziehen
+können; der Lieferzustand ist im systemweiten Zukunftsplan vermerkt.
+
 ## Zulässige zusätzliche Dokumente
 
 App-spezifische Vertragsdokumente wie Datenschutzinformationen,

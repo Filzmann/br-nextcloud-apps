@@ -10,6 +10,7 @@ deployment_verifier="$workspace/scripts/verify-staging-deployment-marker.php"
 input_validator="$workspace/scripts/validate-staging-deployment-inputs"
 workflow="$workspace/.github/workflows/deploy-staging.yml"
 candidate_workflow="$workspace/.github/workflows/candidate-staging.yml"
+candidate_contract="$workspace/scripts/candidate-staging-contract"
 privacy_tests_workflow="$workspace/flz_data_protection/.github/workflows/tests.yml"
 runbook="$workspace/docs/staging-deployment.md"
 stage="$(mktemp -d)"
@@ -64,11 +65,128 @@ archive="$stage/output/demoapp.tar.gz"
 metadata="$stage/output/metadata.env"
 commit='0123456789abcdef0123456789abcdef01234567'
 candidate_id='CAND-2026-mirror'
-build_id='github-77-1-localbase'
+build_id='github-77-1-orgsuite'
 build_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 different_commit='fedcba9876543210fedcba9876543210fedcba98'
 
 assert_file "$input_validator"
+[[ -x "$candidate_contract" ]] \
+    || fail "Ausführbarer Candidate-Staging-Vertrag fehlt: $candidate_contract"
+
+candidate_env="$stage/candidate-github.env"
+: > "$candidate_env"
+"$candidate_contract" resolve \
+    --repository Filzmann/nextcloud-brstunden \
+    --app-id brstunden \
+    --github-env "$candidate_env"
+assert_contains "$candidate_env" 'CANDIDATE_INTAKE_URL=https://acceptance.staging.betriebsrat-ad.de/api/candidate-intake'
+assert_contains "$candidate_env" 'CANDIDATE_STAGING_TARGET=br-staging'
+
+: > "$candidate_env"
+"$candidate_contract" resolve \
+    --repository Filzmann/nextcloud-orgsuite \
+    --app-id orgsuite \
+    --github-env "$candidate_env"
+assert_contains "$candidate_env" 'CANDIDATE_INTAKE_URL=https://teamcloud.simonbeyer.de/api/candidate-intake'
+assert_contains "$candidate_env" 'CANDIDATE_STAGING_TARGET=teamcloud'
+
+for registered_pair in \
+    'Filzmann/nextcloud-flz-organization flz_organization' \
+    'Filzmann/nextcloud-flz-akut flz_akut'; do
+    read -r registered_repository registered_app_id <<< "$registered_pair"
+    : > "$candidate_env"
+    "$candidate_contract" resolve \
+        --repository "$registered_repository" \
+        --app-id "$registered_app_id" \
+        --github-env "$candidate_env"
+    assert_contains "$candidate_env" 'CANDIDATE_INTAKE_URL=https://teamcloud.simonbeyer.de/api/candidate-intake'
+    assert_contains "$candidate_env" 'CANDIDATE_STAGING_TARGET=teamcloud'
+    mode="$("$input_validator" \
+        --app-id "$registered_app_id" \
+        --deployment-target teamcloud \
+        --candidate-staging-target teamcloud \
+        --source-ref "$commit" \
+        --candidate-id "$candidate_id" \
+        --candidate-source-commit "$commit" \
+        --candidate-build-id "$build_id" \
+        --candidate-build-sha256 "$build_hash")"
+    [[ "$mode" == authoritative-candidate ]] || fail 'Neue Teamcloud-App verliert ihre Candidate-Bindung.'
+    wrapper_failure="$stage/wrapper-$registered_app_id.log"
+    if "$server_wrapper" \
+        "/var/tmp/teamcloud-staging-incoming/1-1-$registered_app_id/$registered_app_id.tar.gz" \
+        "$registered_app_id" invalid "$build_hash" > "$wrapper_failure" 2>&1; then
+        fail 'Teamcloud-Wrapper akzeptiert einen ungültigen Commit.'
+    fi
+    assert_contains "$wrapper_failure" 'Ungültige Commit-ID oder SHA-256-Prüfsumme.'
+    if "$input_validator" \
+        --app-id "$registered_app_id" \
+        --deployment-target br-staging \
+        --candidate-staging-target teamcloud \
+        --source-ref "$commit" \
+        --candidate-id "$candidate_id" \
+        --candidate-source-commit "$commit" \
+        --candidate-build-id "$build_id" \
+        --candidate-build-sha256 "$build_hash" >/dev/null 2>&1; then
+        fail 'Neue Teamcloud-App wird als BR-Mirror akzeptiert.'
+    fi
+done
+
+for rejected_pair in \
+    'Filzmann/nextcloud-brstunden orgsuite' \
+    'Filzmann/nextcloud-orgsuite brstunden' \
+    'Filzmann/unknown brstunden' \
+    'Filzmann/nextcloud-flz-organization flz_akut' \
+    'Filzmann/nextcloud-flz-akut flz_organization'; do
+    read -r rejected_repository rejected_app_id <<< "$rejected_pair"
+    : > "$candidate_env"
+    if "$candidate_contract" resolve \
+        --repository "$rejected_repository" \
+        --app-id "$rejected_app_id" \
+        --github-env "$candidate_env" >/dev/null 2>&1; then
+        fail "Unbekanntes oder gekreuztes Candidate-Paar wurde akzeptiert: $rejected_pair"
+    fi
+    [[ ! -s "$candidate_env" ]] \
+        || fail "Abgelehntes Candidate-Paar hat Umgebungswerte veröffentlicht: $rejected_pair"
+done
+
+candidate_response="$stage/candidate-response.json"
+candidate_outputs="$stage/candidate-github.output"
+candidate_response_commit='0123456789abcdef0123456789abcdef01234567'
+candidate_response_build_id='github-77-1-brstunden'
+candidate_response_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+cat > "$candidate_response" <<JSON
+{"candidate_id":"CAND-brstunden-77-1","source_commit":"$candidate_response_commit","build_id":"$candidate_response_build_id","build_sha256":"$candidate_response_hash","staging_target":"br-staging"}
+JSON
+: > "$candidate_outputs"
+"$candidate_contract" publish-response \
+    --expected-staging-target br-staging \
+    --expected-source-commit "$candidate_response_commit" \
+    --expected-build-id "$candidate_response_build_id" \
+    --expected-build-sha256 "$candidate_response_hash" \
+    --response-file "$candidate_response" \
+    --github-output "$candidate_outputs"
+assert_contains "$candidate_outputs" 'candidate-id=CAND-brstunden-77-1'
+assert_contains "$candidate_outputs" "source-commit=$candidate_response_commit"
+assert_contains "$candidate_outputs" "build-id=$candidate_response_build_id"
+assert_contains "$candidate_outputs" "build-sha256=$candidate_response_hash"
+assert_contains "$candidate_outputs" 'staging-target=br-staging'
+
+cat > "$candidate_response" <<JSON
+{"candidate_id":"CAND-brstunden-77-1","source_commit":"$candidate_response_commit","build_id":"$candidate_response_build_id","build_sha256":"$candidate_response_hash","staging_target":"teamcloud"}
+JSON
+: > "$candidate_outputs"
+if "$candidate_contract" publish-response \
+    --expected-staging-target br-staging \
+    --expected-source-commit "$candidate_response_commit" \
+    --expected-build-id "$candidate_response_build_id" \
+    --expected-build-sha256 "$candidate_response_hash" \
+    --response-file "$candidate_response" \
+    --github-output "$candidate_outputs" >/dev/null 2>&1; then
+    fail 'Eine Candidate-Antwort vom falschen autoritativen Ziel wurde akzeptiert.'
+fi
+[[ ! -s "$candidate_outputs" ]] \
+    || fail 'Eine Candidate-Antwort vom falschen Ziel hat Deployment-Ausgaben veröffentlicht.'
+
 if "$input_validator" \
     --app-id brstunden \
     --deployment-target br-staging \
@@ -81,7 +199,7 @@ if "$input_validator" \
     fail 'Eine BR-App wurde ohne zielgebundene v2-Candidate-Bindung akzeptiert.'
 fi
 mirror_mode="$("$input_validator" \
-    --app-id localbase \
+    --app-id orgsuite \
     --deployment-target br-staging \
     --candidate-staging-target teamcloud \
     --source-ref "$commit" \
@@ -95,7 +213,7 @@ mirror_mode="$("$input_validator" \
     || fail 'Ein vollständig an den Teamcloud-Candidate gebundener Runtime-Mirror wurde nicht erkannt.'
 
 if "$input_validator" \
-    --app-id localbase \
+    --app-id orgsuite \
     --deployment-target br-staging \
     --candidate-staging-target br-staging \
     --source-ref "$commit" \
@@ -123,7 +241,7 @@ if "$input_validator" \
 fi
 
 if "$input_validator" \
-    --app-id localbase \
+    --app-id orgsuite \
     --deployment-target br-staging \
     --candidate-staging-target teamcloud \
     --source-ref refs/heads/main \
@@ -218,6 +336,85 @@ mapfile -t roots < <(tar -tzf "$archive" | cut -d/ -f1 | sort -u)
 if tar -tzf "$archive" | grep -Eq '(^|/)(\.git|\.github|tests|AGENTS\.md)(/|$)'; then
     fail 'Archiv enthält Entwicklungsdateien.'
 fi
+
+bundle_app="$stage/source/flzurlaub"
+cp -a "$app" "$bundle_app"
+sed -i 's/demoapp/flzurlaub/g' "$bundle_app/appinfo/info.xml"
+mkdir -p "$bundle_app/vendor"
+cp -a "$workspace/flzurlaub/vendor/flz-shared" "$bundle_app/vendor/flz-shared"
+mkdir -p "$bundle_app/vendor/development-tool/tests"
+printf 'must not ship\n' > "$bundle_app/vendor/development-tool/tests/private.txt"
+bundle_archive="$stage/output/flzurlaub.tar.gz"
+"$package_script" --app-root "$bundle_app" --app-id flzurlaub --commit "$commit" \
+    --archive "$bundle_archive" --metadata "$stage/output/flzurlaub.env"
+mkdir "$stage/bundle-extracted"
+tar -xzf "$bundle_archive" -C "$stage/bundle-extracted"
+diff -r "$bundle_app/vendor/flz-shared" "$stage/bundle-extracted/flzurlaub/vendor/flz-shared" \
+    || fail 'Das freigegebene Kategorie-A-Runtimebundle fehlt oder wurde verändert.'
+[[ ! -e "$stage/bundle-extracted/flzurlaub/vendor/development-tool" ]] \
+    || fail 'Paketierung übernimmt einen nicht freigegebenen Vendorbestand.'
+php -r '
+    require $argv[1] . "/vendor/flz-shared/php/vendor/autoload.php";
+    if (!trait_exists("OCA\\FlzUrlaub\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait")) {
+        throw new RuntimeException("Gepacktes Runtimebundle ist nicht autoloadbar.");
+    }
+' "$stage/bundle-extracted/flzurlaub"
+touch -d '2031-01-01 00:00:00 UTC' "$bundle_app/vendor/flz-shared/LICENSE"
+"$package_script" --app-root "$bundle_app" --app-id flzurlaub --commit "$commit" \
+    --archive "$stage/output/flzurlaub-second.tar.gz" --metadata "$stage/output/flzurlaub-second.env"
+cmp "$bundle_archive" "$stage/output/flzurlaub-second.tar.gz" \
+    || fail 'Das gebündelte Runtimepaket verhindert reproduzierbare Candidate-Archive.'
+
+reject_bundle() {
+    local name="$1"
+    if "$package_script" --app-root "$bundle_app" --app-id flzurlaub --commit "$commit" \
+        --archive "$stage/output/rejected-$name.tar.gz" --metadata "$stage/output/rejected-$name.env" >/dev/null 2>&1; then
+        fail "Unsicheres oder unvollständiges Runtimebundle wird akzeptiert: $name"
+    fi
+    [[ ! -e "$stage/output/rejected-$name.tar.gz" && ! -e "$stage/output/rejected-$name.env" ]] \
+        || fail 'Abgelehntes Runtimebundle hat ein verwendbares Deploymentartefakt hinterlassen.'
+}
+
+bundle_root="$bundle_app/vendor/flz-shared"
+mv "$bundle_root" "$stage/complete-bundle"
+reject_bundle missing-bundle
+cp -a "$stage/complete-bundle" "$bundle_root"
+printf 'must not ship\n' > "$bundle_root/.env"
+reject_bundle unexpected-file
+rm "$bundle_root/.env"
+mkdir "$bundle_root/tests"
+printf 'must not ship\n' > "$bundle_root/tests/example.php"
+reject_bundle development-files
+rm -r "$bundle_root/tests"
+mv "$bundle_root/LICENSE" "$stage/bundle-license"
+ln -s "$stage/bundle-license" "$bundle_root/LICENSE"
+reject_bundle linked-file
+rm "$bundle_root/LICENSE"
+mv "$stage/bundle-license" "$bundle_root/LICENSE"
+cp "$bundle_root/flz-shared.lock.json" "$stage/bundle-lock.json"
+sed -i 's/FlzUrlaub/ForeignApp/g' "$bundle_root/flz-shared.lock.json"
+reject_bundle foreign-namespace
+cp "$stage/bundle-lock.json" "$bundle_root/flz-shared.lock.json"
+sed -i 's/"app_id": "flzurlaub"/"app_id": "foreign"/' "$bundle_root/flz-shared.lock.json"
+reject_bundle foreign-app
+cp "$stage/bundle-lock.json" "$bundle_root/flz-shared.lock.json"
+cp "$bundle_root/php/composer.json" "$stage/bundle-composer.json"
+php -r '
+    $path = $argv[1];
+    $data = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+    $data["scripts"] = ["post-install-cmd" => "unexpected-command"];
+    file_put_contents($path, json_encode($data, JSON_THROW_ON_ERROR));
+' "$bundle_root/php/composer.json"
+reject_bundle composer-script
+cp "$stage/bundle-composer.json" "$bundle_root/php/composer.json"
+mv "$bundle_root/php/vendor/autoload.php" "$stage/bundle-autoload.php"
+reject_bundle missing-autoloader
+mv "$stage/bundle-autoload.php" "$bundle_root/php/vendor/autoload.php"
+mv "$bundle_app/vendor" "$stage/linked-vendor-target"
+ln -s "$stage/linked-vendor-target" "$bundle_app/vendor"
+reject_bundle linked-vendor-root
+rm "$bundle_app/vendor"
+mv "$stage/linked-vendor-target" "$bundle_app/vendor"
 
 nextcloud="$stage/nextcloud"
 state="$stage/state"
@@ -480,12 +677,11 @@ assert_contains "$runbook" 'Candidate-Deployments während des Clean Installs an
 assert_contains "$runbook" 'Installationsreihenfolge des Clean Installs'
 assert_contains "$runbook" 'Ausschließlich dieser private Snapshot wird per'
 assert_contains "$runbook" 'weder den installierten Code noch den Deploymentmarker nachträglich ändern'
-assert_contains "$runbook" '1. `localbase`'
-assert_contains "$runbook" '2. `flz_data_protection`'
-assert_contains "$runbook" '3. `flz_permission_matrix`'
-assert_contains "$runbook" '4. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`'
-assert_contains "$runbook" '5. `flzbqplanung`'
-assert_contains "$runbook" '6. `orgsuite`'
+assert_contains "$runbook" '1. `flz_data_protection`'
+assert_contains "$runbook" '2. `flz_permission_matrix`'
+assert_contains "$runbook" '3. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`'
+assert_contains "$runbook" '4. `flzbqplanung`'
+assert_contains "$runbook" '5. `orgsuite`'
 for legacy_app_id in adcalendar adplaner adurlaub adroom adrecruitment adbqplanung filzmann_data_protection filzmann_permission_matrix; do
     assert_contains "$runbook" "$legacy_app_id"
 done
@@ -521,13 +717,19 @@ assert_contains "$candidate_workflow" 'workflow_call:'
 assert_contains "$candidate_workflow" 'id-token: write'
 assert_contains "$candidate_workflow" 'source_ref="refs/heads/candidate/$work_order_id"'
 assert_contains "$candidate_workflow" '"repository_id": os.environ["SOURCE_REPOSITORY_ID"]'
-assert_contains "$candidate_workflow" '/api/candidate-intake'
+assert_contains "$candidate_contract" '/api/candidate-intake'
+assert_contains "$candidate_contract" 'https://acceptance.staging.betriebsrat-ad.de/api/candidate-intake'
+assert_contains "$candidate_contract" 'https://teamcloud.simonbeyer.de/api/candidate-intake'
+assert_contains "$candidate_workflow" 'control/scripts/candidate-staging-contract resolve'
+assert_contains "$candidate_workflow" 'control/scripts/candidate-staging-contract publish-response'
+assert_contains "$candidate_workflow" '--github-env "$GITHUB_ENV"'
+assert_contains "$candidate_workflow" '--github-output "$GITHUB_OUTPUT"'
 assert_contains "$candidate_workflow" 'ACTIONS_ID_TOKEN_REQUEST_URL'
 assert_contains "$candidate_workflow" 'candidate-id: ${{ needs.issue-candidate.outputs.candidate-id }}'
 assert_contains "$candidate_workflow" 'candidate-build-sha256: ${{ needs.issue-candidate.outputs.build-sha256 }}'
 assert_contains "$candidate_workflow" 'staging-target: ${{ needs.issue-candidate.outputs.staging-target }}'
 assert_contains "$candidate_workflow" 'deploy-br-runtime-mirror:'
-assert_contains "$candidate_workflow" "inputs.app-id == 'localbase' || inputs.app-id == 'orgsuite'"
+assert_contains "$candidate_workflow" "inputs.app-id == 'orgsuite'"
 assert_contains "$candidate_workflow" '      - deploy-candidate'
 assert_contains "$candidate_workflow" 'staging-target: br-staging'
 assert_contains "$candidate_workflow" 'candidate-staging-target: ${{ needs.issue-candidate.outputs.staging-target }}'
@@ -535,6 +737,16 @@ assert_contains "$candidate_workflow" 'candidate-source-commit: ${{ needs.issue-
 if grep -Fq 'STAGING_EVIDENCE_TOKEN' "$candidate_workflow"; then
     fail 'Candidate-Ausstellung verwendet einen statischen Evidence-Schreibtoken statt GitHub OIDC.'
 fi
+if grep -Fq 'CANDIDATE_INTAKE_URL: https://teamcloud.simonbeyer.de/api/candidate-intake' "$candidate_workflow"; then
+    fail 'Candidate-Intake ist weiterhin global und unabhängig vom autoritativen Ziel auf Teamcloud festgelegt.'
+fi
+if grep -Fq '[[ "$response_staging_target" == '\''teamcloud'\'' || "$response_staging_target" == '\''br-staging'\'' ]]' "$candidate_workflow"; then
+    fail 'Candidate-Workflow akzeptiert weiterhin ein anderes registriertes Ziel als das vorab aufgelöste autoritative Ziel.'
+fi
+control_checkout_line="$(grep -nF -- '- name: Zentrale Deploymentwerkzeuge auschecken' "$candidate_workflow" | cut -d: -f1)"
+binding_validation_line="$(grep -nF -- '- name: GitHub- und Work-Order-Bindung validieren' "$candidate_workflow" | cut -d: -f1)"
+[[ -n "$control_checkout_line" && -n "$binding_validation_line" && "$control_checkout_line" -lt "$binding_validation_line" ]] \
+    || fail 'Der ausführbare Candidate-Vertrag wird nicht vor der Work-Order-Bindungsprüfung ausgecheckt.'
 assert_contains "$workflow" '$STAGING_BASE_URL/custom_apps/$APP_ID/$CSS_ASSET'
 assert_contains "$workflow" '$STAGING_BASE_URL/custom_apps/$APP_ID/$JS_ASSET'
 asset_line="$(grep -nF -- '- name: Öffentliche Assets prüfen' "$workflow" | cut -d: -f1)"
@@ -587,7 +799,6 @@ fi
 
 deployment_apps=(
     flzplaner
-    localbase
     flz_permission_matrix
     flzcalendar
     flzurlaub
@@ -595,6 +806,8 @@ deployment_apps=(
     flzroom
     flzrecruitment
     flzbqplanung
+    flz_organization
+    flz_akut
 )
 
 for app_id in "${deployment_apps[@]}"; do

@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<ruleset name="nc-apps-ci">
+    <description>Kanonisches CI-Ruleset für BR-Nextcloud-Apps: review-relevante Befunde (kurze Open-Tags, Debug-Ausgaben, Shell-Aufrufe, deprecated Functions) als harte Fehler; Stilwarnungen bleiben Warnungen. Gegen lib/ und appinfo/ geprüft, vendor/ und tests/ ausgeschlossen.</description>
+    <rule ref="Generic.PHP.DisallowShortOpenTag"/>
+    <rule ref="Generic.PHP.NoSilencedErrors"/>
+    <rule ref="Generic.PHP.LowerCaseConstant"/>
+    <rule ref="Generic.PHP.DeprecatedFunctions"/>
+    <rule ref="PSR1.Methods.CamelCapsMethodName">
+        <severity>4</severity>
+    </rule>
+    <rule ref="PSR1.Files.SideEffects"/>
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="200"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+    </rule>
+    <rule ref="Generic.PHP.ForbiddenFunctions">
+        <properties>
+            <property name="forbiddenFunctions" type="array">
+                <element key="var_dump" value="null"/>
+                <element key="print_r" value="null"/>
+                <element key="die" value="exit"/>
+                <element key="eval" value="null"/>
+                <element key="exec" value="null"/>
+                <element key="shell_exec" value="null"/>
+                <element key="system" value="null"/>
+                <element key="passthru" value="null"/>
+            </property>
+        </properties>
+    </rule>
+    <rule ref="Generic.PHP.CharacterBeforePHPOpeningTag"/>
+    <rule ref="Generic.Files.EndFileNewline"/>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/tests/*</exclude-pattern>
+</ruleset>

@@ -15,6 +15,9 @@ Repositories. Er enthält selbst keinen deploybaren App-Code.
   [`docs/privacy-architecture.md`](docs/privacy-architecture.md)
 - Maschinenlesbares Root-Schema für app-eigene Processing-Metadaten:
   [`docs/contracts/privacy-processing-metadata.schema.json`](docs/contracts/privacy-processing-metadata.schema.json)
+- App-Handbuch-Vertrag (PDF-Handbuch je App beim Release, Screenshots nur mit
+  synthetischen Demo-Daten, Pre-Release-Report via `scripts/check-app-manuals`):
+  [`docs/contracts/app-manual-v1.md`](docs/contracts/app-manual-v1.md)
 - BSI-IT-Grundschutz-orientierte Security-Scope-, Threat- und Nachweismatrix:
   [`security-compliance/README.md`](security-compliance/README.md)
 - Privater Meldeweg und Umgang mit Sicherheitsmeldungen:
@@ -23,6 +26,8 @@ Repositories. Er enthält selbst keinen deploybaren App-Code.
   [`docs/privacy-provider-guide.md`](docs/privacy-provider-guide.md)
 - Portfolioentscheidung zur Berechtigungsmatrix:
   [`ADR 0003`](docs/architecture-decisions/0003-permission-matrix-ikt-privacy-portfolio.md)
+- Production-Status der Store-Apps — Breaking Changes ausgeschlossen:
+  [`ADR 0005`](docs/architecture-decisions/0005-store-apps-in-production-no-breaking-changes.md)
 - Verbindliche Codex-Grenzen: [`AGENTS.md`](AGENTS.md)
 - Einheitliche App-Repository-Struktur:
   [`docs/app-repository-structure.md`](docs/app-repository-structure.md)

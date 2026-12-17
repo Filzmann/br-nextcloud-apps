@@ -1,0 +1,18 @@
+app_id,plattformabhaengigkeit,strategie_heute,standalone_sinn,portabilitaet_heute,vorbereitung_portierung,bemerkung
+flzrooms,eigene Tabellen; OCP-Gruppen/AppConfig; UI-eigen,A native NC-App (+D Hosting),nein,gering,Export/Portabilitaet ausbauen (Art.20/Data Act),OSS-Konkurrenz (MRBS LibreBooking Cal.com) standalone staerker; NC-Store-Luecke ist Einfallstor
+flzcalendar,OCP + CalDAV-Export; eigene Tabellen,A native NC-App,nein,gering,ICS/CalDAV-Export bereits vorhanden (export-only),native NC-Calendar ist direkter Konkurrent
+flzurlaub,eigene Tabellen; OCP-Gruppen; Feiertage via flz_organization V1,A native NC-App (+D Hosting),nein,gering,Export nachruesten (heute keiner),Urlaub in M365/Google/Exchange inkludiert
+flzplaner,eigene Tabellen; V1-Events mit flz_organization/flzcalendar/flzurlaub,A Suite-only,nein,gering,V1-Vertraege sind die Seam,Wert nur im Zusammenspiel (Konflikt-Events)
+flz_akut,konsumiert flzplaner+flz_kapazitaet V1,A Bundle-only,nein,gering,V1-Gateways fail-closed halten,Akutlogik ohne Planer-Daten sinnlos
+flz_kapazitaet,eigene Tabelle; V1-Events out,A native NC-App,nein,gering (CSV-Export entfernt),Export re-evaluieren wg. Data Act,expliziter Excel-Ersatz
+flzrecruitment,17 Tabellen; PDF-Inbox; eigene Rechte,A native NC-App (C spaeter pruefen),mittel,Fachkern (Bewerber/Pipeline) portierbar; Auth/Files/Rechte nicht,On-Prem-ATS-Markt existiert (OpenCATS); Vorteil ist DSGVO-On-Prem im NC,
+flzbqplanung,eigene Tabellen; V1-Inbox von flzrecruitment,A native NC-App,nein,gering,,Nischenprodukt Pflege-BQ nur mit NC-Kontext sinnvoll
+brtop,eigene Tabellen; NC-Gruppen; harte Deps calendar/flz_permission_matrix/orgsuite,A Suite-only (Deps fuer Store entfernen),nein,gering,harte Deps in optionale fail-closed wandeln,BR-SaaS-Konkurrenz ist Cloud-basiert - Gegensatz zu unserem On-Prem
+brsprechstundenbuch,eigene Tabellen; NC-Gruppen; PermissionProvider-Vertrag; keine Deps,A native NC-App (Store),nein,gering,PDF-Export vorhanden,Production im Store seit 2026-12-04
+brstunden,2 Tabellen; NC-Gruppen; PDF-Abrechnung,A native NC-App (Store-Kandidat),nein,gering,PDF-Export vorhanden,Store-Kandidat gebaut PR #1544 offen
+flz_organization,Config-only AppConfig; V1-Provider,A,nein,gering,,Definitionsschicht fuer NC-Instanzen
+flz_permission_matrix,8 Tabellen; scannt NC-interne Rechte,A (C langfristig denkbar),mittel,NC-spezifische Auslesung ist Kernwert,GRC grundsaetzlich plattformuebergreifend,
+flz_data_protection,5 Tabellen; aggregiert Provider,A als standalone App innerhalb NC (ADR 0002),nein,gering,,ohne NC-Provider-Oekosystem leer
+orgsuite,Navigation; keine Fachdaten,A,nein,,per Definition Infrastruktur,
+flz_shared,Bibliothek; pro Consumer gebuendelt,A,nein,,Kategorie A ADR 0001,
+flz_dpa;flz_prognose;flz_berichte,kaum Code (Pilot-Seiten),A,spaeter pruefen,unbekannt,,Piloten

@@ -31,6 +31,11 @@ coverage/
 __pycache__/
 *.pyc
 
+# Test-Harness im Parent: die gelockten Coverage-Vertragsdateien sind tracked,
+# installierte Tooling-Verzeichnisse (vendor/, node_modules/) bleiben ignoriert
+!test-harness/coverage/
+!test-harness/coverage/**
+
 # Logs
 *.log
 
@@ -41,20 +46,28 @@ nextcloud-dev/html/
 brtop/
 flzplaner/
 brstunden/
-localbase/
+brsprechstundenbuch/
 flz_permission_matrix/
 flzcalendar/
 flzurlaub/
+flz_organization/
 orgsuite/
 flzroom/
 flzrecruitment/
 flzbqplanung/
 flz_data_protection/
+flz_akut/
+flz_kapazitaet/
+flz_dpa/
+flz_prognose/
+flz_berichte/
+flz_shared/
 flz-full-suite/
 filzmann-ai-harness/
 filzmann-ai-evidence/
 
 # DDEV generated/local runtime
+nextcloud-dev/.signwork/
 nextcloud-dev/.ddev/.ddev-docker-compose-full.yaml
 nextcloud-dev/.ddev/.dbimageBuild/
 nextcloud-dev/.ddev/.webimageBuild/

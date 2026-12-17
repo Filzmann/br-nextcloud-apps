@@ -21,31 +21,47 @@ App ist ein getrenntes Git-Repository. Änderungen an einem öffentlichen
 Cross-App-Vertrag sind deshalb Änderungen an Provider und Consumern und werden
 in jedem betroffenen Repository separat geprüft.
 
-`localbase` stellt kleine, dependency-arme gemeinsame Verträge bereit.
-Gemeinsamer Code wird erst aufgenommen, wenn mindestens zwei Apps denselben
-semantischen und testbaren Vertrag benötigen. `orgsuite` besitzt die
+`flz_shared` stellt kleine, dependency-arme gemeinsame Verträge und
+Browser-Module bereit. Gemeinsamer Code wird erst aufgenommen, wenn
+mindestens zwei Apps denselben semantischen und testbaren Vertrag benötigen.
+`orgsuite` besitzt die
 gemeinsamen FLZ-/BR-Einstiege und den Adminadapter für app-übergreifende
 Organisationskonfiguration; sie besitzt keine Fachdaten.
 
-Die sechs FLZ-Fachprodukte `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom`,
-`flzrecruitment` und `flzbqplanung` bleiben einzeln installierbar. Der BQ-Planer
-ist als Entwicklungsprodukt im gemeinsamen Menü und Standalone-Vertrag
-registriert, bis zur dokumentierten Release-Reife jedoch aus Full-Suite- und
-Einzelprodukt-Bundles ausgeschlossen. Bei genau einem aktiven Fachprodukt bleibt
+**Stand 28. November 2026 (LB-RUNTIME-RETIREMENT, Freigabe Simon):** `localbase`
+wurde aufgelöst. Die ehemaligen LocalBase-Verträge liegen in `flz_organization`,
+`flz_permission_matrix` und `flz_data_protection` (PublicApi V1) bzw. als
+app-lokal gebündelte Kategorie-A-Bibliothek (`vendor/flz-shared`) und in
+`flz_shared` (Browser-Module/PHP-Runtime). **Stand 5. Dezember 2026:** Das lokale
+`localbase`-Repository wurde aus dem Workspace entfernt (auf GitHub archiviert);
+der Workspace-Inventar enthält keinen localbase-Eintrag mehr.
+
+Die sieben FLZ-Fachprodukte `flzcalendar`, `flzplaner`, `flzurlaub`, `flzrooms`,
+`flzrecruitment`, `flzbqplanung` und `flz_akut` bleiben einzeln installierbar.
+**Stand 8. Dezember 2026 (MKT-SUITE-02):** Die Governance-Apps `flz_organization`,
+`flz_permission_matrix` und `flz_data_protection` sind als Produkte der Suite
+`flz` im kanonischen OrgSuite-Produktkatalog geführt (Reihenfolge 90–92;
+`flz_organization` admin-only und menü-frei); der Parent-Markenvertrag
+(`tests/check-flz-brand-contract.sh`) und der Katalogvertrag
+(`tests/check-flz-product-catalog.sh`) kennen dieselbe kanonische Liste.
+Die Akutschichtvermittlung gehört zum Full-Suite- und
+Einzelprodukt-Bundlevertrag. Der BQ-Planer ist im gemeinsamen Menü und
+Standalone-Vertrag registriert, bis zur dokumentierten Release-Reife jedoch
+aus den Bundles ausgeschlossen. Bei genau einem aktiven Fachprodukt bleibt
 OrgSuite deaktiviert und das Fachprodukt stellt Navigation und
 Organisationsadministration bereit. Ab zwei Fachprodukten aktiviert der
-geprüfte Installer OrgSuite. LocalBase und OrgSuite sind Infrastruktur, keine
-eigenständigen Fachprodukte.
+geprüfte Installer OrgSuite. OrgSuite ist Infrastruktur, kein
+eigenständiges Fachprodukt.
 
-Noch nicht freigegebene künftige Filzmann Nextcloud Plugins-Module, insbesondere DPA-
-Fallsteuerung und Schichtvermittlung, stehen ausschließlich in der
+Noch nicht freigegebene künftige Filzmann Nextcloud Plugins-Module,
+insbesondere die DPA-Fallsteuerung, stehen ausschließlich in der
 [`systemweiten Zukunftsplanung`](zukunftsplan.md). Diese Vormerkung
 ändert weder den geltenden Produktkatalog noch Repositoryinventar,
 Laufzeitverträge oder app-lokale Roadmaps und erteilt keine
 Implementierungsfreigabe.
 
 Fachapps greifen nicht direkt auf Tabellen, Controller oder JavaScript-Assets
-anderer Fachapps zu. Optionale Integrationen verwenden kleine LocalBase-Events
+anderer Fachapps zu. Optionale Integrationen verwenden kleine flz_shared-Events
 oder Capability-Verträge. Ein fehlender Provider ist ein gültiger
 Standalone-Zustand. Navigation, Capability-Verfügbarkeit und Menüsichtbarkeit
 erweitern niemals fachliche Rechte.
@@ -54,14 +70,74 @@ OrgSuite besitzt auch die zusätzlichen externen Suite-Links; Fachapps pflegen
 keine Kopien. Konfiguration und Darstellung sind app-lokal in
 `orgsuite/AGENTS.md` und `orgsuite/docs/architecture.md` festgelegt. Der oben
 genannte Grundsatz, dass Navigation keine Rechte erweitert, gilt auch hier.
+**Verbindliche Fallback-Regel (Entscheidung Simon, 2026-12-01, siehe
+`docs/change-report-2026-12-01.md`):** Die OrgSuite-Capability
+`SuiteMenuCapability` veröffentlicht neben `menu_enabled` auch `menu_apps`
+(App-IDs der Menüziele je Suite); eine Fachapp registriert ihre eigene
+Hauptnavigation, wenn das Suite-Menü für die eigene Suite aktiv ist, die eigene
+App-ID darin aber fehlt, damit Menüziele nach Umbenennungen oder Kataloglücken
+nicht still verschwinden. Vertrag und Consumer-Regel sind in
+`orgsuite/docs/architecture.md` festgelegt; umgesetzt beginnend mit `flzrooms`.
 
-`flzbqplanung` konsumiert den öffentlichen LocalBase-Jahreskalender Version 1
+**ProductFamily V1 (verbindlich ab 2026-12-13):** Jede Fachapp deklariert ihre
+Produktfamilie app-lokal in `lib/ProductFamily/ProductFamily.php`
+(`FAMILY`, `NAVIGATION_LABEL`, `ORDER`, `ROUTE`, `MENU`) und veröffentlicht sie
+über `lib/Capability/ProductFamilyCapability.php` (registriert via
+`registerCapability()` in `lib/AppInfo/Application.php`) als öffentliche
+Capability mit dem Payload
+`['<appId>' => ['product_family' => ['family' => string, 'navigationLabel' => string, 'order' => int, 'route' => string, 'menu' => bool]]]`.
+Der Top-Level-Key ist die App-ID, weil Nextcloud Capabilities via
+`array_replace_recursive` pro App-Key mergt. Bekannte Familien sind `flz`, `br`
+und `ds`; `menu = true` bedeutet Aufnahme in das Suite-Menü der Familie.
+OrgSuite liest die Deklarationen ausschließlich über den `ProductFamilyReader`
+aus den Capabilities aus und pflegt keine eigene App-Liste für Menüs; der
+Katalog `orgsuite/resources/flz-product-catalog.json` bleibt nur Quelle für
+Bundles, Release und Website. Der StandaloneNavigationListener der Apps
+reicht `ProductFamily::FAMILY` an den Vendor-Listener. Der Vertrag wird parentseitig durch `tests/product-family-v1-contract.php`
+(angeschlossen an `scripts/check-apps`) geprüft: Deklaration und Capability-Payload
+müssen übereinstimmen, der Katalog driftet nicht gegen die Deklarationen, und
+die OrgSuite-Projektion (`SuiteTargetCatalog`) folgt dem Reader.
+
+`flzbqplanung` konsumiert den öffentlichen flz_shared-Jahreskalender Version 1
 über einen app-eigenen Port. Fachliche Planungsregeln und das Verhalten bei
 eingeschränkter Kalenderverfügbarkeit stehen in `flzbqplanung/AGENTS.md`.
 
+App-übergreifende fachliche Zeitzone: Die in den Nextcloud-Systemeinstellungen
+hinterlegte Instanz-Zeitzone (`config.php` `timezone`, gelesen über
+`IConfig::getSystemValueString('timezone', 'UTC')`, Fallback UTC bei leerem
+oder ungültigem Wert) ist die fachliche Zeitzone aller FLZ-Apps. Der
+organisationsweite Kalenderkontext (`flz_organization`) führt sie im Feld
+`timezone`; persönliche Nextcloud-Zeitzonen
+beeinflussen ausschließlich individuelle Anzeigen. App-lokal hartkodierte
+Zeitzonen (z. B. `Europe/Berlin`) sind unzulässig; die DB-Speicherung erfolgt
+weiterhin in UTC.
+
+App-übergreifende Locale: Ebenso gilt die Nextcloud-Locale — serverseitig
+`config.php` `locale` (`IConfig::getSystemValueString('locale', …)`),
+clientseitig `OC.getLocale()`. Apps dürfen keine eigene Locale hartkodieren
+(clientseitig `de-DE`, serverseitig `OUTPUT_LOCALE`-Konstanten); ein
+fachlicher Fallback (z. B. `de-DE` für deutsche Lohnunterlagen) ist nur als
+Default erlaubt, wenn die Instanz keine Locale konfiguriert hat. Sichtbare
+Texte werden pro App über die Nextcloud-Lokalisierung ausgegeben: Quelltexte
+sind mit `t()`/`IL10N::t()` unter der eigenen App-ID als Übersetzungsdomain
+markiert, die Kataloge liegen in `<app>/l10n/`. Eine zentrale
+Lokalisierungs-App existiert bewusst nicht, weil Nextcloud-Übersetzungen
+app-scoped sind und eine App fremde Templates oder Assets nicht anfassen darf.
+Suite-Konvention (ZM-06): Quelltexte sind deutsch — Deutsch ist das Fallback
+(auch bei admin/admin), die Kataloge `l10n/en.*` und `l10n/en_GB.*` liefern
+Englisch als Bonus; bei Locale `de` greift ohne Katalogeintrag der deutsche
+Quelltext. Alle Apps (einschließlich `flzcalendar` und `flz_organization`)
+sind umgestellt; Vorbild für JS-Adapter `js/modules/localization.js` und
+Inventar `<app>/docs/l10n-inventory.md` je App-Repository. Mailversand
+erfolgt ausschließlich über den Nextcloud-Mail-Transport (Core-Mailsettings),
+niemals über app-eigene SMTP-Einstellungen. Ebenso gilt: Personenzuweisungen
+für besondere Rollen (z. B. Datenschutzberechtigte) erfolgen ausschließlich
+über **native Nextcloud-Gruppen** (`IGroupManager`), niemals über app-eigene
+UID-Listen in AppConfig; die App speichert höchstens die Gruppen-ID.
+
 Die normative Einteilung gemeinsamen Codes und app-übergreifender
 Laufzeitdienste, die Store-Regeln sowie die komponentenweise
-LocalBase-Bestandsaufnahme stehen in
+Bestandsaufnahme gemeinsamen Codes stehen in
 [`ADR 0001`](architecture-decisions/0001-shared-code-runtime-and-app-store.md).
 Die Root-relative Quelle ist
 `docs/architecture-decisions/0001-shared-code-runtime-and-app-store.md`;
@@ -106,7 +182,16 @@ Datenoperation prüft Akteur, Scope und konkrete Berechtigung serverseitig.
 Nextcloud-Admin, App-Admin, Gruppenmitglied, normale Nutzer*innen,
 Read-only-/Bearbeitungsrollen und Hintergrundjobs werden nicht gleichgesetzt.
 
-Der öffentliche LocalBase-Organisationsvertrag Version 3 trennt `finance`
+Berechtigungen werden ausschließlich positiv formuliert: Jede Fachberechtigung
+(Capability, PermissionProvider-Regel, Admin-Matrix-Zeile und alle zugehörigen
+UI-Texte) nennt eine konkrete Befugnis („sehen“, „bearbeiten“, „exportieren“),
+nie einen Mangel oder eine Ausnahme („ohne dieses Recht nur …“).
+Negativformulierungen sind unzulässig, weil sie den Regelfall verschleiern und
+beim Entzug eines Rechts falsch wirken. Bestehende Rechte werden nach dem Prinzip
+„on touch“ umgestellt: Wer eine Berechtigung, deren Beschreibung, Zuordnung oder
+Prüfung berührt, formuliert sie im selben Änderungsumfang positiv um.
+
+Der öffentliche flz_organization-Organisationsvertrag (PublicApi V1) trennt `finance`
 und `payroll` unter derselben `finance_lead`. Fachapps lesen Rollen und
 Bürobereiche über den datensparsamen `FlzOrganizationSnapshot`; ein fehlender,
 ungültiger oder nur aus Defaults rekonstruierter Persistenzstand erteilt keine
@@ -148,6 +233,16 @@ Persönliche Einstellungen liegen in einem eigenen semantischen Tab
 Fachapp, app-übergreifende Organisationskonfiguration im zuständigen
 Suite-Adminabschnitt.
 
+Gruppenzuweisungen in Adminbereichen — überall dort, wo einer Funktionsgruppe
+(z. B. BR-Mitglieder, BR-Rollen, Büro-Gruppen, Organisationsrollen) eine
+Nextcloud-Gruppe zugeordnet wird — erfolgen verbindlich ab 2026-12-12 immer
+als Combobox/Gruppensuche (`<select>` mit serverseitig über `IGroupManager`
+befüllten Optionen aller vorhandenen Gruppen), nie als Freitext-Eingabe.
+Serverseitig bleibt die Prüfung `groupExists` maßgeblich; eine gespeicherte,
+aber nicht mehr existierende Gruppe bleibt als deaktivierte Option sichtbar.
+Davon ausgenommen sind reine Präfix-Felder (z. B. `teamGroupPrefix`), die keine
+Gruppe referenzieren. Erzwungen durch `tests/check-ui-consistency-contract.sh`.
+
 Die BQ-Planung gruppiert ihre fachlich verschiedenen Funktionen mit demselben
 semantischen, tastaturbedienbaren Tab-Muster wie die übrigen Apps. Planung,
 Termine beziehungsweise Tagesprogramm, Ressourcen und Einstellungen bleiben
@@ -167,6 +262,56 @@ Desktop-Plan allein gilt nicht als smartphone-taugliche Ansicht.
 Der direkte App-Root ist der vertikale Scrollcontainer. Breite Tabellen
 scrollen horizontal nur in einem inneren Wrapper. Apps überschreiben weder
 `body` noch globale Nextcloud-Core-Selektoren.
+
+### Bedienungsbeständigkeit: „Was funktioniert, darf bleiben“
+
+Verbindliches Entwicklungsprinzip ab 2026-12-04: Bewährte Bedienung ist ein
+Qualitätsmerkmal, keine absolute Unveränderlichkeitsgarantie. Eine neue Version
+muss nicht anders aussehen; Anwender*innen sollen ihre gewohnten Aufgaben nach
+einem Update möglichst ohne Umlernen erledigen können. Dies ist eine neue
+Entwicklungsregel, keine rückwirkend belegte Eigenschaft bereits
+veröffentlichter Versionen.
+
+- Bewährte Navigation, Position und Reihenfolge häufig benutzter
+  Bedienelemente, Bezeichnungen, Symbole, semantische Farben, Standardwerte
+  und Interaktionen bleiben erhalten; ebenso Tastaturbedienung, Fokusführung,
+  Fehlermeldungen, responsive Darstellung und vorhandene Rollen.
+- Neue Funktionen verändern vorhandene Arbeitsabläufe und erlernte
+  Bedienmuster nicht unnötig und zeigen nur die für Aufgabe und Rolle
+  erforderlichen Funktionen. Serverseitige Berechtigungsprüfungen bleiben
+  unabhängig von der UI verbindlich.
+- Es werden bestehende geeignete UI-Komponenten und plattformkonforme Muster
+  genutzt. Gemeinsame Komponenten (flz_shared) ermöglichen konsistente
+  Bedienung; Änderungen an ihnen dürfen nicht unbemerkt auf mehrere Apps
+  durchschlagen. Keine Umgestaltung nur zur Vereinheitlichung, wegen eines
+  Designtrends oder eines Versionswechsels; Refactoring, Wartung und technische
+  Modernisierung erfolgen möglichst ohne Änderung der sichtbaren Bedienung.
+- Sichtbare Änderungen sind zulässig bei konkretem Nutzen für Bedienbarkeit,
+  Barrierefreiheit, fachliche Korrektheit, Sicherheit, Datenschutz oder
+  notwendige Plattformkompatibilität; dabei gilt die kleinste wirksame
+  Änderung. Übernommene Plattformänderungen werden als solche gekennzeichnet.
+  Dringende Sicherheitskorrekturen werden nicht durch UI-Freigaben verzögert;
+  unvermeidbare Abweichungen werden zeitnah dokumentiert.
+- Vor wesentlichen geplanten Änderungen am erlernten Bedienablauf werden
+  bisheriger und geplanter Ablauf, betroffene Rollen, konkreter Anlass,
+  Alternativen, Folgen und gegebenenfalls Übergang/Migration vorgelegt. Die
+  explizite Freigabe durch Simon ist vor der regulären Umsetzung bzw.
+  Veröffentlichung erforderlich; keine Genehmigung wird aus früheren Releases
+  abgeleitet. Unvermeidbare Änderungen werden vor regulärer Veröffentlichung
+  verständlich angekündigt.
+
+Das Release-Gate „Bedienungsregression“ ergänzt die bestehenden Release-Gates
+(Details im Skill `work-in-nextcloud-app`, Abschnitt „UI and accessibility
+contract“): je Release wird eine nachvollziehbare Auswirkungsanalyse mit
+Referenzstand (Release/Tag/Commit und Plattformversion; ohne freigegebenen
+Stand ein eindeutig als solcher gekennzeichneter Entwicklungsreferenzstand),
+betroffenen Rollen und Kernabläufen dokumentiert — je App im Abschnitt
+„Bedienungsregression“ seiner manuellen Abnahmeprüfvorschrift, zentral im
+Release-Workflow des Skills `build-flz-full-suite-release` und im
+Delivery-Gate der Suite (`flz-full-suite/docs/DELIVERY-GATE.md`). Ergebnis je betroffenem Ablauf: bestanden / fehlgeschlagen /
+nicht geprüft / nicht betroffen (mit Begründung); vorhandene projektspezifische
+Statusbegriffe haben Vorrang. Unbegründete Bedienungsregressionen oder
+fehlende verpflichtende Nachweise blockieren die reguläre Freigabe.
 
 ## Fachliche Zustände und Migrationen
 
@@ -257,3 +402,13 @@ Eine Installation ist erst geliefert, wenn neben Status und Migration
 mindestens ein CSS- und ein JavaScript-Asset im Static-Webserver-Kontext und
 über HTTPS mit richtigem Content-Type sowie die sichtbare Oberfläche geprüft
 wurden.
+
+Liegt ein zusätzliches Apps-Verzeichnis (zum Beispiel `custom_apps`) innerhalb
+des Nextcloud-Roots, muss sein `apps_paths`-Eintrag in `config.php` ein
+kanonischer absoluter Pfad sein: Präfix ist der realpath des Nextcloud-Roots,
+ohne `..`-Segmente und ohne per Symlink aufgelösten abweichenden Präfix.
+Andernfalls meldet der Nextcloud-Web-Updater (`updater/index.php`, Schritt
+„Check for expected files") dieses Verzeichnis als unerwartetes Element und
+blockiert das Update; `occ upgrade` ist von dieser Prüfung nicht betroffen. Auf
+Hosting-Panels wird der reale Root deshalb zuerst per realpath ermittelt und die
+konfigurierten `apps_paths` werden gegen diesen kanonischen Pfad geprüft.

@@ -15,7 +15,14 @@ git diff --check
 echo '== Getrackte Artefakte und eindeutige Secret-Dateien =='
 # Nur explizit geprüfte, unvermeidbare Fixtures hier mit exaktem Repository-Pfad
 # aufnehmen. Die Allowlist bleibt bewusst klein und ersetzt keine Inhaltsprüfung.
-tracked_artifact_allowlist=()
+tracked_artifact_allowlist=(
+    # Gelockte Vertragsdateien des Test-Harness (Coverage-Tooling), bewusst getrackt
+    'test-harness/coverage/composer.json'
+    'test-harness/coverage/composer.lock'
+    'test-harness/coverage/merge-clover.php'
+    'test-harness/coverage/package.json'
+    'test-harness/coverage/package-lock.json'
+)
 tracked_secret_allowlist=(
     '.env.example'
 )
@@ -64,12 +71,14 @@ fi
 
 echo '== Parent-Contract-Tests =='
 python3 tests/test_manual_acceptance_viewer.py
+python3 tests/test_vibe_acp.py
 bash tests/check-acceptance-harness-contract.sh
 bash tests/check-worktree-markdown-inventory.sh
 bash tests/check-document-references.sh
 scripts/check-document-references
 bash tests/check-nextcloud-support-range.sh
 bash tests/check-parent-governance-contract.sh
+bash tests/check-ui-consistency-contract.sh
 bash tests/check-privacy-architecture-contract.sh
 bash tests/check-ikt-privacy-portfolio-contract.sh
 bash tests/check-app-local-admin-full-access-contract.sh
@@ -78,12 +87,16 @@ bash tests/check-security-scanners.sh
 bash tests/check-flz-brand-contract.sh
 bash tests/check-flz-full-suite-coverage-baseline.sh
 bash tests/check-flz-full-suite-js-coverage-baseline.sh
+bash scripts/check-js-runtime-coverage
 bash tests/check-flz-full-suite-ci-contract.sh
 bash tests/check-flz-product-catalog.sh
 bash tests/check-flz-full-suite-standalone-contract.sh
 bash tests/check-nextcloud-compatibility-runner.sh
+bash tests/check-app-store-review-contract.sh
+bash tests/check-v2-retention-runtime-runner.sh
 bash tests/check-flz-product-installer.sh
 bash tests/check-flz-release-pruning.sh
+bash tests/check-app-manual-contract.sh
 bash tests/check-reproducible-release-archive.sh
 bash tests/check-teamcloud-staging-gate.sh
 bash tests/check-br-staging-gate.sh

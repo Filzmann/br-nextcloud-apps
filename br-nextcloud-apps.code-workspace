@@ -17,8 +17,12 @@
       "path": "brstunden"
     },
     {
-      "name": "localbase",
-      "path": "localbase"
+      "name": "brsprechstundenbuch",
+      "path": "brsprechstundenbuch"
+    },
+    {
+      "name": "flz_shared",
+      "path": "flz_shared"
     },
     {
       "name": "flz_permission_matrix",
@@ -31,6 +35,10 @@
     {
       "name": "flzurlaub",
       "path": "flzurlaub"
+    },
+    {
+      "name": "flz_organization",
+      "path": "flz_organization"
     },
     {
       "name": "orgsuite",
@@ -51,6 +59,26 @@
     {
       "name": "flz_data_protection",
       "path": "flz_data_protection"
+    },
+    {
+      "name": "flz_akut",
+      "path": "flz_akut"
+    },
+    {
+      "name": "flz_kapazitaet",
+      "path": "flz_kapazitaet"
+    },
+    {
+      "name": "flz_dpa",
+      "path": "flz_dpa"
+    },
+    {
+      "name": "flz_prognose",
+      "path": "flz_prognose"
+    },
+    {
+      "name": "flz_berichte",
+      "path": "flz_berichte"
     },
     {
       "name": "filzmann-ai-harness",

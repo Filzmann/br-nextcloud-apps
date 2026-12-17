@@ -56,7 +56,7 @@ source "$gate"
 
 [[ "$(app_mode brstunden)" == candidate && "$(app_mode brtop)" == candidate ]] \
     || fail 'BR-App-Allowlist ist unvollständig.'
-[[ "$(app_mode localbase)" == runtime-mirror && "$(app_mode orgsuite)" == runtime-mirror ]] \
+[[ "$(app_mode orgsuite)" == runtime-mirror ]] \
     || fail 'Runtime-Mirror-Allowlist ist unvollständig.'
 
 incoming_root="$stage/incoming"
@@ -107,25 +107,25 @@ grep -Fq -- "-n -u $installer_user $install_wrapper $incoming_root/$run_id-$atte
 gate_cleanup "$run_id" "$attempt" brstunden
 
 mirror_run_id='32576122334'
-printf 'synthetischer LocalBase-Mirror\n' | gate_upload "$mirror_run_id" "$attempt" localbase
-gate_install "$mirror_run_id" "$attempt" localbase "$commit" "$hash"
-grep -Fq -- "-n -u $installer_user $install_wrapper $incoming_root/$mirror_run_id-$attempt-localbase/localbase.tar.gz localbase $commit $hash" "$sudo_log" \
-    || fail 'LocalBase-Runtime-Mirror wird nicht ohne Candidate-Bindung delegiert.'
+printf 'synthetischer OrgSuite-Mirror\n' | gate_upload "$mirror_run_id" "$attempt" orgsuite
+gate_install "$mirror_run_id" "$attempt" orgsuite "$commit" "$hash"
+grep -Fq -- "-n -u $installer_user $install_wrapper $incoming_root/$mirror_run_id-$attempt-orgsuite/orgsuite.tar.gz orgsuite $commit $hash" "$sudo_log" \
+    || fail 'OrgSuite-Runtime-Mirror wird nicht ohne Candidate-Bindung delegiert.'
 sudo_lines_before="$(wc -l < "$sudo_log")"
-if (gate_install "$mirror_run_id" "$attempt" localbase "$commit" "$hash" \
+if (gate_install "$mirror_run_id" "$attempt" orgsuite "$commit" "$hash" \
     "$candidate_id" mirror-deployment mirror-build) >/dev/null 2>&1; then
-    fail 'LocalBase-Runtime-Mirror akzeptiert eine BR-Candidate-Bindung.'
+    fail 'OrgSuite-Runtime-Mirror akzeptiert eine BR-Candidate-Bindung.'
 fi
 [[ "$(wc -l < "$sudo_log")" -eq "$sudo_lines_before" ]] \
     || fail 'Abgelehnter Runtime-Mirror hat den Installationswrapper aufgerufen.'
-gate_cleanup "$mirror_run_id" "$attempt" localbase
+gate_cleanup "$mirror_run_id" "$attempt" orgsuite
 
 if printf 'nicht abzulegen\n' | gate_upload 32576122335 1 flzcalendar >/dev/null 2>&1; then
     fail 'BR-Gate akzeptiert eine FLZ-Fachapp.'
 fi
 [[ ! -e "$incoming_root/32576122335-1-flzcalendar" ]] \
     || fail 'Abgelehnte FLZ-App hinterlässt ein Run-Verzeichnis.'
-if (gate_verify localbase "$candidate_id" mirror-deployment "$commit" "$hash" mirror-build) >/dev/null 2>&1; then
+if (gate_verify orgsuite "$candidate_id" mirror-deployment "$commit" "$hash" mirror-build) >/dev/null 2>&1; then
     fail 'Runtime-Mirror kann als BR-Candidate verifiziert werden.'
 fi
 if (SSH_ORIGINAL_COMMAND="br-staging upload $run_id $attempt brstunden; id" main) >/dev/null 2>&1; then
@@ -136,8 +136,8 @@ grep -Fq 'UPLOAD' "$logger_log" || fail 'Upload wird nicht protokolliert.'
 grep -Fq 'INSTALL' "$logger_log" || fail 'Install wird nicht protokolliert.'
 grep -Fq 'CLEANUP' "$logger_log" || fail 'Cleanup wird nicht protokolliert.'
 
-if "$wrapper" /var/tmp/br-staging-incoming/1-1-localbase/localbase.tar.gz \
-    localbase "$commit" "$hash" "$candidate_id" mirror-deployment mirror-build >/dev/null 2>&1; then
+if "$wrapper" /var/tmp/br-staging-incoming/1-1-orgsuite/orgsuite.tar.gz \
+    orgsuite "$commit" "$hash" "$candidate_id" mirror-deployment mirror-build >/dev/null 2>&1; then
     fail 'Server-Wrapper akzeptiert Candidate-/Evidence-Daten für einen Runtime-Mirror.'
 fi
 if "$wrapper" /var/tmp/br-staging-incoming/1-1-brtop/brtop.tar.gz \

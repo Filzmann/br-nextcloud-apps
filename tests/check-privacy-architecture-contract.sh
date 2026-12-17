@@ -99,5 +99,6 @@ done
 
 php "$workspace/tests/privacy-processing-metadata-schema-contract.php" \
     "$workspace/$processing_schema"
+php "$workspace/tests/provider-registration-coverage-contract.php"
 
 echo 'Datenschutz-Architekturvertrag: OK'

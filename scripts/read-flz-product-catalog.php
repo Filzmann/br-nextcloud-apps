@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use OCA\LocalBase\Catalog\FlzProductCatalog;
+use OCA\OrgSuite\Catalog\FlzProductCatalog;
 
 $workspace = dirname(__DIR__);
-$catalogFile = getenv('FLZ_PRODUCT_CATALOG_FILE') ?: $workspace . '/localbase/resources/flz-product-catalog.json';
-require_once $workspace . '/localbase/lib/Catalog/FlzProductCatalog.php';
+$catalogFile = getenv('FLZ_PRODUCT_CATALOG_FILE') ?: $workspace . '/orgsuite/resources/flz-product-catalog.json';
+require_once $workspace . '/orgsuite/lib/Catalog/FlzProductCatalog.php';
 
 $catalog = new FlzProductCatalog($catalogFile);
 $command = $argv[1] ?? '';
@@ -25,6 +25,9 @@ try {
             break;
         case 'products':
             $writeLines(array_column($catalog->products(), 'id'));
+            break;
+        case 'menu-products':
+            $writeLines(array_column($catalog->menuProducts($argv[2] ?? 'flz'), 'id'));
             break;
         case 'bundle-products':
             $writeLines(array_column($catalog->bundleProducts(), 'id'));
@@ -46,7 +49,7 @@ try {
             echo "\n";
             break;
         default:
-            fwrite(STDERR, "Aufruf: read-flz-product-catalog.php validate|products|bundle-products|full-suite|product-bundle <Produkt>|field <Produkt> <Feld>\n");
+            fwrite(STDERR, "Aufruf: read-flz-product-catalog.php validate|products|menu-products <Suite>|bundle-products|full-suite|product-bundle <Produkt>|field <Produkt> <Feld>\n");
             exit(2);
     }
 } catch (Throwable $error) {

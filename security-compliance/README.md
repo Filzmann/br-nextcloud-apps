@@ -11,7 +11,7 @@ liegt nicht vor und wird hier nicht behauptet.
 
 - `scope.json` bestimmt Repository-, Verantwortungs- und Plattformgrenzen.
 - FLZ-Produktmengen stammen ausschließlich aus
-  `localbase/resources/flz-product-catalog.json`; App-Laufzeitabhängigkeiten
+  `orgsuite/resources/flz-product-catalog.json`; App-Laufzeitabhängigkeiten
   stammen ausschließlich aus der jeweiligen `appinfo/info.xml`. Der
   Security-Scope dupliziert beide Aussagen bewusst nicht.
 - `bsi-mapping.json` ist die einzige zentrale Zuordnung von
@@ -120,6 +120,14 @@ nicht releasefähig und wird sowohl vom Release-Builder als auch vom
 Release-Evidence-Generator abgelehnt. Der Contract-Test ergänzt die Doubles um
 einen echten synthetischen Gitleaks-/Semgrep-/OSV-Lauf, der lokale
 Suppressionsversuche nachweislich nicht wirksam werden lässt.
+
+Dieser reale Contract gehört zu `scripts/check-fast` und benötigt Zugriff auf
+den lokalen Docker-Daemon und das gepinnte Semgrep-Image. Blockiert eine
+Sandbox diesen Zugriff, wird derselbe Check mit ausdrücklich freigegebenem
+Docker-Zugriff wiederholt. Scanner-Ausführungsfehler werden mit ihrem stabilen
+Fehlertyp und einem Zugriffshinweis gemeldet; die Suppressionsprobe prüft den
+Analysestatus vor den erwarteten Fundzahlen. Ein eingeschränkter Lauf bleibt
+rot und wird weder übersprungen noch als fehlender Sicherheitsfund ausgegeben.
 
 Der FLZ-Release-Builder führt diesen Lauf nach seinem Kollisionsguard und vor
 dem ersten Release-Write aus. Die normalisierte, datensparsame Scanner-Evidence

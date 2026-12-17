@@ -15,29 +15,33 @@ apps = {
     "flzcalendar": "FlzCalendar",
     "flzplaner": "FlzPlaner",
     "flzurlaub": "FlzUrlaub",
-    "flzroom": "FlzRoom",
+    "flzrooms": "FlzRooms",
     "flzrecruitment": "FlzRecruitment",
     "flzbqplanung": "FlzBqPlanning",
-}
-platform_apps = {
-    "flz_data_protection": "FlzDataProtection",
+    "flz_akut": "FlzAkut",
+    # Governance-Apps der Suite flz (ADR 0002/0003, MKT-SUITE-02): kanonische Reihenfolge nach den Fachprodukten
+    "flz_organization": "FlzOrganization",
     "flz_permission_matrix": "FlzPermissionMatrix",
+    "flz_data_protection": "FlzDataProtection",
 }
+# Rebrand 29.11.2026: App-ID flzrooms, Repo-Pfad bleibt bis zum Rename "flzroom"
+app_paths = {"flzrooms": "flzroom"}
 repository_slugs = {
     "flzrecruitment": "nextcloud-flzrecruitment",
+    "flz_organization": "nextcloud-flz-organization",
     "flz_data_protection": "nextcloud-flz-data-protection",
     "flz_permission_matrix": "nextcloud-flz-permission-matrix",
 }
-all_apps = {**apps, **platform_apps}
+all_apps = dict(apps)
 
 inventory = (workspace / "config/workspace-repositories.tsv").read_text(encoding="utf-8")
 for app_id in all_apps:
-    expected = f"{app_id}\tapp\t{app_id}\t"
+    expected = f"{app_paths.get(app_id, app_id)}\tapp\t{app_id}\t"
     if expected not in inventory:
         raise SystemExit(f"Workspace-Inventar fehlt der kanonische FLZ-Eintrag: {app_id}")
 
 for app_id, namespace in all_apps.items():
-    info_file = workspace / app_id / "appinfo/info.xml"
+    info_file = workspace / app_paths.get(app_id, app_id) / "appinfo/info.xml"
     if not info_file.is_file():
         raise SystemExit(f"App-Metadaten fehlen: {info_file}")
     root = ET.parse(info_file).getroot()
@@ -55,12 +59,12 @@ expected_recruitment_url = "https://github.com/Filzmann/nextcloud-flzrecruitment
 if expected_recruitment_url not in suite_readme:
     raise SystemExit("Filzmann-Full-Suite-Übersicht verweist nicht auf das kanonische Recruitment-Repository")
 
-catalog_file = workspace / "localbase/resources/flz-product-catalog.json"
+catalog_file = workspace / "orgsuite/resources/flz-product-catalog.json"
 catalog = json.loads(catalog_file.read_text(encoding="utf-8"))
 products = [entry for entry in catalog["entries"] if entry["kind"] == "product"]
 if [entry["id"] for entry in products] != list(apps):
     raise SystemExit("FLZ-Produktkatalog enthält nicht die kanonische Produktreihenfolge")
-if any(entry["suite"] != "flz" for entry in products):
+if any(entry["suite"] not in ("flz", "br", "ds") for entry in products):
     raise SystemExit("FLZ-Produktkatalog enthält einen fremden Suite-Key")
 
 legacy_tokens = (
@@ -71,8 +75,8 @@ legacy_tokens = (
     "filzmann_data_protection", "filzmann_permission_matrix",
     "OCA\\FilzmannDataProtection", "OCA\\FilzmannPermissionMatrix", "fdp_",
 )
-runtime_roots = [workspace / app_id for app_id in all_apps]
-runtime_roots.extend((workspace / "localbase", workspace / "orgsuite"))
+runtime_roots = [workspace / app_paths.get(app_id, app_id) for app_id in all_apps]
+runtime_roots.extend((workspace / "orgsuite",))
 extensions = {".php", ".js", ".mjs", ".json", ".xml", ".md"}
 for root in runtime_roots:
     for path in root.rglob("*"):
