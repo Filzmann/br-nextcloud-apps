@@ -67,3 +67,17 @@
 - Lokale Dev-Artefakte unter `nextcloud-dev/` (`docker-compose.wp-sync-host.yaml`,
   `collect-cov.php`, `nc-event-resp.txt`) werden nicht committet und per
   `.gitignore` als lokale-only markiert.
+
+## Learning-Candidate 2026-12-19 entschieden: Template-Partials-Pflicht verbindlich
+
+Der offene Candidate „Template-Partials-Pflicht (aus flz_organization)“ wurde
+am 19.12.2026 verifiziert und entschieden. Nachweis: Die Regel steht verbindlich
+in `docs/architecture.md` („Template-Partials sind verbindlich“, beschlossen am
+2026-12-19) und im Skill `work-in-nextcloud-app` (Parent-Fassung und
+bytegleiche Kopien in allen 19 App-Repos). Die rückwirkende Aufspaltung gilt
+wörtlich und ist umgesetzt: 17 Apps besitzen `templates/partials/<bereich>/<name>.php`,
+bestehende `templates/index.php` sind schlanke Dispatcher, die Daten nur über
+Template-Variablen (`$_['...']`) an Partials übergeben und diese per
+`require __DIR__ . '/partials/...'` einbinden; ein Template mit nur einem
+Abschnitt darf als eine Datei bestehen bleiben. Der Candidate ist aus
+`docs/learning-candidates.md` entfernt.

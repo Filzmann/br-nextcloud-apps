@@ -11,14 +11,14 @@ Verschiebung folgen dem Skill `evaluate-learning-candidate`.
 
 ## Offene Candidates
 
-### 2026-12-19: Template-Partials-Pflicht (aus flz_organization)
-
-- Ebene: Parent (künftig ggf. Root-AGENTS.md / architecture.md)
-- Ziel: zunächst dieser Candidate; bei Freigabe Parent-Regel plus Sync in die App-Skill-Kopien
-- Status: unbestätigt — bisher nur in einer App-Skill-Kopie (`flz_organization/.agents/skills/work-in-nextcloud-app/SKILL.md`, uncommittet) behauptet als „decided 2026-12-19"; workspace-weit nicht verifiziert, und die Behauptung „existing ones have been split retroactively" ist ein massiver Eingriff, der so nicht bestätigt ist
-- Evidenz: uncommittete Änderung an `flz_organization/.agents/skills/work-in-nextcloud-app/SKILL.md` (Bullet im Abschnitt „UI and accessibility contract")
-- Grund: wiederverwendbare Strukturregel für alle Apps (menschenlesbarer, wartbarer Template-Code); muss aber workspace-weit geprüft werden, bevor sie verbindlich wird
-- Vorgeschlagener Inhalt: Oberflächen über semantisch benannte Partials unter `templates/partials/<area>/<name>.php` rendern (Areas z. B. `frontend`, `backend`, `shared`; Suffixe `*-overlay`, `*-form`, `*-panel`, `*-list`, `*-table`); Daten nur über Template-Variablen (`$_['...']`), Include via `require __DIR__ . '/partials/...'`; monolithische Multi-Sektions-`templates/index.php` nicht neu bauen; Bestand nur on touch. Offene Frage: Gilt die „retroaktive Aufspaltung" wörtlich oder nur on touch?
+Der Candidate 2026-12-19 (Template-Partials-Pflicht) wurde am selben Tag
+verifiziert und entschieden: Die Regel steht verbindlich in
+`docs/architecture.md` („Template-Partials sind verbindlich“, beschlossen am
+2026-12-19) und im Skill `work-in-nextcloud-app` (Parent plus bytegleiche
+Kopien in allen App-Repos). Die rückwirkende Aufspaltung gilt wörtlich und ist
+erfolgt (17 Apps mit `templates/partials/<bereich>/<name>.php`; bestehende
+`templates/index.php` sind schlanke Dispatcher mit Template-Variablen und
+`require __DIR__ . '/partials/...'`). Siehe `docs/change-report-2026-12-19.md`.
 
 Keine weiteren offenen Candidates. Der CDP-Browser-Smoke-Candidate wurde am
 27.11.2026 freigegeben und als opt-in-Testbaustein im Parent umgesetzt
