@@ -47,3 +47,13 @@
 - ~~localbase-Test-Stubs in flzrecruitment, flz_data_protection, flzbqplanung
   bereinigen.~~ **Erledigt 2026-12-19:** durch neutrale Fremd-App (`other_app`)
   ersetzt; Suiten grün.
+
+## Ausnahmen (2026-12-19, Simon-Entscheidungen)
+- Fremde uncommittete Änderung an
+  `flz_organization/.agents/skills/work-in-nextcloud-app/SKILL.md`
+  (Template-Partials-Pflicht) bleibt uncommittet und unangetastet; als
+  offener, unbestätigter Candidate in `docs/learning-candidates.md`
+  gespiegelt.
+- Lokale Dev-Artefakte unter `nextcloud-dev/` (`docker-compose.wp-sync-host.yaml`,
+  `collect-cov.php`, `nc-event-resp.txt`) werden nicht committet und per
+  `.gitignore` als lokale-only markiert.
