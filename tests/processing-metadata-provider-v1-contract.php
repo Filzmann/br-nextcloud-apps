@@ -16,6 +16,7 @@ spl_autoload_register(static function (string $class) use ($workspace): void {
         'OCA\\BrStunden\\' => 'brstunden',
         'OCA\\BrTop\\' => 'brtop',
         'OCA\\FlzBqPlanning\\' => 'flzbqplanung',
+        'OCA\\Flzibf\\' => 'flzibf',
         'OCA\\FlzPermissionMatrix\\' => 'flz_permission_matrix',
     ];
     foreach ($apps as $prefix => $directory) {
@@ -43,6 +44,8 @@ use OCA\BrTop\Privacy\BrTopProcessingMetadataProvider;
 use OCA\BrTop\Privacy\BrTopProcessingMetadataProviderListener;
 use OCA\FlzBqPlanning\Privacy\BqProcessingMetadataProvider;
 use OCA\FlzBqPlanning\Privacy\BqProcessingMetadataProviderListener;
+use OCA\Flzibf\Privacy\IbfProcessingMetadataProvider;
+use OCA\Flzibf\Privacy\IbfProcessingMetadataProviderListener;
 use OCA\FlzRecruitment\Privacy\RecruitmentProcessingMetadataProvider;
 use OCA\FlzRecruitment\Privacy\RecruitmentProcessingMetadataProviderListener;
 use OCA\FlzRooms\Privacy\RoomProcessingMetadataProvider;
@@ -73,6 +76,8 @@ $brTopProvider = new BrTopProcessingMetadataProvider();
 $brTopCatalog = ProcessingMetadataProviderContractTestKit::verify($brTopProvider);
 $bqProvider = new BqProcessingMetadataProvider();
 $bqCatalog = ProcessingMetadataProviderContractTestKit::verify($bqProvider);
+$ibfProvider = new IbfProcessingMetadataProvider();
+$ibfCatalog = ProcessingMetadataProviderContractTestKit::verify($ibfProvider);
 $matrixProvider = new PermissionMatrixProcessingMetadataProvider();
 $matrixCatalog = ProcessingMetadataProviderContractTestKit::verify($matrixProvider);
 
@@ -148,6 +153,15 @@ if ($bqCatalog->processingIds() !== ['bq_run_curriculum_and_schedule_management'
 if (array_key_exists('personal_runtime_data', $bqCatalog->toArray())) {
     throw new RuntimeException('Der Filzmann-BQ-Planer-Katalog enthält personenbezogene Laufzeitdaten.');
 }
+if ($ibfProvider->descriptor()->appId() !== 'flzibf' || $ibfProvider->descriptor()->contractVersion() !== '1.0') {
+    throw new RuntimeException('Filzmann IBF veröffentlicht keine stabile Processing-Metadata-Identität.');
+}
+if ($ibfCatalog->processingIds() !== ['ibf_registration_sync', 'temporary_admin_full_access']) {
+    throw new RuntimeException('Der Filzmann-IBF-Katalog deckt seine personenbezogenen Verarbeitungen nicht vollständig ab.');
+}
+if (array_key_exists('personal_runtime_data', $ibfCatalog->toArray())) {
+    throw new RuntimeException('Der Filzmann-IBF-Katalog enthält personenbezogene Laufzeitdaten.');
+}
 if ($matrixProvider->descriptor()->appId() !== 'flz_permission_matrix' || $matrixProvider->descriptor()->contractVersion() !== '1.0') {
     throw new RuntimeException('Die Berechtigungsmatrix veröffentlicht keine stabile Processing-Metadata-Identität.');
 }
@@ -180,9 +194,11 @@ $brTopListener = new BrTopProcessingMetadataProviderListener($brTopProvider);
 $brTopListener->handle($registration);
 $bqListener = new BqProcessingMetadataProviderListener($bqProvider);
 $bqListener->handle($registration);
+$ibfListener = new IbfProcessingMetadataProviderListener($ibfProvider);
+$ibfListener->handle($registration);
 $matrixListener = new PermissionMatrixProcessingMetadataProviderListener($matrixProvider);
 $matrixListener->handle($registration);
-if (array_keys($registration->providers()) !== ['flz_data_protection', 'flzrooms', 'flzplaner', 'flzcalendar', 'flzurlaub', 'flzrecruitment', 'brstunden', 'brtop', 'flzbqplanung', 'flz_permission_matrix'] || $registration->registrationFailures() !== []) {
+if (array_keys($registration->providers()) !== ['flz_data_protection', 'flzrooms', 'flzplaner', 'flzcalendar', 'flzurlaub', 'flzrecruitment', 'brstunden', 'brtop', 'flzbqplanung', 'flzibf', 'flz_permission_matrix'] || $registration->registrationFailures() !== []) {
     throw new RuntimeException('Die Processing-Metadata-Provider werden nicht kompatibel und lazy registriert.');
 }
 
@@ -194,7 +210,7 @@ $incompatible = new class($catalog) implements ProcessingMetadataProvider {
     public function catalog(): ProcessingMetadataCatalog { return $this->catalog; }
 };
 $registration->register($incompatible);
-if (array_keys($registration->providers()) !== ['flz_data_protection', 'flzrooms', 'flzplaner', 'flzcalendar', 'flzurlaub', 'flzrecruitment', 'brstunden', 'brtop', 'flzbqplanung', 'flz_permission_matrix']) {
+if (array_keys($registration->providers()) !== ['flz_data_protection', 'flzrooms', 'flzplaner', 'flzcalendar', 'flzurlaub', 'flzrecruitment', 'brstunden', 'brtop', 'flzbqplanung', 'flzibf', 'flz_permission_matrix']) {
     throw new RuntimeException('Ein inkompatibler Provider hat die gesunde Pilotabdeckung verändert.');
 }
 if ($registration->registrationFailures() !== ['incompatible_app' => 'Verarbeitungsmetadaten-Provider ist inkompatibel.']) {
@@ -234,4 +250,4 @@ if (proc_close($process) !== 0) {
     throw new RuntimeException('Processing schema validation failed (requires python3-jsonschema).');
 }
 
-echo "Processing-Metadata-Provider-V1-Vertrag geprüft: flzroom, flzplaner, flzcalendar, flzurlaub, flzrecruitment, brstunden, brtop, flzbqplanung, flz_permission_matrix\n";
+echo "Processing-Metadata-Provider-V1-Vertrag geprüft: flzroom, flzplaner, flzcalendar, flzurlaub, flzrecruitment, brstunden, brtop, flzbqplanung, flzibf, flz_permission_matrix\n";

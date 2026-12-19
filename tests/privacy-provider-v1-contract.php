@@ -16,6 +16,7 @@ $apps = [
     'OCA\\BrStunden\\' => $workspace . '/brstunden/lib/',
     'OCA\\BrTop\\' => $workspace . '/brtop/lib/',
     'OCA\\FlzBqPlanning\\' => $workspace . '/flzbqplanung/lib/',
+    'OCA\\Flzibf\\' => $workspace . '/flzibf/lib/',
 ];
 
 spl_autoload_register(static function (string $class) use ($apps): void {
@@ -33,6 +34,7 @@ spl_autoload_register(static function (string $class) use ($apps): void {
 });
 
 use OCA\FlzBqPlanning\Privacy\BqPersonalDataProvider;
+use OCA\Flzibf\Privacy\IbfPersonalDataProvider;
 use OCA\FlzCalendar\Privacy\CalendarPersonalDataProvider;
 use OCA\FlzPlaner\Privacy\PlanerPersonalDataProvider;
 use OCA\FlzRooms\Privacy\RoomPersonalDataProvider;
@@ -66,6 +68,7 @@ $providerClasses = [
     'brstunden' => BrStundenPersonalDataProvider::class,
     'brtop' => BrTopPersonalDataProvider::class,
     'flzbqplanung' => BqPersonalDataProvider::class,
+    'flzibf' => IbfPersonalDataProvider::class,
 ];
 
 $providers = [];

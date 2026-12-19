@@ -85,6 +85,7 @@ Die folgende Tabelle ist eine nicht-kanonische, human-lesbare Übersicht. Die vo
 | Filzmann Raumplaner | `flzrooms` | `flzroom/` | `https://nextcloud-dev.ddev.site/apps/flzrooms/` |
 | Filzmann Recruitment | `flzrecruitment` | `flzrecruitment/` | `https://nextcloud-dev.ddev.site/apps/flzrecruitment/` |
 | Filzmann BQ-Planer | `flzbqplanung` | `flzbqplanung/` | `https://nextcloud-dev.ddev.site/apps/flzbqplanung/` |
+| IBF | `flzibf` | `flzibf/` | `https://nextcloud-dev.ddev.site/apps/flzibf/` |
 | Datenschutz-Center | `flz_data_protection` | `flz_data_protection/` | `https://nextcloud-dev.ddev.site/apps/flz_data_protection/` |
 | Akutschichtvermittlung | `flz_akut` | `flz_akut/` | `https://nextcloud-dev.ddev.site/apps/flz_akut/` |
 | Kapazitätsmeldungen | `flz_kapazitaet` | `flz_kapazitaet/` | `https://nextcloud-dev.ddev.site/apps/flz_kapazitaet/` |
@@ -385,6 +386,19 @@ Konfiguration:
 
 ```text
 nextcloud-dev/.ddev/docker-compose.flzrecruitment.yaml
+```
+
+IBF App (flzibf):
+
+```text
+${WORKSPACE_ROOT}/flzibf
+-> /var/www/html/html/custom_apps/flzibf
+```
+
+Konfiguration:
+
+```text
+nextcloud-dev/.ddev/docker-compose.flzibf.yaml
 ```
 
 Filzmann BQ-Planer:

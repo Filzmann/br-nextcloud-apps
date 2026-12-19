@@ -263,6 +263,17 @@ Der direkte App-Root ist der vertikale Scrollcontainer. Breite Tabellen
 scrollen horizontal nur in einem inneren Wrapper. Apps überschreiben weder
 `body` noch globale Nextcloud-Core-Selektoren.
 
+Template-Partials sind verbindlich (beschlossen am 2026-12-19): Jede App
+rendert ihre Oberflächen über semantisch benannte Partials unter
+`templates/partials/<bereich>/<name>.php` — Bereich z. B. `frontend`,
+`backend` (serverseitige Aufbereitung vor dem Rendern), `shared`; funktionale
+Suffixe `*-overlay`, `*-form`, `*-panel`, `*-list`, `*-table`. Monolithische
+`templates/index.php` mit mehreren semantischen Abschnitten sind nicht
+zulässig; bestehende Dateien wurden rückwirkend aufgeteilt. Der Datenfluss
+in ein Partial läuft ausschließlich über die Template-Variablen (`$_['...']`),
+eingebunden per `require __DIR__ . '/partials/...'`. Ein Template mit nur
+einem einzigen Abschnitt darf als eine Datei bestehen bleiben.
+
 ### Bedienungsbeständigkeit: „Was funktioniert, darf bleiben“
 
 Verbindliches Entwicklungsprinzip ab 2026-12-04: Bewährte Bedienung ist ein
