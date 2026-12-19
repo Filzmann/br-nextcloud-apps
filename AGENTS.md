@@ -198,6 +198,14 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
   semantisch gleich benötigen und der Vertrag app-übergreifend testbar ist.
   Die gebündelte Bibliothek (`flz_shared`/`vendor/flz-shared`) bleibt klein
   und dependency-arm; localbase wurde 2026-11-28 aufgelöst (Repo archiviert).
+- Vor jedem neuen Feature und jeder neuen App wird verbindlich geprüft, ob
+  `flz_shared` (gebündelte Bibliothek `vendor/flz-shared` und die
+  flz_shared-Runtime-/Browser-Module) bereits ein passendes Element
+  bereitstellt; vorhandene gemeinsame Elemente werden wiederverwendet. Gleiche
+  Funktionen werden identisch und sparsam genau einmal in `flz_shared`
+  umgesetzt und von allen Apps konsumiert, nicht pro App dupliziert. Ob neuer
+  Code in `flz_shared` aufgenommen wird, entscheidet der Skill
+  `classify-shared-code`.
 - Die verbindliche Einteilung in gebundelte Bibliothek, eigenständige
   Nextcloud-Laufzeit-App oder bewusst lokalen Code sowie der Vertrag für
   App-Store-Releases stehen ausschließlich in

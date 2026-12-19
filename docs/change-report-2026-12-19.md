@@ -48,6 +48,16 @@
   bereinigen.~~ **Erledigt 2026-12-19:** durch neutrale Fremd-App (`other_app`)
   ersetzt; Suiten grün.
 
+## Neue verbindliche Regel (2026-12-19, Simon-Entscheidung)
+- Shared-Inventar-Regel: Vor jedem neuen Feature und jeder neuen App wird
+  geprüft, ob `flz_shared` bereits ein passendes Element bereitstellt; gleiche
+  Funktionen werden identisch und sparsam genau einmal in `flz_shared`
+  umgesetzt, nicht pro App dupliziert. Kanonisch in Root `AGENTS.md` und
+  `docs/architecture.md`, operativ im Skill `work-in-nextcloud-app`
+  (Feature-Arbeit) und `create-nextcloud-app` (neue App); die bytegleichen
+  lokalen Skill-Kopien aller 19 App-Repos wurden synchronisiert.
+  `tests/check-codex-structure.sh` erzwingt die Regel mechanisch.
+
 ## Ausnahmen (2026-12-19, Simon-Entscheidungen)
 - Fremde uncommittete Änderung an
   `flz_organization/.agents/skills/work-in-nextcloud-app/SKILL.md`

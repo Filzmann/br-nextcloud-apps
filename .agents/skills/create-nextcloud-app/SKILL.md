@@ -27,6 +27,11 @@ description: Create and wire a new, separately versioned Nextcloud app repositor
    guide in `flz_permission_matrix/docs/permission-provider-v1.md`.
    Identify the real subject types, person references, canonical permission
    source, and relevant secondary stores before choosing the provider design.
+7. Before scaffolding, inventory the existing shared elements (`flz_shared`
+   runtime/browser modules and the `vendor/flz-shared` bundle) and record which
+   of them the new app will consume. Reuse them instead of planning local
+   equivalents; never duplicate an existing shared element app-locally, and never
+   add a shared-library dependency by default.
 
 ## Workflow
 

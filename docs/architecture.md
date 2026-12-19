@@ -24,6 +24,14 @@ in jedem betroffenen Repository separat geprüft.
 `flz_shared` stellt kleine, dependency-arme gemeinsame Verträge und
 Browser-Module bereit. Gemeinsamer Code wird erst aufgenommen, wenn
 mindestens zwei Apps denselben semantischen und testbaren Vertrag benötigen.
+**Stand 19. Dezember 2026 (verbindliche Shared-Inventar-Regel, Freigabe
+Simon):** Vor jedem neuen Feature und jeder neuen App wird geprüft, ob
+`flz_shared` (gebündelte Bibliothek `vendor/flz-shared` und die flz_shared-
+Runtime-/Browser-Module) bereits ein passendes Element bereitstellt; vorhandene
+gemeinsame Elemente werden wiederverwendet. Gleiche Funktionen werden
+identisch und sparsam genau einmal in `flz_shared` umgesetzt und von allen Apps
+konsumiert, nicht pro App dupliziert. Ob neuer Code in `flz_shared` aufgenommen
+wird, entscheidet der Skill `classify-shared-code`.
 `orgsuite` besitzt die
 gemeinsamen FLZ-/BR-Einstiege und den Adminadapter für app-übergreifende
 Organisationskonfiguration; sie besitzt keine Fachdaten.
