@@ -32,13 +32,18 @@
   bleiben getrennt (kein --allow-unrelated-histories-Merge).
 
 ## Offene, freigegebene Aufgaben (nächster Lauf, je App TDD)
-- CSV-Export in flzroom, flzplaner, flzurlaub, flz_kapazitaet auf
-  Formel-Neutralisierung + leeres Escapezeichen angleichen (SEC-02/03).
-- flz_prognose: eigenen StandaloneNavigationListener auf flz_shared-Vendor-Modul
-  migrieren.
-- flz_kapazitaet: CSV-Export-Route + erzwingenden Test entfernen (KAP-24).
-- Retention-Defaults auf 180 Tage vereinheitlichen (flz_kapazitaet 30,
-  brsprechstundenbuch 365; flz_akut/flz_permission_matrix bereits 180),
-  fachliche Begründung je App dokumentieren.
-- localbase-Test-Stubs in flzrecruitment, flz_data_protection, flzbqplanung
-  bereinigen.
+- ~~CSV-Export in flzroom, flzplaner, flzurlaub, flz_kapazitaet auf
+  Formel-Neutralisierung + leeres Escapezeichen angleichen (SEC-02/03).~~
+  **Erledigt 2026-12-19:** flzroom/flzplaner/flzurlaub mit csvText +
+  leerem Escape-Zeichen (TDD, Red–Green); flz_kapazitaet: CSV ganz entfernt,
+  JSON-Export (Art. 20) bleibt (Simon-Entscheidung).
+- ~~flz_prognose: eigenen StandaloneNavigationListener auf flz_shared-Vendor-Modul
+  migrieren.~~ **Erledigt 2026-12-19** inkl. menu_apps-Fallback-Verhaltenstest.
+- ~~flz_kapazitaet: CSV-Export-Route + erzwingenden Test entfernen (KAP-24).~~
+  **Erledigt 2026-12-19** (Route auf `json` beschränkt, CSV-Code/-Test entfernt).
+- ~~Retention-Defaults auf 180 Tage vereinheitlichen~~ **Erledigt 2026-12-19:**
+  flz_kapazitaet 30→180, brsprechstundenbuch 365→180 (flz_akut/flz_permission_matrix
+  bereits 180); Doku jeweils mitgeführt.
+- ~~localbase-Test-Stubs in flzrecruitment, flz_data_protection, flzbqplanung
+  bereinigen.~~ **Erledigt 2026-12-19:** durch neutrale Fremd-App (`other_app`)
+  ersetzt; Suiten grün.
