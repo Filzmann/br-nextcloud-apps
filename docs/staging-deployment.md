@@ -206,7 +206,7 @@ Apps vollständig deaktiviert und entfernt:
 - `adcalendar` → `flzcalendar`
 - `adplaner` → `flzplaner`
 - `adurlaub` → `flzurlaub`
-- `adroom` → `flzroom`
+- `adroom` → `flzrooms`
 - `adrecruitment` → `flzrecruitment`
 - `adbqplanung` → `flzbqplanung`
 - `filzmann_data_protection` → `flz_data_protection`
@@ -234,7 +234,7 @@ Schritt freigegeben wird:
 
 1. `flz_data_protection`
 2. `flz_permission_matrix`
-3. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`
+3. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzrooms` und `flzrecruitment`
 4. `flzbqplanung` ausschließlich als nicht releasefähiges Staging-Produkt
 5. `orgsuite`, sobald mindestens zwei FLZ-Fachprodukte aktiv sind
 

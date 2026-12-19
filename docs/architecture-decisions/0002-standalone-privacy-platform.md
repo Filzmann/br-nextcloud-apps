@@ -8,6 +8,10 @@
   und ist kanonischer Owner. Der LocalBase-Retention-Pilot wurde nach grüner
   Lifecycle- und Rückbaumatrix entfernt; der getrennte PersonalData-Pilot bleibt
   bis zur Projektion der LocalBase-eigenen Personenwerte bestehen
+- Geltender Stand vom 2026-11-28 (LB-RUNTIME-RETIREMENT): `localbase` wurde
+  vollständig aufgelöst und das Repository archiviert; es gibt keine
+  LocalBase-eigenen Personenwerte mehr, die zu projizieren wären. Der
+  PersonalData-Pilot-Bezug auf LocalBase ist damit gegenstandslos.
 
 ## Kontext
 

@@ -38,7 +38,7 @@ br-nextcloud-apps/
 |       |-- docker-compose.flzurlaub.yaml
 |       |-- docker-compose.flz_organization.yaml
 |       |-- docker-compose.orgsuite.yaml
-|       |-- docker-compose.flzroom.yaml
+|       |-- docker-compose.flzrooms.yaml
 |       |-- docker-compose.flzrecruitment.yaml
 |       |-- docker-compose.flzbqplanung.yaml
 |       |-- docker-compose.flz_data_protection.yaml
@@ -54,8 +54,9 @@ br-nextcloud-apps/
 |-- flz_permission_matrix/ # eigenes Git-Repo, Berechtigungsmatrix
 |-- flzcalendar/ # eigenes Git-Repo, Dienst- und Terminplanung
 |-- flzurlaub/   # eigenes Git-Repo, Urlaubsplanung
+|-- flz_organization/ # eigenes Git-Repo, Organisationsdaten
 |-- orgsuite/   # eigenes Git-Repo, gemeinsame FLZ-/BR-Navigation
-|-- flzroom/     # eigenes Git-Repo, Raumplanung
+|-- flzroom/     # eigenes Git-Repo, Raumplanung (App-ID: flzrooms)
 |-- flzrecruitment/ # eigenes Git-Repo, Bewerbungs- und Recruitingprozesse
 |-- flzbqplanung/ # eigenes Git-Repo, Basisqualifizierungsplanung
 |-- flz_data_protection/ # eigenes Git-Repo, Datenschutz-Center
@@ -64,6 +65,7 @@ br-nextcloud-apps/
 |-- flz_dpa/ # eigenes Git-Repo, Pilot DPA-Fallsteuerung (ZM-02)
 |-- flz_prognose/ # eigenes Git-Repo, Pilot Personalbedarfsprognose (ZM-03)
 |-- flz_berichte/ # eigenes Git-Repo, Pilot Aggregierte Berichte (ZM-05)
+|-- flzibf/      # eigenes Git-Repo, IBF-Trennung (aus flzbqplanung)
 `-- flz-full-suite/   # eigenes Git-Repo, öffentliche Produktdokumentation
 ```
 
@@ -125,7 +127,7 @@ Repositorymanifest registrierte Subrepository auf eine bytegleiche Projektion.
 ## Repo-Trennung
 
 - Der Parent ist nur Meta-/DDEV-/Dokumentationskontext.
-- `brtop/`, `flzplaner/`, `brstunden/`, `brsprechstundenbuch/`, `flz_permission_matrix/`, `flzcalendar/`, `flzurlaub/`, `orgsuite/`, `flzroom/`, `flzrecruitment/`, `flzbqplanung/`, `flz_data_protection/`, `flz_akut/`, `flz_kapazitaet/`, `flz_dpa/`, `flz_prognose/`, `flz_berichte/` und `flz-full-suite/` sind eigene Git-Repositories.
+- `brtop/`, `flzplaner/`, `brstunden/`, `brsprechstundenbuch/`, `flz_permission_matrix/`, `flzcalendar/`, `flzurlaub/`, `flz_organization/`, `orgsuite/`, `flzroom/`, `flzrecruitment/`, `flzbqplanung/`, `flzibf/`, `flz_data_protection/`, `flz_akut/`, `flz_kapazitaet/`, `flz_dpa/`, `flz_prognose/`, `flz_berichte/` und `flz-full-suite/` sind eigene Git-Repositories.
 - Der Parent ignoriert App-Verzeichnisse per `.gitignore`.
 - App-Code darf im Parent nicht getrackt, gestaged oder committed werden.
 - App-Code wird nur im App-Repo geaendert und nur nach ausdruecklichem Auftrag.
@@ -372,7 +374,7 @@ ${WORKSPACE_ROOT}/flzroom
 Konfiguration:
 
 ```text
-nextcloud-dev/.ddev/docker-compose.flzroom.yaml
+nextcloud-dev/.ddev/docker-compose.flzrooms.yaml
 ```
 
 Filzmann Recruitment:

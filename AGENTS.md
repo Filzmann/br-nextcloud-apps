@@ -402,8 +402,9 @@ Delivery-Gate der Suite, und wird durch
   erfüllt, `true` bedeutet erfüllt. Fachstatus bleiben unabhängig; ist die
   Modellierung nicht eindeutig, wird vor der Einführung nachgefragt.
 - Vor Kompatibilitäts- oder Migrationsarbeit gilt die kanonische
-  Entwicklungsphasenregel in `docs/architecture.md`, Abschnitt
-  „Entwicklungsphase und Kompatibilitätsbedarf“. Sie bestimmt zuerst, ob ein
+  Entwicklungsphasenregel in `docs/parent-governance-contract.md`, Abschnitt
+  „Entwicklungsphase und Kompatibilitätsbedarf“ (`docs/architecture.md` verweist
+  dorthin). Sie bestimmt zuerst, ob ein
   Zustand überhaupt erhalten werden muss. Die folgenden Erhaltungs- und
   Upgradepflichten gelten nur bei einem dort belegten Erhaltungsgrund;
   andernfalls wird das kanonische Ziel über Fresh Install/Reinstall geprüft.
