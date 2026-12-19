@@ -6,6 +6,13 @@ bestehenden Verträge zuerst als kleinste öffentliche V1-Grenze mit
 Aktivierungs-/Versionshandshake, Fehlersemantik und additiver Kompatibilität
 freigegeben und testbar gemacht werden. Keine zweite Datenquelle einführen.
 
+**Kanonisches Register:** Die zentrale Übersicht aller öffentlichen V1-Verträge
+mit Version und Handshake ist [`contracts/public-v1-registry.md`](contracts/public-v1-registry.md)
+(verifiziert durch `tests/public-v1-registry-contract.php`). Diese Datei bleibt
+der dokumentierte Entscheidungs- und Statusverlauf; Version und Handshake sind
+ dort nur verweisend — maßgeblich ist das Register bzw. die `Contract.php`-Klassen
+der App-Repositories.
+
 | Vertrag | Anbieter | Consumer | Status | Nächste Entscheidung |
 | --- | --- | --- | --- | --- |
 | `CalendarContextProvider` V1 | flz_organization | flzcalendar, flzurlaub, flz_kapazitaet | dokumentiert in `flz_organization/docs/public-api-v1.md`; **Contract-Test 12.12.2026:** `tests/holiday-calendar-context-v1-contract.php` (u. a. contractVersion) in `check-apps` verankert | kleinste V1-Grenze + Handshake + fail-closed Fehlersemantik als Contract-Tests |

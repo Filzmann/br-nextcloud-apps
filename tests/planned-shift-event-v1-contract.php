@@ -113,7 +113,7 @@ namespace {
     $service = new HeadcountForecastService($noListeners, $orgFake, $teamsFake);
     $result = $service->forecast('2026-12-01', '2026-12-31');
     $assertSame([], $result['rows'], 'Ohne Provider-Listener darf die Prognose keine Zeilen liefern (fail-closed).');
-    $assertSame(0, $result['suppressedTeams'], 'Ohne Soll-Daten gibt es keine Unterdrückung.');
+    $assertSame(0, $result['suppressedCells'], 'Ohne Soll-Daten gibt es keine Unterdrückung.');
     $assertSame(5, $result['minGroupSize'], 'Die k-Anonymitätsschwelle muss ausgewiesen werden.');
 
     $failing = new HeadcountForecastService($throwing, $orgFake, $teamsFake);
@@ -129,7 +129,7 @@ namespace {
     };
     $active = new HeadcountForecastService($withListener, $orgFake, $teamsFake);
     $rows = $active->forecast('2026-12-01', '2026-12-31')['rows'];
-    $assertSame([['teamCode' => 'team-a', 'month' => '2026-12', 'members' => 5, 'plannedShifts' => 9, 'reportedDays' => 0, 'gap' => 9]], $rows, 'Consumer muss Soll aus dem Event als Aggregat übernehmen.');
+    $assertSame([['teamCode' => 'team-a', 'month' => '2026-12', 'members' => 5, 'plannedShifts' => 9, 'reportedDays' => 0, 'gap' => 9, 'coverage' => 0.0]], $rows, 'Consumer muss Soll aus dem Event als Aggregat übernehmen (inkl. Abdeckungsquote, ZM-03).');
 
     echo 'Planned-Shift-Event-V1-Vertrag geprüft (fail-closed): flzplaner -> flz_prognose' . PHP_EOL;
 }

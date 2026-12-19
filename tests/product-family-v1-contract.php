@@ -143,6 +143,22 @@ namespace {
             && ($pf['order'] ?? null) === $order && ($pf['route'] ?? null) === $route && ($pf['menu'] ?? null) === $menu,
             $appId . ': Capability-Payload weicht von der ProductFamily-Deklaration ab.');
 
+        // Versionshandshake (FR-02): Hat die App eine öffentliche Contract-Klasse, muss die
+        // Capability die Vertragsversion deklarieren und der Handshake muss stimmen.
+        $contractFile = $repo . '/lib/PublicApi/V1/Contract.php';
+        if (is_file($contractFile)) {
+            require_once $contractFile;
+            $contractClass = $prefix . 'PublicApi\\V1\\Contract';
+            $assertTrue(class_exists($contractClass), $appId . ': Contract-Klasse nicht ladbar.');
+            $assertTrue(constant($contractClass . '::APP_ID') === $appId, $appId . ': Contract::APP_ID muss der App-ID entsprechen.');
+            $assertTrue(constant($contractClass . '::VERSION') === '1.0', $appId . ': Contract::VERSION muss 1.0 sein.');
+            $assertTrue($contractClass::supports('1.0'), $appId . ': Contract::supports muss die eigene VERSION bestätigen.');
+            $assertTrue(!$contractClass::supports('2.0') && !$contractClass::supports('0.9') && !$contractClass::supports(''),
+                $appId . ': Contract::supports darf fremde/ leere Versionen nicht bestätigen.');
+            $assertTrue(($pf['version'] ?? null) === $contractClass::VERSION,
+                $appId . ': product_family.version muss Contract::VERSION deklarieren (Handshake im Capability-Payload).');
+        }
+
         // Wiring: Application registriert die Capability, Listener nutzt ProductFamily::FAMILY.
         $applicationSource = (string)file_get_contents($repo . '/lib/AppInfo/Application.php');
         $assertTrue(str_contains($applicationSource, 'registerCapability(') && str_contains($applicationSource, 'ProductFamilyCapability::class'),
@@ -204,6 +220,20 @@ namespace {
     // Governance-Paar der Datenschutz-Suite bleibt stabil.
     $assertTrue(array_column($targets->forSuite('ds'), 'app') === ['flz_permission_matrix', 'flz_data_protection'],
         'DS-Suite muss genau [flz_permission_matrix, flz_data_protection] führen.');
+
+    // Versionshandshake consumer-seitig (FR-02): eine deklarierte, nicht unterstützte
+    // Vertragsversion muss fail-closed verworfen werden (kein Menüziel, keine Rechte).
+    $manipulated = $capabilities;
+    $manipulated['flzcalendar']['product_family']['version'] = '2.0';
+    $manipulatedReader = new ProductFamilyReader(new class($manipulated) extends \OC\CapabilitiesManager {
+        public function __construct(private array $caps) {}
+        public function getCapabilities(bool $public = false, bool $initialState = false): array { return $this->caps; }
+    });
+    $manipulatedTargets = $manipulatedReader->menuTargetsByFamily();
+    $assertTrue(!in_array('flzcalendar', array_column($manipulatedTargets['flz'], 'app'), true),
+        'Ein Capability-Eintrag mit deklarierter, nicht unterstützter Version (2.0) darf kein Menüziel werden (fail-closed).');
+    $assertTrue(in_array('flzcalendar', array_column($menuTargets['flz'], 'app'), true),
+        'Ohne Manipulation muss flzcalendar als Menüziel erscheinen (Kontrollfall).');
 
     echo 'ProductFamily-V1-Vertrag geprüft: ' . count($declarations) . ' Apps deklarieren Familie+Capability, Katalog driftfrei, OrgSuite liest nur aus' . PHP_EOL;
 }

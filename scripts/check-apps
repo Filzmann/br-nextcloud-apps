@@ -68,6 +68,9 @@ echo '== Öffentlicher Suite-Katalog-V1-Vertrag (PublicApi Contract + Provider) 
 echo '== ProductFamily-V1-Vertrag (app-lokale Deklaration, Capability, Katalog-Drift) =='
 (cd "$workspace" && php tests/product-family-v1-contract.php)
 
+echo '== Kanonisches Register öffentlicher V1-Verträge (docs/contracts vs. App-Repos) =='
+(cd "$workspace" && php tests/public-v1-registry-contract.php)
+
 echo '== Holiday-Calendar-/Calendar-Context-V1-Vertrag (Cache-Status) =='
 (cd "$workspace" && php tests/holiday-calendar-context-v1-contract.php)
 
