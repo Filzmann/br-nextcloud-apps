@@ -1,6 +1,6 @@
 # Systemweiter Zukunftsplan
 
-Stand: 01. Dezember 2026
+Stand: 20. Dezember 2026
 
 Diese Datei ist die einzige aktive systemweite Planungsquelle des Workspaces.
 Sie enthält ausschließlich offene, blockierte oder vor einer Umsetzung noch zu
@@ -77,3 +77,19 @@ individuellen Ausfallprognosen oder automatischen Personalentscheidungen.
 | --- | --- | --- | --- |
 | RR-01 | P1 | **Beauftragt 01.12.2026 (Simon):** Jede registrierte App exportiert beim Release ein PDF-Handbuch (einfache Erklärungen für Nutzer und Admins) gemäß [`docs/contracts/app-manual-v1.md`](contracts/app-manual-v1.md). Nächster Schritt: `scripts/check-app-manuals` ausführen und pro App die gemeldeten Handbuch-Abschnitte plus Screenshots (ausschließlich synthetische Demo-Daten) in `<app>/docs/manual/` liefern; app-spezifische Restaufgaben gehören in das jeweilige App-`ROADMAP.md`. | Release-Gates (`scripts/build-flz-full-suite-release.sh`, `scripts/build-app-store-candidate.sh`, `scripts/verify-flz-full-suite-delivery.sh`) blockieren, bis `scripts/check-app-manuals` für jede App grün ist; das PDF liegt als `<app>/docs/manual/HANDBUCH.pdf` im App-Archiv und als `manuals/<app>-handbuch.pdf` im Suite-Release. |
 | DC-01 | P1 | **Beauftragt 19.12.2026 (Simon), appweise abzuarbeiten:** Jede registrierte App besitzt Demo-Content, der über den Admin (Admin-Oberfläche + `occ`) auslösbar und wieder aufräumbar ist. Gruppen tauchen app-übergreifend auf; insgesamt wenige synthetische Konten über die gemeinsame Suite-Demokonto-Registry (`DemoAccountProvisioningService`). Zusätzlich kann die Gruppe `Datenschutzbeauftragte` den Demo-Content gesammelt (de-)aktivieren: flz_shared-Event-Vertrag (`DemoContentStateChangedEvent`), den jede App mit Demo-Content hört; die zentrale Steuerung liegt im **Adminbereich von `flz_organization`** (Korrektur Simon 19.12.2026; vormalige Planung flz_data_protection wurde verworfen), die niemals fremde App-Daten direkt verändert. Fallback-Regel (Simon 19.12.2026): Solange die Gruppe `Datenschutzbeauftragte` kein Mitglied hat, darf der native Admin den Schalter bedienen; erst die Existenz eines DPO sperrt den Admin aus (deny by default, fail-closed). Vorhandener Stand: flzplaner, flzroom, flzcalendar, flzurlaub besitzen Demo-Packs (Install only, noch ohne Cleanup); alle übrigen Apps ohne Demo-Content. | Pro App TDD (test-driven-change): Admin-Controller mit Install + Cleanup (CSRF, Admin-Check, ausdrückliche Bestätigung), `occ`-Command(s), Contract-Tests für den flz_shared-Event, Negativtests (nicht-admin, nicht-DPO, fremde/read-only Konten). Datenschutz: Demo-Daten synthetisch, Demokonten in der Suite-Registry registriert, Cleanup entfernt registrierte Demokonten und angelegte Demogruppen rückstandsfrei. |
+
+## Public Repository Readiness (Qualitätstransfer aus flzrooms, 2026-12-20)
+
+Erkenntnisse aus dem Public-Repository-Readiness-Lauf von `flzrooms`
+(Referenzimplementierung, Review 2026-12-20 abgeschlossen). Planung-only:
+keine Umsetzung in anderen Apps ohne eigenen Auftrag. Prioritäten bewusst
+offen — keine eigene Priorisierung durch diesen Eintrag.
+
+| ID | Priorität | Systemweite Aufgabe | Gate / Referenz |
+| --- | --- | --- | --- |
+| PRR-01 | P2 | L10n-JS-Parse-Gate zentral im Parent-Test-Harness (`test-harness/run-js.mjs`): `node --check` über alle `l10n/*.js` jeder App, plus inhaltliche Konsistenz zwischen JS- und JSON-l10n-Katalogen. | Referenz: `flzrooms/tests/run-js.mjs` (Gate seit 2026-12-20, alle 4 Kataloge parsen). |
+| PRR-02 | P2 | Asset-Reference-Contract zentral: jede in Templates/JS referenzierte Datei muss existieren. | Referenz: `flzrooms/tests/Ui/AssetReferenceContractTest.php` (37 Referenzen OK). |
+| PRR-03 | P2 | Public-Repository-Hygiene-Gate im Parent (`scripts/check-fast` oder eigenes Skript): Markdown-Linkcheck plus Scan auf absolute Home-Pfade in öffentlichen Dateien. Keine Harness-/Test-/Evidence-Dateien entfernen. | Referenz: `flzrooms/tests/check-markdown-links.sh` (grün 2026-12-20). |
+| PRR-04 | P2 | Versionskonsistenz-Gate: `appinfo/info.xml`-Version vs. neuestem Git-Tag vs. veröffentlichter Store-Version; Abweichungen sichtbar melden (CHANGELOG-Lücken wie bei flzrooms 0.13.6 erkennen). | Referenz: `flzrooms/docs/store-readiness.md` Abschnitt „Release-Vorbereitung 0.13.7". |
+| PRR-05 | P2 | Gemeinsamer Public Repository Readiness Standard als wiederverwendbare Doku (README-Struktur de/en, Store-Metadaten ohne pauschale Rechtsversprechen, Community-Dateien, Hygiene-Regeln) mit `flzrooms` als Referenzimplementierung. App-spezifische Ausprägungen bleiben im jeweiligen App-`ROADMAP.md`. | Referenz: `flzrooms/README.md`, `README.de.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`. |
+| PRR-06 | P2 | Ungenutzten PDF.js-Loader im flz_shared-Bundle bereinigen: `flz_shared/packages/browser/src/pdfjs-loader.js` wird nirgends referenziert (geprüft 2026-12-20); Entfernung inkl. `dist-manifest.json`-Eintrag und Contract-Test, damit kein App-Code versehentlich darauf zugreift. | Referenz: `flz_shared/packages/browser/src/pdfjs-loader.js`, `packages/pdfjs/dist-manifest.json`. |
