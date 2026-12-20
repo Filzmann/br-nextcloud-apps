@@ -111,6 +111,12 @@ LocalBase-Template, LocalBase-Routen und die interne Produktkatalogdatei.
 
 ### Installations- und Store-Fähigkeit heute
 
+> Datierter Hinweis (2026-12-19): Dieser Abschnitt beschreibt den Stand bei
+> Annahme der ADR. Seit 2026-11-30 sind `flzrooms`, `flzcalendar` und
+> `flzurlaub` im offiziellen Nextcloud App Store freigegeben (siehe ADR 0005);
+> "kein freigegebenes öffentliches Store-Ziel" gilt daher nur noch für die
+> übrigen Apps.
+
 Die fünf im Produktkatalog als `product` und `standalone` geführten Apps
 `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment` sind die
 verifizierten Kandidaten für getrennte Produktveröffentlichungen

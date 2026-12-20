@@ -198,6 +198,14 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
   semantisch gleich benötigen und der Vertrag app-übergreifend testbar ist.
   Die gebündelte Bibliothek (`flz_shared`/`vendor/flz-shared`) bleibt klein
   und dependency-arm; localbase wurde 2026-11-28 aufgelöst (Repo archiviert).
+- Vor jedem neuen Feature und jeder neuen App wird verbindlich geprüft, ob
+  `flz_shared` (gebündelte Bibliothek `vendor/flz-shared` und die
+  flz_shared-Runtime-/Browser-Module) bereits ein passendes Element
+  bereitstellt; vorhandene gemeinsame Elemente werden wiederverwendet. Gleiche
+  Funktionen werden identisch und sparsam genau einmal in `flz_shared`
+  umgesetzt und von allen Apps konsumiert, nicht pro App dupliziert. Ob neuer
+  Code in `flz_shared` aufgenommen wird, entscheidet der Skill
+  `classify-shared-code`.
 - Die verbindliche Einteilung in gebundelte Bibliothek, eigenständige
   Nextcloud-Laufzeit-App oder bewusst lokalen Code sowie der Vertrag für
   App-Store-Releases stehen ausschließlich in
@@ -402,8 +410,9 @@ Delivery-Gate der Suite, und wird durch
   erfüllt, `true` bedeutet erfüllt. Fachstatus bleiben unabhängig; ist die
   Modellierung nicht eindeutig, wird vor der Einführung nachgefragt.
 - Vor Kompatibilitäts- oder Migrationsarbeit gilt die kanonische
-  Entwicklungsphasenregel in `docs/architecture.md`, Abschnitt
-  „Entwicklungsphase und Kompatibilitätsbedarf“. Sie bestimmt zuerst, ob ein
+  Entwicklungsphasenregel in `docs/parent-governance-contract.md`, Abschnitt
+  „Entwicklungsphase und Kompatibilitätsbedarf“ (`docs/architecture.md` verweist
+  dorthin). Sie bestimmt zuerst, ob ein
   Zustand überhaupt erhalten werden muss. Die folgenden Erhaltungs- und
   Upgradepflichten gelten nur bei einem dort belegten Erhaltungsgrund;
   andernfalls wird das kanonische Ziel über Fresh Install/Reinstall geprüft.

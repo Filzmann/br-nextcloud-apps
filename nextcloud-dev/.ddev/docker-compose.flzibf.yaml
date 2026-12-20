@@ -1,0 +1,4 @@
+services:
+  web:
+    volumes:
+      - ${DDEV_APPROOT}/../flzibf:/var/www/html/html/custom_apps/flzibf:cached

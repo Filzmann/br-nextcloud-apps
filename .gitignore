@@ -68,6 +68,11 @@ filzmann-ai-evidence/
 
 # DDEV generated/local runtime
 nextcloud-dev/.signwork/
+# Lokale Dev-/Debug-Artefakte (kein Repo-Inhalt): WP-Sync-Rückkanal mit
+# host-spezifischer IP, Coverage-Helfer mit Container-Pfaden, Debug-Output
+nextcloud-dev/.ddev/docker-compose.wp-sync-host.yaml
+nextcloud-dev/collect-cov.php
+nextcloud-dev/nc-event-resp.txt
 nextcloud-dev/.ddev/.ddev-docker-compose-full.yaml
 nextcloud-dev/.ddev/.dbimageBuild/
 nextcloud-dev/.ddev/.webimageBuild/
@@ -85,3 +90,4 @@ vendor/
 # Environment
 .env
 .env.local
+flzibf/

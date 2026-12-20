@@ -19,6 +19,7 @@ apps = {
     "flzrecruitment": "FlzRecruitment",
     "flzbqplanung": "FlzBqPlanning",
     "flz_akut": "FlzAkut",
+    "flzibf": "Flzibf",
     # Governance-Apps der Suite flz (ADR 0002/0003, MKT-SUITE-02): kanonische Reihenfolge nach den Fachprodukten
     "flz_organization": "FlzOrganization",
     "flz_permission_matrix": "FlzPermissionMatrix",

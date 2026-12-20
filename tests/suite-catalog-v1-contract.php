@@ -18,6 +18,7 @@ namespace OCP\App {
 
 namespace {
     use OCA\OrgSuite\Catalog\FlzProductCatalog;
+    use OCA\OrgSuite\PublicApi\V1\SuiteCatalogProvider;
     use OCA\OrgSuite\Service\SuiteAvailabilityService;
     use OCA\OrgSuite\Service\SuiteTargetCatalog;
     use OCP\App\IAppManager;
@@ -120,7 +121,7 @@ namespace {
     $assertSame(['flz' => $flzApps, 'br' => array_column($br, 'app'), 'ds' => array_column($ds, 'app')], $targets->menuAppIdsBySuite(), 'menuAppIdsBySuite weicht vom Zielkatalog ab.');
 
     // Aktivierungsprüfung: Suite verfügbar erst wenn mindestens ein Ziel installiert.
-    $availability = new SuiteAvailabilityService($apps, $targets);
+    $availability = new SuiteAvailabilityService($apps, new SuiteCatalogProvider($targets));
     $assertSame(['flz' => false, 'br' => false, 'ds' => false], $availability->availability(), 'Ohne installierte Ziel-App darf keine Suite verfügbar sein.');
     $assertSame(false, $availability->isSuiteAvailable('unknown'), 'Unbekannte Suite ist nicht verfügbar.');
     $apps->installed['brtop'] = true;

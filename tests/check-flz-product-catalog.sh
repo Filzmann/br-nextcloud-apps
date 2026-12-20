@@ -12,12 +12,12 @@ reader="$workspace/scripts/read-flz-product-catalog.php"
 
 php "$reader" validate >/dev/null
 mapfile -t products < <(php "$reader" products)
-expected_products=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut flz_organization flz_permission_matrix flz_data_protection)
+expected_products=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut flzibf flz_organization flz_permission_matrix flz_data_protection)
 [[ "${products[*]}" == "${expected_products[*]}" ]] || { echo 'FLZ-Produktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
 
 # Navigation: alle menüfähigen Produkte der Suite flz (flz_organization ist admin-only und menü-frei, MKT-SUITE-02)
 mapfile -t navigation < <(php "$reader" menu-products flz)
-expected_navigation=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut)
+expected_navigation=(flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_akut flzibf)
 [[ "${navigation[*]}" == "${expected_navigation[*]}" ]] || { echo 'FLZ-Navigationsproduktliste oder Reihenfolge weicht ab.' >&2; exit 1; }
 
 # Datenschutz-Suite (ds): Governance-Apps sind eigene Suite, nicht Teil der FLZ-Navigation.
@@ -38,6 +38,10 @@ mapfile -t acute_bundle < <(php "$reader" product-bundle flz_akut)
 [[ "${acute_bundle[*]}" == 'orgsuite flz_akut' ]] || { echo 'Akut-Produktbundle ist falsch zusammengesetzt.' >&2; exit 1; }
 if php "$reader" product-bundle flzbqplanung >/dev/null 2>&1; then
     echo 'flzbqplanung besitzt vor seiner Releasefreigabe unerwartet ein Produktbundle.' >&2
+    exit 1
+fi
+if php "$reader" product-bundle flzibf >/dev/null 2>&1; then
+    echo 'flzibf besitzt vor seiner Releasefreigabe unerwartet ein Produktbundle.' >&2
     exit 1
 fi
 

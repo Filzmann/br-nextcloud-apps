@@ -125,6 +125,11 @@
       "kind": "development-domain-app"
     },
     {
+      "id": "flzibf",
+      "repository": "flzibf",
+      "kind": "development-domain-app"
+    },
+    {
       "id": "flz_data_protection",
       "repository": "flz_data_protection",
       "kind": "independent-runtime-app"

@@ -13,6 +13,7 @@ orgsuite	app	orgsuite	work-in-nextcloud-app,test-driven-change
 flzroom	app	flzrooms	work-in-nextcloud-app,test-driven-change
 flzrecruitment	app	flzrecruitment	work-in-nextcloud-app,test-driven-change
 flzbqplanung	app	flzbqplanung	work-in-nextcloud-app,test-driven-change
+flzibf	app	flzibf	work-in-nextcloud-app,test-driven-change
 flz_data_protection	app	flz_data_protection	work-in-nextcloud-app,test-driven-change
 flz_akut	app	flz_akut	work-in-nextcloud-app,test-driven-change
 flz_kapazitaet	app	flz_kapazitaet	work-in-nextcloud-app,test-driven-change

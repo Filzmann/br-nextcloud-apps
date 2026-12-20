@@ -353,6 +353,8 @@ required_contracts = (
     'time-boxed exploratory spike',
     'real employee, works-council, customer, mail, health, conflict, decision, or internal-document data',
     'semantically identically',
+    'check the shared inventory first',
+    'never duplicated per app',
     'role="tablist"',
     'overflow-y: auto',
     '85 percent line coverage',
@@ -453,6 +455,7 @@ required_parent_contracts = (
     'regelmäßig gegen die offiziellen Nextcloud-Quellen geprüft',
     '`min-version` wird niemals automatisch angehoben',
     'nicht deklarierte künftige Hauptversion begrenzt nur die Erweiterung',
+    'identisch und sparsam genau einmal in `flz_shared`',
 )
 for contract in required_parent_contracts:
     if contract not in parent_text:
@@ -464,6 +467,7 @@ for contract in (
     '.agents/skills/work-in-nextcloud-app/SKILL.md',
     '.agents/skills/test-driven-change/SKILL.md',
     'work-in-nextcloud-app,test-driven-change',
+    'inventory the existing shared elements',
     'byte-for-byte',
     'REQUIRE_TRACKED_STRUCTURE=1 scripts/check-workspace-structure',
     'PersonalDataProvider',

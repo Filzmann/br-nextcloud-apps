@@ -80,7 +80,7 @@ Provider werden isoliert, ohne interne Fehlerdetails oder fremde Daten
 offenzulegen. Der weitere Consumer-Rollout und das vollständige Coverage-Gate
 bleiben bis zu gesondert freigegebenen Cross-Repository-Läufen offen.
 
-Die ersten realen Consumer sind `flzroom`, `flzplaner`, `flzcalendar`, `flzurlaub`,
+Die ersten realen Consumer sind `flzrooms`, `flzplaner`, `flzcalendar`, `flzurlaub`,
 `flzrecruitment`, `brstunden`, `brtop`, `flzbqplanung` und
 `flz_permission_matrix`. Ihre Provider werden im Parent gegen den echten Vertrag und das Contract-Test-Kit der
 Standalone-App geprüft; die app-lokalen Tests bleiben über kleine Test-Stubs
@@ -201,7 +201,7 @@ Das Test-Kit prüft den technischen Vertrag, nicht die rechtliche
 Vollständigkeit der konkreten Dateninventur. Diese bleibt Reviewaufgabe der
 datenbesitzenden App und der verantwortlichen Stelle.
 
-Verifizierte Workspace-Beispiele sind `flzroom` für kontextbewahrend ersetzten
+Verifizierte Workspace-Beispiele sind `flzrooms` für kontextbewahrend ersetzten
 Drittpersonen-Freitext und `flz_permission_matrix` für eine
 subjectgebundene Projektion mehrerer eigener Nachweistabellen. Letztere zeigt
 nur freigegebene Snapshot-, Export- und Auditmetadaten; freie Dateinamen,

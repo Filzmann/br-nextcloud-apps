@@ -24,6 +24,14 @@ in jedem betroffenen Repository separat geprüft.
 `flz_shared` stellt kleine, dependency-arme gemeinsame Verträge und
 Browser-Module bereit. Gemeinsamer Code wird erst aufgenommen, wenn
 mindestens zwei Apps denselben semantischen und testbaren Vertrag benötigen.
+**Stand 19. Dezember 2026 (verbindliche Shared-Inventar-Regel, Freigabe
+Simon):** Vor jedem neuen Feature und jeder neuen App wird geprüft, ob
+`flz_shared` (gebündelte Bibliothek `vendor/flz-shared` und die flz_shared-
+Runtime-/Browser-Module) bereits ein passendes Element bereitstellt; vorhandene
+gemeinsame Elemente werden wiederverwendet. Gleiche Funktionen werden
+identisch und sparsam genau einmal in `flz_shared` umgesetzt und von allen Apps
+konsumiert, nicht pro App dupliziert. Ob neuer Code in `flz_shared` aufgenommen
+wird, entscheidet der Skill `classify-shared-code`.
 `orgsuite` besitzt die
 gemeinsamen FLZ-/BR-Einstiege und den Adminadapter für app-übergreifende
 Organisationskonfiguration; sie besitzt keine Fachdaten.
@@ -85,18 +93,34 @@ Produktfamilie app-lokal in `lib/ProductFamily/ProductFamily.php`
 über `lib/Capability/ProductFamilyCapability.php` (registriert via
 `registerCapability()` in `lib/AppInfo/Application.php`) als öffentliche
 Capability mit dem Payload
-`['<appId>' => ['product_family' => ['family' => string, 'navigationLabel' => string, 'order' => int, 'route' => string, 'menu' => bool]]]`.
+`['<appId>' => ['product_family' => ['version' => string, 'family' => string, 'navigationLabel' => string, 'order' => int, 'route' => string, 'menu' => bool]]]`.
 Der Top-Level-Key ist die App-ID, weil Nextcloud Capabilities via
 `array_replace_recursive` pro App-Key mergt. Bekannte Familien sind `flz`, `br`
 und `ds`; `menu = true` bedeutet Aufnahme in das Suite-Menü der Familie.
-OrgSuite liest die Deklarationen ausschließlich über den `ProductFamilyReader`
-aus den Capabilities aus und pflegt keine eigene App-Liste für Menüs; der
-Katalog `orgsuite/resources/flz-product-catalog.json` bleibt nur Quelle für
-Bundles, Release und Website. Der StandaloneNavigationListener der Apps
+**Versionshandshake (FR-02):** `version` ist `Contract::VERSION` aus der
+app-lokalen `lib/PublicApi/V1/Contract.php` (`APP_ID`, `VERSION = '1.0'`,
+`supports()`); die Deklaration im Payload ist additiv — bestehende Felder
+bleiben. OrgSuite liest die Deklarationen ausschließlich über den
+`ProductFamilyReader` aus den Capabilities aus und pflegt keine eigene
+App-Liste für Menüs; der Katalog `orgsuite/resources/flz-product-catalog.json`
+bleibt nur Quelle für Bundles, Release und Website. Der Reader verwirft Einträge
+mit einer deklarierten, nicht unterstützten Version fail-closed
+(`ProductFamilyReader::SUPPORTED_CONTRACT_VERSIONS`); ein fehlendes
+`version`-Feld ist ein Legacy-V1-Eintrag und bleibt bis zur Migration gültig.
+Der StandaloneNavigationListener der Apps
 reicht `ProductFamily::FAMILY` an den Vendor-Listener. Der Vertrag wird parentseitig durch `tests/product-family-v1-contract.php`
 (angeschlossen an `scripts/check-apps`) geprüft: Deklaration und Capability-Payload
 müssen übereinstimmen, der Katalog driftet nicht gegen die Deklarationen, und
 die OrgSuite-Projektion (`SuiteTargetCatalog`) folgt dem Reader.
+
+**Zentrales Vertragsregister:** Die kanonische Übersicht aller öffentlichen
+V1-Verträge mit Version und Handshake liegt in
+[`docs/contracts/public-v1-registry.md`](contracts/public-v1-registry.md) —
+ausschließlich ein Verzeichnis/Registry (keine zweite Datenquelle); die
+Vertragswahrheit liegt in den `Contract.php`-Klassen der App-Repositories.
+Der Abgleich Register ↔ App-Repos wird durch
+`tests/public-v1-registry-contract.php` (in `scripts/check-apps`) erzwungen,
+sodass Doku und Code nicht auseinanderlaufen.
 
 `flzbqplanung` konsumiert den öffentlichen flz_shared-Jahreskalender Version 1
 über einen app-eigenen Port. Fachliche Planungsregeln und das Verhalten bei
@@ -262,6 +286,17 @@ Desktop-Plan allein gilt nicht als smartphone-taugliche Ansicht.
 Der direkte App-Root ist der vertikale Scrollcontainer. Breite Tabellen
 scrollen horizontal nur in einem inneren Wrapper. Apps überschreiben weder
 `body` noch globale Nextcloud-Core-Selektoren.
+
+Template-Partials sind verbindlich (beschlossen am 2026-12-19): Jede App
+rendert ihre Oberflächen über semantisch benannte Partials unter
+`templates/partials/<bereich>/<name>.php` — Bereich z. B. `frontend`,
+`backend` (serverseitige Aufbereitung vor dem Rendern), `shared`; funktionale
+Suffixe `*-overlay`, `*-form`, `*-panel`, `*-list`, `*-table`. Monolithische
+`templates/index.php` mit mehreren semantischen Abschnitten sind nicht
+zulässig; bestehende Dateien wurden rückwirkend aufgeteilt. Der Datenfluss
+in ein Partial läuft ausschließlich über die Template-Variablen (`$_['...']`),
+eingebunden per `require __DIR__ . '/partials/...'`. Ein Template mit nur
+einem einzigen Abschnitt darf als eine Datei bestehen bleiben.
 
 ### Bedienungsbeständigkeit: „Was funktioniert, darf bleiben“
 

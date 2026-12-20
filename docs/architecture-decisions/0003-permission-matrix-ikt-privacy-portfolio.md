@@ -238,3 +238,56 @@ Die Matrix erhält eine schreibende Bedienoberfläche nach folgendem Vertrag:
   gemäß ADR 0004-Vertrag; Tastatur-, Fokus- und Accessibility-Nachweise Pflicht.
 - Umsetzung erfolgt ausschließlich im App-Repository `flz_permission_matrix`
   nach diesem Vertrag; dieses ADR wird nicht abgeschwächt.
+
+## Erweiterung 2026-12-19: Owner-/Source-of-Truth-Matrix (DP-10)
+
+Die Erweiterung 2026-11-27 fordert eine Owner-/Source-of-Truth-Matrix; dieser
+Abschnitt legt sie verbindlich und additiv fest. Die Matrix bleibt read-only
+Projektion und führt keine zweite Datenwahrheit. ADR 0005 gilt: Änderungen an
+öffentlichen V1-Verträgen sind nur additiv und versioniert; der Demo-Content-
+Vertrag DC-01 bleibt unberührt.
+
+### Owner-/Source-of-Truth-Matrix pro Berechtigungsklasse
+
+| Berechtigungsklasse | Autoritative Quelle (Source of Truth) | Fachlicher Owner | Wer ändern darf | Audit |
+| --- | --- | --- | --- | --- |
+| Native Nextcloud-Rechte (Files, Shares, App-Verfügbarkeit, Calendar) | Nextcloud-Core bzw. die jeweilige Core-App (native Tabellen/OCP-APIs) | native Nextcloud-Administration | ausschließlich native Nextcloud-Admins im nativen Adminbereich — niemals die Matrix-App | natives Nextcloud-Audit |
+| Fremd-App-Rechte (z. B. `groupfolders`) | die jeweilige Fremd-App | die jeweilige Fremd-App | ausschließlich innerhalb der Fremd-App durch deren berechtigte Admins | fremd-app-eigen |
+| App-eigene Fachrechte der Matrix (sechs Scopes) | öffentlicher PermissionProvider V1 der Matrix (`OCA\FlzPermissionMatrix\PublicApi\V1`) | Gruppe „Datenschutzbeauftragte“ (fachliche Prüfung) | serverseitig nur native Admins mit aktiver app-lokaler Freigabe nach ADR 0004 (UND aus `nextcloud-admin` + `app-admin-grant`, nie aus einer Bedingung allein) | app-lokales Audit |
+| App-Konfiguration, Baseline, BR-Gruppen-Zuordnung | app-eigene AppConfig der Matrix | „Datenschutzbeauftragte“ | nur über den öffentlichen opt-in V1-Vertrag (`AdminWriteContract`), CSRF + explizites Opt-in; Actor: DPO-Gruppe bzw. native Admins nur mit aktiver ADR-0004-Freigabe | app-lokal, revisionssicher: Actor, Zeitpunkt, Domäne, Alt-/Neuwert |
+| Temporäre Admin-Freigaben | app-eigene Grant-Tabelle der Matrix | „Datenschutzbeauftragte“ | Erteilen/Widerrufen nur durch DPO-Mitglieder nach ADR 0004; Ziel nur ein aktuell bestätigtes natives Admin-Konto, höchstens 24 Stunden | app-lokal, revisionssicher inkl. Historie |
+| Manueller Scan, Snapshots, Matrix-/Diffdaten | native Quellen; Snapshots in app-eigenen Tabellen | BR-Mitglieder (Scan-Recht) + „Datenschutzbeauftragte“ | Scan nur über opt-in V1 (Domäne `scan`); Matrix-/Snapshotdaten selbst bleiben read-only und nie manuell editierbar | app-lokales Audit |
+| Audit- und Export-Metadaten | app-eigene Tabellen `flz_pm_audit_log` / `flz_pm_exports` | „Datenschutzbeauftragte“ | nur lesend über geschützte Pfade; Änderungen nur über Vertrag V1 | revisionssicher; REVIEW-Frist 180 Tage Standard |
+
+### Änderungsautorisierung (wer darf ändern)
+
+- Schreibzugriff auf Matrix-Verwaltungsdaten erfordert kumulativ ein natives
+  Nextcloud-Admin-Konto UND eine aktive app-lokale Freigabe nach ADR 0004
+  (`nextcloud-admin` UND `app-admin-grant`). Native Admins allein erhalten
+  keinen fachlichen Schreibzugriff; jede Freigabe endet spätestens nach
+  24 Stunden und wird bei jedem Zugriff serverseitig erneut geprüft.
+- Die Gruppe „Datenschutzbeauftragte“ verantwortet die fachliche Prüfung und
+  Verwaltung: App-Konfiguration, Baseline, BR-Gruppen-Zuordnung und
+  Admin-Freigaben (Erteilen/Widerrufen/Historie). Diese fachliche Verwaltung
+  bleibt der DPO-Gruppe vorbehalten und ist nicht app-lokal konfigurierbar.
+- Beide Festlegungen der Erweiterung 2026-11-27 (DPO-Gruppe als handelnde
+  Gruppe) und dieser Fortschreibung (native Admins nur mit ADR-0004-Mechanismus,
+  DPO-Gruppe für die fachliche Prüfung) gelten gemeinsam: Nativer Adminstatus
+  allein erteilt in keinem Fall Schreibzugriff; die DPO-Gruppe allein erteilt
+  ohne nativen Adminstatus keinen technischen Vollzugriff auf Matrixdaten.
+- Personenzuweisungen erfolgen ausschließlich über native Nextcloud-Gruppen,
+  niemals über app-eigene UID-Listen in AppConfig.
+
+### Audit-Anforderungen
+
+- Jede Änderung an einer verwaltbaren Domäne schreibt genau einen app-lokalen,
+  revisionssicheren Audit-Eintrag mit Actor (UID), Zeitpunkt, Aktion/Domäne
+  sowie Alt-/Neuwerten (`AdminWriteService::changeDetails`).
+- Verweigerte und manipulierte Schreibzugriffe (fehlendes oder truthy-koerziertes
+  Opt-in, Fremdobjekte, fehlende Berechtigung) werden ebenfalls auditiert und
+  ändern keinen Zustand (deny by default, HTTP 400/403/404).
+- Alle Schreibendpunkte behalten CSRF-Schutz; ohne explizites Opt-in
+  (`true` bzw. `'true'`) wird mit HTTP 400 abgelehnt.
+- Die Demo-Pack-Schreibendpunkte (DC-01) bleiben außerhalb des
+  Verwaltungsvertrags: eigener serverseitiger Admin-Check plus ausdrückliche
+  Bestätigung, keine Vertragsdomäne.

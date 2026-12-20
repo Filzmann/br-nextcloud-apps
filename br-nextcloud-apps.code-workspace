@@ -81,6 +81,10 @@
       "path": "flz_berichte"
     },
     {
+      "name": "flzibf",
+      "path": "flzibf"
+    },
+    {
       "name": "filzmann-ai-harness",
       "path": "filzmann-ai-harness"
     },

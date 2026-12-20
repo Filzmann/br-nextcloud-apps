@@ -62,8 +62,14 @@ echo '== Öffentlicher Planned-Shift-Event-V1-Vertrag =='
 echo '== Suite-Katalog-V1-Vertrag (Aktivierungsprüfung) =='
 (cd "$workspace" && php tests/suite-catalog-v1-contract.php)
 
+echo '== Öffentlicher Suite-Katalog-V1-Vertrag (PublicApi Contract + Provider) =='
+(cd "$workspace" && php tests/suite-catalog-public-api-v1-contract.php)
+
 echo '== ProductFamily-V1-Vertrag (app-lokale Deklaration, Capability, Katalog-Drift) =='
 (cd "$workspace" && php tests/product-family-v1-contract.php)
+
+echo '== Kanonisches Register öffentlicher V1-Verträge (docs/contracts vs. App-Repos) =='
+(cd "$workspace" && php tests/public-v1-registry-contract.php)
 
 echo '== Holiday-Calendar-/Calendar-Context-V1-Vertrag (Cache-Status) =='
 (cd "$workspace" && php tests/holiday-calendar-context-v1-contract.php)
