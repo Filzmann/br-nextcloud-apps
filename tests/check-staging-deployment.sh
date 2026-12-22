@@ -679,13 +679,13 @@ assert_contains "$runbook" 'Ausschließlich dieser private Snapshot wird per'
 assert_contains "$runbook" 'weder den installierten Code noch den Deploymentmarker nachträglich ändern'
 assert_contains "$runbook" '1. `flz_data_protection`'
 assert_contains "$runbook" '2. `flz_permission_matrix`'
-assert_contains "$runbook" '3. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzroom` und `flzrecruitment`'
+assert_contains "$runbook" '3. `flzcalendar`, `flzplaner`, `flzurlaub`, `flzrooms` und `flzrecruitment`'
 assert_contains "$runbook" '4. `flzbqplanung`'
 assert_contains "$runbook" '5. `orgsuite`'
 for legacy_app_id in adcalendar adplaner adurlaub adroom adrecruitment adbqplanung filzmann_data_protection filzmann_permission_matrix; do
     assert_contains "$runbook" "$legacy_app_id"
 done
-for target_app_id in flzcalendar flzplaner flzurlaub flzroom flzrecruitment flzbqplanung flz_data_protection flz_permission_matrix; do
+for target_app_id in flzcalendar flzplaner flzurlaub flzrooms flzrecruitment flzbqplanung flz_data_protection flz_permission_matrix; do
     assert_contains "$runbook" "$target_app_id"
 done
 assert_contains "$workflow" 'workflow_call:'

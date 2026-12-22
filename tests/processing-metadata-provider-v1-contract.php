@@ -93,7 +93,7 @@ if (array_key_exists('personal_runtime_data', $catalog->toArray())) {
 if ($planerProvider->descriptor()->appId() !== 'flzplaner' || $planerProvider->descriptor()->contractVersion() !== '1.0') {
     throw new RuntimeException('Filzmann Assistenzplanung veröffentlicht keine stabile Processing-Metadata-Identität.');
 }
-if ($planerCatalog->processingIds() !== ['shift_planning_management', 'temporary_admin_full_access']) {
+if ($planerCatalog->processingIds() !== ['shift_planning_management', 'temporary_admin_full_access', 'planer_dpa_offer_log']) {
     throw new RuntimeException('Der FLZ-Planer-Katalog deckt seine personenbezogenen Verarbeitungen nicht vollständig ab.');
 }
 if (array_key_exists('personal_runtime_data', $planerCatalog->toArray())) {
@@ -102,7 +102,7 @@ if (array_key_exists('personal_runtime_data', $planerCatalog->toArray())) {
 if ($calendarProvider->descriptor()->appId() !== 'flzcalendar' || $calendarProvider->descriptor()->contractVersion() !== '1.0') {
     throw new RuntimeException('Filzmann Kalender veröffentlicht keine stabile Processing-Metadata-Identität.');
 }
-if ($calendarCatalog->processingIds() !== ['calendar_entry_management', 'personal_calendar_preferences', 'external_calendar_connections', 'derived_calendar_publication', 'temporary_admin_full_access']) {
+if ($calendarCatalog->processingIds() !== ['calendar_entry_management', 'personal_calendar_preferences', 'external_calendar_connections', 'derived_calendar_publication', 'temporary_admin_full_access', 'calendar_dpa_offer_log']) {
     throw new RuntimeException('Der Filzmann-Kalender-Katalog deckt seine personenbezogenen Verarbeitungen nicht vollständig ab.');
 }
 if (array_key_exists('personal_runtime_data', $calendarCatalog->toArray())) {
