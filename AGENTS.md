@@ -238,6 +238,15 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
 - Requests werden validiert und typisiert, QueryBuilder-Werte gebunden,
   Ausgaben escaped und schreibende API-Aktionen per CSRF geschützt. Aus
   Requestdaten werden keine SQL-Fragmente zusammengesetzt.
+- Request-Daten dürfen nie ein bereits persistiertes Objekt mutieren, das
+  danach gespeichert wird; es werden ausschließlich neue, aus Requestdaten
+  erzeugte und validierte DTOs gespeichert. Schreibpfade mit dieser Gefahr
+  benötigen einen Allow/Deny-Test.
+- `@NoCSRFRequired` und `@NoAdminRequired` sind nur mit dokumentierter
+  fachlicher Begründung zulässig; jeder schreibende Pfad braucht eine
+  serverseitige Berechtigungsprüfung (PermissionManager/IManager). Externe
+  Sync-Endpunkte verwenden signierte Requests und datensparsame Logs ohne
+  personenbezogene Daten.
 - Dateipfade werden normalisiert und nie ungeprüft aus Eingaben
   zusammengesetzt. Secrets und unnötige personenbezogene Daten bleiben aus
   Repository, Logs, Tests und Dokumentation.

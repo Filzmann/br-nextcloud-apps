@@ -1,6 +1,6 @@
 # Unverbindliche Learning Candidates
 
-Stand: 19. Dezember 2026
+Stand: 23. Dezember 2026
 
 Diese Datei enthält ausschließlich offene, noch nicht entschiedene Learning
 Candidates. Nach einer Entscheidung wird der Candidate entfernt.
@@ -27,3 +27,16 @@ Keine weiteren offenen Candidates. Der CDP-Browser-Smoke-Candidate wurde am
 (appconfig-Cache-Lag nach `occ app:enable/disable`) wurde am 09.12.2026
 freigegeben und als Notiz in `docs/workspace.md` (DDEV-Abschnitt) umgesetzt
 (siehe `docs/change-report-2026-12-09.md`).
+
+### Entscheidete Candidates aus der wordpress.org-Review-Runde 2026-12 (23.12.2026)
+
+Alle fuenf Candidates wurden am 23.12.2026 evaluiert und entschieden
+(siehe `docs/change-report-2026-12-23.md`):
+
+- App-ID persistent, nie umbenannt (freigegeben → `docs/app-repository-structure.md`)
+- Request-Daten duerfen nie persistierte Objekte mutieren (freigegeben → Root `AGENTS.md`)
+- `@NoCSRFRequired`/`@NoAdminRequired` nur mit dokumentierter Begruendung (freigegeben → Root `AGENTS.md`)
+- `check-app-store-review`-Erweiterung um Secret-Scan und Signing-Check (als konkrete Task erfasst, kein dauerhaftes Learning)
+- Schema-/Config-Migrationen versioniert/idempotent/nicht-destruktiv (verworfen als Duplikat; bereits in AGENTS.md „Zustandsmodelle und Migrationen" und ADR 0005 abgedeckt)
+
+Keine weiteren offenen Candidates.
