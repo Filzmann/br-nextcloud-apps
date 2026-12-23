@@ -29,6 +29,8 @@ while IFS=$'\t' read -r path kind app_id _; do
         [[ -f "$app_root/$f" ]] || continue
         while IFS= read -r link; do
             [[ -n "$link" ]] || continue
+            link="${link%%#*}"   # Anker abtrennen: Existenz gilt für die Zieldatei
+            [[ -n "$link" ]] || continue
             case "$link" in
                 /*) target="$app_root$link" ;;
                 *)  target="$app_root/$(dirname "$f")/$link" ;;
