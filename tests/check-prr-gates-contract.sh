@@ -38,6 +38,13 @@ require_text 'scripts/check-public-docs-hygiene' '/home/'
 require_text 'scripts/check-public-docs-hygiene' 'DEAD LINK'
 require_text 'scripts/check-public-docs-hygiene' 'workspace-repositories.tsv'
 
+# --- PRR-04: Versionskonsistenz-Gate (WARN-only, Abweichungen sichtbar) ---
+require_exec 'scripts/check-version-consistency'
+require_text 'scripts/check-version-consistency' 'info.xml'
+require_text 'scripts/check-version-consistency' 'CHANGELOG'
+require_text 'scripts/check-version-consistency' 'WARN:'
+require_text 'scripts/check-fast' 'bash scripts/check-version-consistency'
+
 # --- Registrierung im schnellen Parent-Check ---
 require_text 'scripts/check-fast' 'bash tests/check-prr-gates-contract.sh'
 
