@@ -39,4 +39,12 @@ Alle fuenf Candidates wurden am 23.12.2026 evaluiert und entschieden
 - `check-app-store-review`-Erweiterung um Secret-Scan und Signing-Check (als konkrete Task erfasst, kein dauerhaftes Learning)
 - Schema-/Config-Migrationen versioniert/idempotent/nicht-destruktiv (verworfen als Duplikat; bereits in AGENTS.md „Zustandsmodelle und Migrationen" und ADR 0005 abgedeckt)
 
+### Entscheideter Candidate 2026-12-23: Migration ohne Versions-Bump (freigegeben und aufgenommen selbigen Tages)
+
+- Ebene: Parent (alle Apps)
+- Ziel: Root `AGENTS.md` (Zustandsmodelle und Migrationen) + `scripts/check-migration-bumps` in `check-fast`
+- Status: verifiziert (DDEV 2026-12-23: oc_migrations zeigte flz_akut/flzplaner ohne 000002+/000010+, Tabellen fehlten; nach Bump liefen sie)
+- Evidenz: In Nextcloud laufen App-Migrationen nur bei Versions-Wechsel; eine Migration ohne info.xml-Bump wird nie ausgeführt.
+- Umsetzung: Regel „Jede neue Migration wird im selben Change von einem Versions-Bump in appinfo/info.xml begleitet" in AGENTS.md; WARN-Gate `scripts/check-migration-bumps` vergleicht pro App das letzte info.xml-Bump-Commit mit der neuesten Migration.
+
 Keine weiteren offenen Candidates.

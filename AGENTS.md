@@ -450,6 +450,10 @@ Delivery-Gate der Suite, und wird durch
   erhaltenden Ständen werden nicht nachträglich verändert. Korrekturen erfolgen
   durch eine neue Migration; rein interne Entwicklungsstände folgen der
   genannten Phasenregel.
+- Jede neue Migration wird im selben Change von einem Versions-Bump in
+  `appinfo/info.xml` begleitet; ohne Bump läuft die Migration in Nextcloud nie
+  (App-Migrationen laufen nur bei Versions-Wechsel aus). Das Gate
+  `scripts/check-migration-bumps` meldet Migrationen ohne Bump als WARN.
 
 ## DDEV, Hosting und Delivery
 

@@ -45,6 +45,13 @@ require_text 'scripts/check-version-consistency' 'CHANGELOG'
 require_text 'scripts/check-version-consistency' 'WARN:'
 require_text 'scripts/check-fast' 'bash scripts/check-version-consistency'
 
+# --- Migration-ohne-Versions-Bump-Gate (Learning 2026-12-23) ---
+require_exec 'scripts/check-migration-bumps'
+require_text 'scripts/check-migration-bumps' 'appinfo/info.xml'
+require_text 'scripts/check-migration-bumps' 'lib/Migration'
+require_text 'scripts/check-migration-bumps' 'WARN:'
+require_text 'scripts/check-fast' 'bash scripts/check-migration-bumps'
+
 # --- Registrierung im schnellen Parent-Check ---
 require_text 'scripts/check-fast' 'bash tests/check-prr-gates-contract.sh'
 
