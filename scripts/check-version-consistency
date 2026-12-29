@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# PRR-04 (zentral): Versionskonsistenz-Gate über alle registrierten Apps.
+# Vergleicht pro App appinfo/info.xml-Version mit dem neuesten semver Git-Tag
+# und dem obersten CHANGELOG-Eintrag. Abweichungen werden sichtbar als WARN
+# gemeldet (exit bleibt 0); strukturelle Fehler (fehlende info.xml) failen hart.
+set -euo pipefail
+
+workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+inventory="$workspace/config/workspace-repositories.tsv"
+
+warn() {
+    echo "WARN: $*" >&2
+}
+
+fail() {
+    echo "FEHLER: $*" >&2
+    exit 1
+}
+
+semver_key() {
+    # Wandelt vX.Y.Z(-prerelease) in eine sortierbare numerische Form; Prerelease < Release.
+    printf '%s' "$1" | sed -E 's/^v//' | awk -F. '
+        { printf "%06d%06d%06d", $1, $2, $3;
+          if (NF >= 4 || $0 ~ /-/) { printf "000" } else { printf "999" } }
+    '
+}
+
+while IFS=$'\t' read -r path kind app_id _; do
+    [[ "$kind" == "app" ]] || continue
+    app_root="$workspace/$path"
+    info="$app_root/appinfo/info.xml"
+    [[ -f "$info" ]] || fail "$app_id: appinfo/info.xml fehlt"
+    info_ver="$(grep -o '<version>[^<]*</version>' "$info" | head -1 | sed -E 's/<[^>]*>//g')"
+    [[ -n "$info_ver" ]] || fail "$app_id: keine version in info.xml"
+
+    tag="$(git -C "$app_root" tag --sort=-v:refname 2>/dev/null | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)"
+    tag_ver="${tag#v}"
+
+    cl_first="$(grep -m1 -E '^## ' "$app_root/CHANGELOG.md" 2>/dev/null | sed -E 's/^## //' || true)"
+    cl_ver="$(printf '%s' "$cl_first" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?' | head -1 || true)"
+
+    if [[ -n "$tag_ver" ]]; then
+        if [[ "$(semver_key "$tag_ver")" != "$(semver_key "$info_ver")" ]]; then
+            warn "$app_id: info.xml=$info_ver weicht vom neuesten Tag $tag ab"
+        fi
+    else
+        warn "$app_id: info.xml=$info_ver hat keinen semver Git-Tag"
+    fi
+    if [[ -n "$tag_ver" && -z "$cl_ver" ]]; then
+        warn "$app_id: Tag $tag hat keinen versionierten CHANGELOG-Eintrag (oberster: '${cl_first:-keiner}')"
+    elif [[ -n "$cl_ver" && "$cl_ver" != "$info_ver" && "$cl_ver" != "$tag_ver" ]]; then
+        warn "$app_id: CHANGELOG-Eintrag $cl_ver weicht ab (info.xml=$info_ver, tag=${tag_ver:-keiner})"
+    fi
+done < "$inventory"
+
+echo 'Versionskonsistenz-Gate: OK (Abweichungen als WARN gemeldet, siehe oben)'

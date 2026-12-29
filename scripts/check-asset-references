@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# PRR-02 (zentral): Asset-Reference-Contract über alle registrierten Apps.
+# Jede via addScript('<app-id>', '<name>') / addStyle('<app-id>', '<name>') in
+# templates/ oder lib/ referenzierte Datei muss als js/<name>.js bzw.
+# css/<name>.css existieren. Apps ohne solche Referenzen sind zulässig.
+set -euo pipefail
+
+workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+inventory="$workspace/config/workspace-repositories.tsv"
+
+fail() {
+    echo "FEHLER: $*" >&2
+    exit 1
+}
+
+status=0
+checked_total=0
+while IFS=$'\t' read -r path kind app_id _; do
+    [[ "$kind" == "app" ]] || continue
+    app_root="$workspace/$path"
+    [[ -d "$app_root/templates" || -d "$app_root/lib" ]] || continue
+
+    while IFS= read -r -d '' src; do
+        while IFS= read -r ref; do
+            [[ -n "$ref" ]] || continue
+            fn="${ref%%:*}"
+            name="${ref#*:}"
+            if [[ "$fn" == "addScript" ]]; then ext="js"; else ext="css"; fi
+            target="$app_root/$ext/$name.$ext"
+            checked_total=$((checked_total + 1))
+            if [[ ! -f "$target" ]]; then
+                echo "FEHLER: $app_id: ${src#"$app_root"/} referenziert $ext/$name.$ext (fehlt)" >&2
+                status=1
+            fi
+        done < <(grep -hoE "add(Script|Style)\(\s*['\"]$app_id['\"]\s*,\s*['\"][^'\"]+['\"]" "$src" 2>/dev/null \
+            | sed -E "s/add(Script|Style)\(\s*['\"]$app_id['\"]\s*,\s*['\"]([^'\"]+)['\"].*/add\1:\2/")
+    done < <(find "$app_root/templates" "$app_root/lib" -name '*.php' -print0 2>/dev/null)
+done < "$inventory"
+
+[[ "$status" == "0" ]] || fail 'Asset-Reference-Contract meldete Fehler (siehe oben).'
+echo "Asset-Reference-Contract über alle Apps: OK ($checked_total Referenzen geprüft)"

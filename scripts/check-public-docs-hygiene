@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# PRR-03 (zentral): Public-Repository-Hygiene-Gate über alle registrierten Apps.
+# Pro App werden die öffentlichen Dokumente auf unauflösbare relative
+# Markdown-Links und auf absolute lokale Maschinenpfade (/home/) geprüft.
+# http(s)-, mailto- und Anker-Links bleiben unberührt.
+set -euo pipefail
+
+workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+inventory="$workspace/config/workspace-repositories.tsv"
+
+fail() {
+    echo "FEHLER: $*" >&2
+    exit 1
+}
+
+status=0
+while IFS=$'\t' read -r path kind app_id _; do
+    [[ "$kind" == "app" ]] || continue
+    app_root="$workspace/$path"
+    [[ -d "$app_root" ]] || continue
+
+    documents=(
+        README.md README.de.md AGENTS.md ROADMAP.md CHANGELOG.md
+        CONTRIBUTING.md SECURITY.md
+        docs/*.md docs/manual/HANDBUCH.md
+        .github/ISSUE_TEMPLATE/*.md
+    )
+    for f in "${documents[@]}"; do
+        [[ -f "$app_root/$f" ]] || continue
+        while IFS= read -r link; do
+            [[ -n "$link" ]] || continue
+            link="${link%%#*}"   # Anker abtrennen: Existenz gilt für die Zieldatei
+            [[ -n "$link" ]] || continue
+            case "$link" in
+                /*) target="$app_root$link" ;;
+                *)  target="$app_root/$(dirname "$f")/$link" ;;
+            esac
+            if [[ ! -e "$target" ]]; then
+                echo "FEHLER: $app_id: DEAD LINK in $f -> $link" >&2
+                status=1
+            fi
+        done < <(grep -oE '\]\([^)]+\)' "$app_root/$f" 2>/dev/null \
+            | sed -E 's/^\]\(//; s/\)$//' \
+            | { grep -v '^http' || true; } \
+            | { grep -v '^mailto' || true; } \
+            | { grep -v '^#' || true; })
+        if grep -q '/home/' "$app_root/$f" 2>/dev/null; then
+            echo "FEHLER: $app_id: lokaler Maschinenpfad (/home/) in $f" >&2
+            status=1
+        fi
+    done
+done < "$inventory"
+
+[[ "$status" == "0" ]] || fail 'Public-Docs-Hygiene meldete Fehler (siehe oben).'
+echo 'Public-Docs-Hygiene (Markdown-Links + /home/-Scan über alle Apps): OK'

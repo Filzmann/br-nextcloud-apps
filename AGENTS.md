@@ -238,6 +238,15 @@ App-Arbeit selbstständig im lokalen Skill `work-in-nextcloud-app`.
 - Requests werden validiert und typisiert, QueryBuilder-Werte gebunden,
   Ausgaben escaped und schreibende API-Aktionen per CSRF geschützt. Aus
   Requestdaten werden keine SQL-Fragmente zusammengesetzt.
+- Request-Daten dürfen nie ein bereits persistiertes Objekt mutieren, das
+  danach gespeichert wird; es werden ausschließlich neue, aus Requestdaten
+  erzeugte und validierte DTOs gespeichert. Schreibpfade mit dieser Gefahr
+  benötigen einen Allow/Deny-Test.
+- `@NoCSRFRequired` und `@NoAdminRequired` sind nur mit dokumentierter
+  fachlicher Begründung zulässig; jeder schreibende Pfad braucht eine
+  serverseitige Berechtigungsprüfung (PermissionManager/IManager). Externe
+  Sync-Endpunkte verwenden signierte Requests und datensparsame Logs ohne
+  personenbezogene Daten.
 - Dateipfade werden normalisiert und nie ungeprüft aus Eingaben
   zusammengesetzt. Secrets und unnötige personenbezogene Daten bleiben aus
   Repository, Logs, Tests und Dokumentation.
@@ -441,6 +450,10 @@ Delivery-Gate der Suite, und wird durch
   erhaltenden Ständen werden nicht nachträglich verändert. Korrekturen erfolgen
   durch eine neue Migration; rein interne Entwicklungsstände folgen der
   genannten Phasenregel.
+- Jede neue Migration wird im selben Change von einem Versions-Bump in
+  `appinfo/info.xml` begleitet; ohne Bump läuft die Migration in Nextcloud nie
+  (App-Migrationen laufen nur bei Versions-Wechsel aus). Das Gate
+  `scripts/check-migration-bumps` meldet Migrationen ohne Bump als WARN.
 
 ## DDEV, Hosting und Delivery
 

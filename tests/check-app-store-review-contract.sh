@@ -61,6 +61,11 @@ require_text 'scripts/check-app-coding-standard' 'config/workspace-repositories.
 
 # --- Punkte 1+2+5: Store-Review-Dry-Run ---
 require_exec 'scripts/check-app-store-review'
+require_text 'scripts/check-app-store-review' 'Stufe 0: Secret-/Credential-Scan'
+require_text 'scripts/check-app-store-review' 'PRIVATE KEY-----'
+require_text 'scripts/check-app-store-review' 'appinfo/certificate.json'
+require_text 'scripts/check-app-store-review' 'git -C'
+require_text 'scripts/check-app-store-review' 'ls-files'
 require_text 'scripts/check-app-store-review' 'build-app-store-candidate.sh'
 require_text 'scripts/check-app-store-review' 'install-pinned-ci-tools'
 require_text 'scripts/check-app-store-review' 'maintenance:install'

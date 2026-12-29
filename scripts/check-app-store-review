@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Store-Review-Dry-Run für genau eine App (Punkte 1, 2 und 5 der CI-Erweiterung,
 # analog zur WordPress.org-Pipeline im tagore-Workspace):
+#   0. Secret-/Credential-Scan und App-Signing-Check über die getrackten
+#      Dateien des App-Repositories (kein privater Schlüssel, keine
+#      hartkodierten Zugangsdaten; certificate.json gültig falls vorhanden)
 #   1. offizielles Store-Kandidatenarchiv bauen (build-app-store-candidate.sh)
 #   2. Archiv in eine frische, gepinnte Nextcloud (SHA-256-verifiziert, SQLite)
 #      installieren und mit aktiviertem Debug-Logging aktivieren
@@ -50,8 +53,60 @@ app_root="$workspace/$app_repo"
 
 command -v php >/dev/null || fail 'php fehlt.'
 command -v unzip >/dev/null || fail 'unzip fehlt.'
+command -v git >/dev/null || fail 'git fehlt (für den Secret-Scan der getrackten App-Dateien).'
 php -m | grep -qi '^pdo_sqlite$' || fail 'PHP-Extension pdo_sqlite fehlt (für die SQLite-Review-Instanz).'
 php -m | grep -qi '^sqlite3$' || fail 'PHP-Extension sqlite3 fehlt (für die SQLite-Review-Instanz).'
+
+echo "=== Stufe 0: Secret-/Credential-Scan und App-Signing-Check ($app_id) ==="
+# Inhalts-Scan über alle getrackten Dateien des App-Repos. Platzhalter und
+# synthetische Testwerte sind zulässig, echte private Schlüssel und
+# hartkodierte Zugangsdaten nicht.
+secret_hits=0
+while IFS= read -r -d '' f; do
+    rel="${f#"$app_root"/}"
+    # Private Schlüssel dürfen niemals getrackt sein (Signing-Check: der
+    # Store signiert serverseitig; der private Schlüssel gehört nicht ins Repo).
+    if grep -qE -- '-----BEGIN (RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----' "$f" 2>/dev/null; then
+        echo "FEHLER: privater Schlüssel in getrackter Datei: $rel" >&2
+        secret_hits=$((secret_hits + 1))
+        continue
+    fi
+    # Hartkodierte Zugangsdaten: Zuweisungen mit Klartextwert, der kein
+    # offensichtlicher Platzhalter ist (PHP-Array-Pfeil =>, Zuweisung =, Doppelpunkt :).
+    cred_re='(password|passwd|secret|token|api[_-]?key|access[_-]?token|auth[_-]?token)["'"'"']?\s*(=>|:=|[:=])\s*["'"'"'][^"'"'"']{8,}["'"'"']'
+    if grep -nEq -- "$cred_re" "$f" 2>/dev/null; then
+        while IFS=: read -r line _; do
+            hit="$(sed -n "${line}p" "$f" | grep -Eo -- "$cred_re")"
+            key="$(printf '%s' "$hit" | grep -Eo -- '^[a-z[_-]?]+' | tr '[:upper:]' '[:lower:]')"
+            val="$(printf '%s' "$hit" | grep -Eo -- '["'"'"'][^"'"'"']+["'"'"']$' | tr -d "\"'")"
+            lower="$(printf '%s' "$val" | tr '[:upper:]' '[:lower:]')"
+            # Offensichtliche Platzhalter und Werte, die nur den Feldnamen wiederholen.
+            case "$lower" in
+                *synthetic*|*placeholder*|*changeme*|*example*|*dummy*|*test*|*xxx*|*your-*|*todo*) continue ;;
+            esac
+            [[ "$lower" == "$key" ]] && continue
+            echo "FEHLER: mutmaßlich hartkodiertes Credential in $rel:$line" >&2
+            secret_hits=$((secret_hits + 1))
+        done < <(grep -nE -- "$cred_re" "$f" 2>/dev/null)
+    fi
+done < <(git -C "$app_root" ls-files -z)
+[[ "$secret_hits" == "0" ]] || fail "Secret-/Credential-Scan fand $secret_hits Verstoß(e) in $app_id"
+echo "OK   Secret-/Credential-Scan ($app_id): keine privaten Schlüssel oder hartkodierten Zugangsdaten"
+
+# Signing-Check: appinfo/certificate.json (falls vorhanden) muss wohlgeformtes
+# JSON mit certificate chain sein; der private Schlüssel dazu darf nicht im Repo liegen.
+if [[ -f "$app_root/appinfo/certificate.json" ]]; then
+    php -r '
+        $data = json_decode(file_get_contents($argv[1]), true);
+        if (!is_array($data) || !isset($data["chain"]) || !is_array($data["chain"]) || count($data["chain"]) === 0) {
+            fwrite(STDERR, "appinfo/certificate.json ist kein gültiges Signaturzertifikat (chain fehlt)\n");
+            exit(1);
+        }
+    ' "$app_root/appinfo/certificate.json" || fail "appinfo/certificate.json ist ungültig"
+    echo "OK   App-Signing-Check ($app_id): certificate.json gültig"
+else
+    echo "OK   App-Signing-Check ($app_id): kein certificate.json vorhanden (Signatur erfolgt serverseitig durch den Store)"
+fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

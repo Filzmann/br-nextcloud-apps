@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Gate: Migration ohne Versions-Bump (Learning 2026-12-23).
+# In Nextcloud laufen App-Migrationen nur bei Versions-Wechsel; eine Migration,
+# die nach dem letzten appinfo/info.xml-Bump committed wurde, laeuft nie.
+# Pro App wird verglichen: letztes Commit-Datum von appinfo/info.xml vs.
+# neueste Aenderung unter lib/Migration/. Aeltere Migration ohne Bump -> WARN
+# (sichtbar, exit 0); strukturelle Fehler failen hart.
+set -euo pipefail
+
+workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+inventory="$workspace/config/workspace-repositories.tsv"
+
+warn() {
+    echo "WARN: $*" >&2
+}
+
+fail() {
+    echo "FEHLER: $*" >&2
+    exit 1
+}
+
+command -v git >/dev/null || fail 'git fehlt.'
+
+while IFS=$'\t' read -r path kind app_id _; do
+    [[ "$kind" == "app" ]] || continue
+    app_root="$workspace/$path"
+    info="$app_root/appinfo/info.xml"
+    mig="$app_root/lib/Migration"
+    [[ -f "$info" ]] || fail "$app_id: appinfo/info.xml fehlt"
+    [[ -d "$mig" ]] || continue
+
+    last_bump="$(git -C "$app_root" log -1 --format=%ct -- appinfo/info.xml 2>/dev/null || echo 0)"
+    newest_mig="$(git -C "$app_root" log -1 --format=%ct -- lib/Migration 2>/dev/null || echo 0)"
+    if [[ "$newest_mig" -gt 0 && "$last_bump" -gt 0 && "$newest_mig" -gt "$last_bump" ]]; then
+        mig_file="$(git -C "$app_root" log -1 --format=%h --name-only -- lib/Migration | tail -1)"
+        warn "$app_id: Migration neueren Datums als letzter info.xml-Bump (${mig_file:-unbekannt}) — laeuft ohne Bump nie"
+    fi
+done < "$inventory"
+
+echo 'Versions-Bump-Gate (Migration ohne info.xml-Bump): OK (WARNs siehe oben)'

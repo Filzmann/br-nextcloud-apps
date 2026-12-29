@@ -17,7 +17,7 @@ wenn sie einen klar benannten, app-spezifischen Vertrag enthalten und in
 | `<app>/docs/architecture.md` | geltende fachliche und technische Architektur, Daten- und Integrationsgrenzen |
 | `<app>/docs/manual-acceptance.md` | versionierte, unausgefüllte Prüfvorschrift; lokale Einträge besitzen keinen Freigabestatus |
 | `<app>/.agents/skills/*/SKILL.md` | synchronisierte wiederholbare Arbeitsabläufe |
-| `<app>/appinfo/info.xml` | App-Metadaten und deklarierter Nextcloud-Supportbereich |
+| `<app>/appinfo/info.xml` | App-Metadaten und deklarierter Nextcloud-Supportbereich. Die App-ID ist der persistenteste Identifier der App und wird nie umbenannt; ein Rename ist ein Breaking Change (ADR 0005) und bedarf eines dokumentierten Migrations-/Kompatibilitätspfads mit ausdrücklicher Freigabe |
 | `<app>/.gitignore` | ausschließlich lokale und generierte Artefakte |
 
 ## Bedingter Processing-Katalog

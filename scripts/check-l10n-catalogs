@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# PRR-01 (zentral): L10n-Gate über alle registrierten Apps.
+# Pro App:
+#   1. node --check über alle l10n/*.js (Nextcloud lädt Kataloge als Script-Tag;
+#      ein Syntaxfehler verwirft die gesamte Katalogdatei)
+#   2. Schlüsselkonsistenz: jeder Locale mit l10n/<locale>.json und .js muss in
+#      beiden dieselben Übersetzungs-Schlüssel tragen
+set -euo pipefail
+
+workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+inventory="$workspace/config/workspace-repositories.tsv"
+
+fail() {
+    echo "FEHLER: $*" >&2
+    exit 1
+}
+
+command -v node >/dev/null || fail 'node fehlt (für node --check und die Katalog-Konsistenz).'
+
+status=0
+while IFS=$'\t' read -r path kind app_id _; do
+    [[ "$kind" == "app" ]] || continue
+    app_root="$workspace/$path"
+    l10n_dir="$app_root/l10n"
+    [[ -d "$l10n_dir" ]] || continue
+
+    # 1. JS-Syntax jedes Katalogs
+    while IFS= read -r -d '' js_file; do
+        node --check "$js_file" >/dev/null 2>&1 \
+            || { echo "FEHLER: $app_id: Syntaxfehler in ${js_file#"$app_root"/}" >&2; status=1; }
+    done < <(find "$l10n_dir" -maxdepth 1 -name '*.js' -print0)
+
+    # 2. JSON/JS-Schlüsselkonsistenz pro Locale
+    while IFS= read -r -d '' json_file; do
+        locale="$(basename "$json_file" .json)"
+        js_file="$l10n_dir/$locale.js"
+        [[ -f "$js_file" ]] || { echo "FEHLER: $app_id: l10n/$locale.json ohne l10n/$locale.js" >&2; status=1; continue; }
+        node -e '
+            const fs = require("fs");
+            const [jsonPath, jsPath, app] = process.argv.slice(1);
+            const json = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+            const jsonKeys = Object.keys(json.translations || {}).sort();
+            let registered = null;
+            global.OC = { L10N: { register: (a, data) => { if (a === app) registered = data; } } };
+            new Function(fs.readFileSync(jsPath, "utf8"))();
+            if (!registered) { console.error("FEHLER: " + jsPath + " registriert nicht OC.L10N.register für " + app); process.exit(1); }
+            const jsKeys = Object.keys(registered).sort();
+            const missingInJs = jsonKeys.filter(k => !jsKeys.includes(k));
+            const missingInJson = jsKeys.filter(k => !jsonKeys.includes(k));
+            if (missingInJs.length || missingInJson.length) {
+                if (missingInJs.length) console.error(`FEHLER: ${jsonPath} hat Schlüssel ohne JS-Eintrag: ${missingInJs.join(", ")}`);
+                if (missingInJson.length) console.error(`FEHLER: ${jsPath} hat Schlüssel ohne JSON-Eintrag: ${missingInJson.join(", ")}`);
+                process.exit(1);
+            }
+        ' "$json_file" "$js_file" "$app_id" || status=1
+    done < <(find "$l10n_dir" -maxdepth 1 -name '*.json' -print0)
+done < "$inventory"
+
+[[ "$status" == "0" ]] || fail 'L10n-Gate meldete Fehler (siehe oben).'
+echo 'L10n-Gate (node --check + JSON/JS-Konsistenz über alle Apps): OK'
