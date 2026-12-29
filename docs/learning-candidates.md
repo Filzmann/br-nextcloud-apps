@@ -48,3 +48,12 @@ Alle fuenf Candidates wurden am 23.12.2026 evaluiert und entschieden
 - Umsetzung: Regel „Jede neue Migration wird im selben Change von einem Versions-Bump in appinfo/info.xml begleitet" in AGENTS.md; WARN-Gate `scripts/check-migration-bumps` vergleicht pro App das letzte info.xml-Bump-Commit mit der neuesten Migration.
 
 Keine weiteren offenen Candidates.
+
+### Offener Candidate 2026-12-29: HTML5-DnD feuert in Chromium kein `drop` trotz gecancetten `dragover` (Stoppschild-Cursor)
+
+- Ebene: App (flz_organization, Organigramm) — Prüfung später app-lokal; ggf. docs-Hinweis für künftige DnD-Features
+- Ziel: dieser Candidate-Eintrag (noch unentschieden, keine Regeländerung)
+- Status: plausibel (Trace-Evidenz aus Simons Chromium, Ursache nicht abschließend geklärt)
+- Evidenz: Konsolen-Trace im echten Browser (2026-12-29): `dragstart|orgs-card-connect|ea=link` (Handler setzt effectAllowed korrekt), aber zur dragover-Zeit liest sich `ea=copy`, obwohl post-Handler `pd=true|de=link` — mutmaßlich clamped der Browser `de=link` gegen `ea=copy` auf `none` → Stoppschild-Cursor überall und kein `drop` auf der Zielkarte, nur `dragend`. lokalem Chrome 159 (CDP/X11) feuert `drop` dagegen zuverlässig. Workaround in flz_organization 0.1.8: `dragend`-Fallback über `document.elementFromPoint` + `dragenter` zusätzlich canceln.
+- Grund: Der Fallback macht das Feature robust, aber die Cursor-Rückmeldung (Stoppschild trotz erlaubtem Drop) irritiert und deutet auf ein tieferes effectAllowed/dropEffect-Missverhältnis in manchen Browsern/Umgebungen hin — das sollte vor weiteren DnD-Features verstanden werden (Fragen: bleibt `effectAllowed` nach dragstart stabil? Rennen Text-Selektions-Drag und Element-Drag? Ist `de=link` mit `ea=link` plattformabhängig doch invalid?).
+- Nächster Schritt bei Freigabe: gezielter Vergleich Chromium vs. Chrome (jeweils gleicher Drag) mit vollständigem Event-Trace inkl. `dragenter`/`dragleave` und `effectAllowed` zu jedem Zeitpunkt; Entscheidung, ob der Workaround dauerhaft bleibt oder durch eine sauberere Behandlung ersetzt wird.

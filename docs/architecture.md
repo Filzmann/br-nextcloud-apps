@@ -74,6 +74,16 @@ oder Capability-Verträge. Ein fehlender Provider ist ein gültiger
 Standalone-Zustand. Navigation, Capability-Verfügbarkeit und Menüsichtbarkeit
 erweitern niemals fachliche Rechte.
 
+Jede App — bestehende und künftige —, die Organisations-Rollenschlüssel in
+ihrer App-Logik persistiert (AppConfig, Datenbank oder hartkodierte
+Zuordnungen), MUSS diese Schlüssel über den öffentlichen
+`OrganizationRoleUsageQueryEvent`-Vertrag (V1, flz_organization) melden,
+damit flz_organization die Bearbeitung verwendeter Rollenschlüssel sperren
+kann. Provider-Registrierung (unbedingt, ohne `class_exists`-Guard — Boot-Reihenfolge!) in
+`AppInfo\Application::register()`; Vertragsdoku:
+`flz_organization/docs/public-api-v1.md`, Registry-Regeln:
+`docs/contracts/public-v1-registry.md`.
+
 OrgSuite besitzt auch die zusätzlichen externen Suite-Links; Fachapps pflegen
 keine Kopien. Konfiguration und Darstellung sind app-lokal in
 `orgsuite/AGENTS.md` und `orgsuite/docs/architecture.md` festgelegt. Der oben

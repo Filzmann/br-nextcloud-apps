@@ -22,6 +22,15 @@ Regeln für jeden Vertrag (FR-02, freigegeben Simon):
 - **Fehlersemantik (fail-closed)**: fehlender Provider bzw. nicht unterstützte
   Version liefern kontrolliert leer/UNKNOWN — nie Rechte, nie Fallback-Daten;
   manipulierte Werte werfen `InvalidArgumentException`.
+- **Provider-Pflicht Rollenschlüssel-Nutzung**: Jede FLZ/BR-App, die
+  Organisations-Rollenschlüssel in ihrer App-Logik persistiert (AppConfig,
+  DB oder hartkodiert), MUSS einen `OrganizationRoleUsageQueryEvent`-Listener
+  (V1, unbedingte Registrierung mit instanceof-Runtime-Prüfung im Listener) registrieren
+  und die verwendeten Schlüssel melden — auch für alle künftigen Apps. Gemeldete Schlüssel sperrt
+  flz_organization serverseitig gegen Bearbeitung (Umbenennen/Neuzuordnen);
+  ohne Listener bleibt die Abfrage leer (fail-closed: nichts gesperrt). Details:
+  `flz_organization/docs/public-api-v1.md`, Abschnitt
+  „OrganizationRoleUsageQueryEvent (Rollenschlüssel-Sperre)“.
 - **Additive Kompatibilität**: nur additive Änderungen; bestehende Felder und
   Methoden bleiben erhalten (ADR 0005: Production, keine breaking changes).
 - **Deny-by-default**: Navigation, Capability-Verfügbarkeit und Menüsichtbarkeit
@@ -29,7 +38,7 @@ Regeln für jeden Vertrag (FR-02, freigegeben Simon):
 
 | App-ID | Öffentliche V1-Grenze | Version | Handshake | Kanonische Quelle (Repo-Pfad) | Vertragsdoku |
 | --- | --- | --- | --- | --- | --- |
-| flz_organization | `PublicApi\V1`: OrganizationSnapshot, HolidayCalendarSnapshot, CalendarContextSnapshot/-Provider, HolidayCalendarProvider, AbsenceQueryEvent, AbsenceEmployeeDiscoveryEvent, ScheduleConflictQueryEvent, IntegrationCapabilityQueryEvent, OrganizationAuthorizationService; ProductFamilyCapability | 1.0 | `Contract.php` (APP_ID/VERSION/supports) + `contractVersion`-Felder + `version` in ProductFamilyCapability | flz_organization/lib/PublicApi/V1/Contract.php | flz_organization/docs/public-api-v1.md |
+| flz_organization | `PublicApi\V1`: OrganizationSnapshot, HolidayCalendarSnapshot, CalendarContextSnapshot/-Provider, HolidayCalendarProvider, AbsenceQueryEvent, AbsenceEmployeeDiscoveryEvent, ScheduleConflictQueryEvent, IntegrationCapabilityQueryEvent, OrganizationRoleUsageQueryEvent, OrganizationAuthorizationService; ProductFamilyCapability | 1.0 | `Contract.php` (APP_ID/VERSION/supports) + `contractVersion`-Felder + `version` in ProductFamilyCapability | flz_organization/lib/PublicApi/V1/Contract.php | flz_organization/docs/public-api-v1.md |
 | orgsuite | `PublicApi\V1\SuiteCatalogProvider`; `Capability\SuiteMenuCapability` | 1.0 | `Contract.php` + `contract_version` im SuiteMenu-Capability-Payload; Consumer: Aktivierung, class_exists, supports() | orgsuite/lib/PublicApi/V1/Contract.php | orgsuite/docs/public-api-v1.md |
 | flzplaner | `PublicApi\V1`: PlannedShiftQueryEvent, PlannedShiftSummary, AcuteShiftCatalogProvider, AcuteShiftTeam; ProductFamilyCapability | 1.0 | `Contract.php` + `version` in ProductFamilyCapability; DTO-CONTRACT_VERSION an Contract gekoppelt | flzplaner/lib/PublicApi/V1/Contract.php | flzplaner/docs/public-api-v1.md |
 | flz_kapazitaet | `PublicApi\V1`: CapacityQueryEvent, CapacityInterval, AssistantContextQueryEvent, AssistantContext; ProductFamilyCapability | 1.0 | `Contract.php` + `version` in ProductFamilyCapability; Events fail-closed ohne Listener | flz_kapazitaet/lib/PublicApi/V1/Contract.php | flz_kapazitaet/docs/public-api-v1.md |
