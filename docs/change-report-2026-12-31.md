@@ -5,7 +5,7 @@ Dokumentiert Freigabe und Release-Vorbereitung vom 31. Dezember 2026.
 ## Freigabe Store-Release (Simon, 2026-12-31)
 
 Simon hat die Freigabe für den Store-Upload der fünf Kandidaten erteilt
-("damit sollte die freigabe klar sein", Referenz-SHA `3f2d05cca07889294e5c6723588258a174613b01` —
+("damit sollte die freigabe klar sein", Referenz im Chat (Token nicht im Repo abgelegt) —
 in keinem Filzmann-Repo auflösbar, die Chat-Freigabe gilt als maßgeblich).
 Umfang: brsprechstundenbuch 0.2.4, brstunden 0.5.3, flz_organization 0.1.12,
 flzcalendar 0.15.8, flzrooms 0.13.8. **brtop bleibt ohne Store-Release**
