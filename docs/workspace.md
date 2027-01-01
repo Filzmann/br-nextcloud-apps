@@ -325,6 +325,19 @@ Konfiguration:
 nextcloud-dev/.ddev/docker-compose.flzcalendar.yaml
 ```
 
+Gruppenkalender:
+
+```text
+${WORKSPACE_ROOT}/flz_group_calendar
+-> /var/www/html/html/custom_apps/flz_group_calendar
+```
+
+Konfiguration:
+
+```text
+nextcloud-dev/.ddev/docker-compose.flz_group_calendar.yaml
+```
+
 Filzmann Urlaubsplanung:
 
 ```text

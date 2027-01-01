@@ -32,6 +32,10 @@
       "name": "flzcalendar",
       "path": "flzcalendar"
     },
+      {
+        "name": "flz_group_calendar",
+        "path": "flz_group_calendar"
+      },
     {
       "name": "flzurlaub",
       "path": "flzurlaub"
