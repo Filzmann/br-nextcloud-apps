@@ -100,6 +100,19 @@ abgedeckt wird. Sie werden im Dokumentationsindex der App benannt und dürfen
 keine zweite Roadmap, kein zweites Changelog und keine zweite
 Repository-Steuerung bilden.
 
+## Branch-Schutz auf `main`
+
+Jedes öffentliche App-Repository des Workspace schützt `main` unmittelbar nach
+Anlage des Remotes über `scripts/protect-main.sh <owner>/<repo> <app-id>` aus
+dem Parent: Pull-Request-Pflicht mit mindestens einer approving Review,
+required status checks grün und strict (`PHP 8.3`, `PHP 8.5`, `JavaScript`,
+`GitGuardian Security Checks`, `Store-Review Dry-Run / Store-Review Dry-Run
+(<app-id>)`), Force-Push und Löschen deaktiviert. Repos ohne CI-Workflows
+(Library, Doku) erhalten dieselbe Regel ohne required contexts; bei geänderten
+CI-Check-Namen wird das Skript erneut ausgeführt. Private Repos auf einem Plan
+ohne Branch-Protection sind die dokumentierte Ausnahme. Neue Apps planen den
+Schutz verbindlich ein (Skill `create-nextcloud-app`, Schritt 6a).
+
 ## Durchsetzung
 
 `tests/check-codex-structure.sh` prüft die Pflichtdateien, lokale Skills,
