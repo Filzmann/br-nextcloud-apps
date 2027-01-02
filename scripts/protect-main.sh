@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Schützt main in einem GitHub-Repo des Workspace (öffentliche Repos).
 #
-# Regeln: Pull-Request-Pflicht mit 1 Review, Status-Checks müssen grün sein
-# (strict), Force-Push und Löschen verboten. Deployment-Jobs (laufen nur auf
-# main) duerfen nicht als required contexts konfiguriert werden — sonst blocken
-# sie PRs dauerhaft.
+# Regeln: Pull-Request-Pflicht ohne Review-Anforderung (Einzelentwickler),
+# Status-Checks müssen grün sein (strict), Force-Push und Löschen verboten.
+# Deployment-Jobs (laufen nur auf main) duerfen nicht als required contexts
+# konfiguriert werden — sonst blocken sie PRs dauerhaft.
 #
 # Aufruf: scripts/protect-main.sh <owner>/<repo> [app-id]
 #   ohne app-id werden nur PR-Pflicht + Force-Push-/Löschschutz gesetzt
@@ -39,7 +39,7 @@ print(json.dumps({
     "required_pull_request_reviews": {
         "dismiss_stale_reviews": True,
         "require_code_owner_reviews": False,
-        "required_approving_review_count": 1,
+        "required_approving_review_count": 0,
     },
     "restrictions": None,
     "allow_force_pushes": False,

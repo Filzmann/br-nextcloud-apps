@@ -104,7 +104,7 @@ Repository-Steuerung bilden.
 
 Jedes öffentliche App-Repository des Workspace schützt `main` unmittelbar nach
 Anlage des Remotes über `scripts/protect-main.sh <owner>/<repo> <app-id>` aus
-dem Parent: Pull-Request-Pflicht mit mindestens einer approving Review,
+dem Parent: Pull-Request-Pflicht ohne approving Review (Einzelentwickler),
 required status checks grün und strict (`PHP 8.3`, `PHP 8.5`, `JavaScript`,
 `GitGuardian Security Checks`, `Store-Review Dry-Run / Store-Review Dry-Run
 (<app-id>)`), Force-Push und Löschen deaktiviert. Repos ohne CI-Workflows
