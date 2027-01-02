@@ -113,6 +113,17 @@ CI-Check-Namen wird das Skript erneut ausgeführt. Private Repos auf einem Plan
 ohne Branch-Protection sind die dokumentierte Ausnahme. Neue Apps planen den
 Schutz verbindlich ein (Skill `create-nextcloud-app`, Schritt 6a).
 
+## Berechtigungsmatrix: right-change als Standard
+
+Jede App, die einen `PermissionProvider` für `flz_permission_matrix` registriert,
+liefert für ihre gruppen-konfigurierbaren Zeilen im selben Change einen
+`DetailedPermissionChangeHandler` (PublicApi V1, `right-change`) mit: app-lokale
+native Ablage (AppConfig), Runtime-Durchsetzung im Access-Pfad, Projektion im
+Provider und Vertragstests inkl. Negativfällen. Zeilen, die read-only bleiben
+(admin-only, self-only, aus kanonischer Quelle abgeleitet), brauchen eine
+begründete Dokumentation. Verbindlich eingeplant in den Skills
+`work-in-nextcloud-app` und `create-nextcloud-app`.
+
 ## Durchsetzung
 
 `tests/check-codex-structure.sh` prüft die Pflichtdateien, lokale Skills,

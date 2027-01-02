@@ -62,7 +62,12 @@ description: Create and wire a new, separately versioned Nextcloud app repositor
     permissions. If either belongs to the initial scope, make the applicable
     `PersonalDataProvider` or `PermissionProvider`, its consumer contract
     test, relevant negative cases, and any honest partial-coverage warning
-    part of the first affected feature. Do not report that feature or the
+    part of the first affected feature. If the app exposes group-configurable
+    permission rows to `flz_permission_matrix`, the matching
+    `DetailedPermissionChangeHandler` (PublicApi V1, `right-change`) with its
+    app-local native store, runtime enforcement, provider projection, and
+    contract tests is part of the same first feature; rows that stay read-only
+    need a documented reason (admin-only, self-only, canonical-sourced). Do not report that feature or the
     first release complete while known relevant data, secondary stores,
     permission scopes, or subject types are omitted. If a provider is not
     applicable, document why from the app's purpose and re-evaluate the
